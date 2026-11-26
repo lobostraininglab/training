@@ -226,6 +226,10 @@ details.card summary{cursor:pointer}
 .tlrow.out .tlname>span:first-child{color:var(--muted);text-decoration:line-through}
 .tlrow.empty{padding:10px 2px;color:var(--muted);font-style:italic;border-bottom:1px dashed var(--line);min-height:44px}
 .rtag{flex:0 0 auto;font-size:.75rem;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.rtag.wait{background:#E0ECFA;color:#1F4E8C}.waittxt{color:#1F4E8C}
+.tlrow.wait .tlname>span:first-child{font-style:italic}
+.trybar i.w{background:repeating-linear-gradient(45deg,#9CC3EE 0 3px,transparent 3px 6px);border:1px solid #9CC3EE}
+@media (prefers-color-scheme:dark){.rtag.wait{background:#173659;color:#A9CDF5}.waittxt{color:#A9CDF5}}
 .rtag.ret{background:#E3F5E8;color:#1E7B34}.rtag.try{background:#FFF4D6;color:#8A5A00}.rtag.out{background:#ECEFF4;color:#5A6474}
 .tlsel{padding:8px 0;border-bottom:1px solid var(--line)}
 .retrow{padding:4px 0;border-top:1px solid var(--line);gap:8px}.retck{display:flex;align-items:center;gap:8px;font-size:.95rem;cursor:pointer;min-height:32px}.retck input{width:20px;height:20px;margin:0}
@@ -1589,7 +1593,9 @@ async function loadCoachData(){
   S.statsReady=!!(sgs&&pss);setStats(sgs||[],pss||[]);
   await loadFavs();
   // Attendance needs step 5 of the database setup; until then Squad shows a reminder.
-  S.attReady=!!(ros&&att);S.roster=(ros||[]).map(r=>({id:r.id,team:r.team_id,name:r.name,number:r.number||'',active:r.active!==false,guest:!!r.guest}));
+  S.attReady=!!(ros&&att);S.roster=(ros||[]).map(r=>({id:r.id,team:r.team_id,name:r.name,number:r.number||'',active:r.active!==false,guest:!!r.guest,awaiting:!!r.awaiting}));
+  // Awaiting confirmation needs step 17.
+  S.awaitReady=!!ros&&(!ros.length||Object.prototype.hasOwnProperty.call(ros[0],'awaiting'));
   S.att={};(att||[]).forEach(a=>{S.att[a.roster_id+'|'+a.day]={status:a.status,team:a.team_id}});
   // Game day needs step 4 of the database setup; until then the tab shows a reminder.
   S.gamedayReady=!!(bds&&lus);S.boards=(bds||[]).map(mapBoard);S.lineups=(lus||[]).map(mapLineup);
@@ -1871,35 +1877,37 @@ function devFlagsCard(){if(!S.notesReady)return '';const rows=[];
     ${rows.map(r=>`<div class="row between attmine"><span>${esc(r.name)} <span class="small muted">${esc(r.where)}</span></span><span>${r.f}<button class="link" data-act="note-go" data-v="${r.k}:${r.id}" data-t="${r.team||''}">Notes</button></span></div>`).join('')}</div>`}
 /* Retention: returning players out of last season's roster (returning + not returning). New kids from tryouts and guests don't count. */
 function retCount(tid){const newKids=new Set((S.tryouts||[]).filter(p=>p.team===tid&&p.status==='added').map(p=>p.name.toLowerCase()));
-  const rs=(S.roster||[]).filter(r=>r.team===tid&&!r.guest&&!newKids.has(r.name.toLowerCase()));return {back:rs.filter(r=>r.active).length,out:rs.filter(r=>!r.active).length}}
-function retSum(ts){let back=0,out=0;ts.forEach(t=>{const c=retCount(t.id);back+=c.back;out+=c.out});const n=back+out;return {back,out,n,pct:n?Math.round(back/n*100):null}}
+  const rs=(S.roster||[]).filter(r=>r.team===tid&&!r.guest&&!newKids.has(r.name.toLowerCase()));return {back:rs.filter(r=>r.active&&!r.awaiting).length,wait:rs.filter(r=>r.active&&r.awaiting).length,out:rs.filter(r=>!r.active).length}}
+function retSum(ts){let back=0,out=0,wait=0;ts.forEach(t=>{const c=retCount(t.id);back+=c.back;out+=c.out;wait+=c.wait});const n=back+out;return {back,out,wait,n,pct:n?Math.round(back/n*100):null}}
 const retPct=r=>r.pct===null?'<span class="muted">No data</span>':`<strong>${r.pct}%</strong>`;
-function retentionCard(){const ts=S.teams||[];const all=retSum(ts);if(!all.n)return '';
-  const line=(l,r,cls='')=>`<div class="row between retline ${cls}"><span>${l}</span><span>${retPct(r)} <span class="small muted">${r.n?`${r.back} of ${r.n}`:''}</span></span></div>`;
+function retentionCard(){const ts=S.teams||[];const all=retSum(ts);if(!all.n&&!all.wait)return '';
+  const line=(l,r,cls='')=>`<div class="row between retline ${cls}"><span>${l}</span><span>${retPct(r)} <span class="small muted">${r.n?`${r.back} of ${r.n}`:''}${r.wait?`${r.n?', ':''}${r.wait} awaiting`:''}</span></span></div>`;
   const bar=r=>r.pct===null?'':`<div class="retbar"><i style="width:${r.pct}%"></i></div>`;
   const ages=[...new Set(ts.map(t=>teamU(t.id)).filter(Boolean))].sort((a,b)=>+a.slice(1)-+b.slice(1));
   const open=!!ui.retStatsOpen;
-  return `<div class="card retcard"><div class="row between"><h3 style="margin:0">Retention</h3><span class="retbig">${all.pct}%</span></div>
-    <p class="small muted" style="margin:2px 0 8px">Club wide: ${all.back} of ${all.n} players returning. Players added from tryouts don't count.</p>${bar(all)}
+  return `<div class="card retcard"><div class="row between"><h3 style="margin:0">Retention</h3><span class="retbig">${all.pct===null?'\u2013':all.pct+'%'}</span></div>
+    <p class="small muted" style="margin:2px 0 8px">Club wide: ${all.back} confirmed, ${all.out} not returning${all.wait?`, <strong class="waittxt">${all.wait} still awaiting confirmation</strong>`:''}. The rate counts only players who have answered. Players added from tryouts don't count.</p>${bar(all)}
     <div class="retgrid">${['Boys','Girls'].map(g=>{const r=retSum(ts.filter(t=>teamG(t.id)===g));return `<div class="pstat"><strong>${r.pct===null?'–':r.pct+'%'}</strong><span>${g}${r.n?` (${r.back} of ${r.n})`:''}</span></div>`}).join('')}</div>
     <button class="link" data-act="ret-stats">${open?'Hide details':'By age group and team'}</button>
     ${open?`<h4 class="retsub">By age group</h4>${ages.map(a=>line(a,retSum(ts.filter(t=>teamU(t.id)===a)))).join('')}
-      <h4 class="retsub">By team</h4>${ts.map(t=>({t,r:retSum([t])})).filter(x=>x.r.n).sort((a,b)=>a.r.pct-b.r.pct).map(x=>line(esc(x.t.name),x.r,x.r.pct<60?'low':'')).join('')}`:''}</div>`}
+      <h4 class="retsub">By team</h4>${ts.map(t=>({t,r:retSum([t])})).filter(x=>x.r.n||x.r.wait).sort((a,b)=>(a.r.pct??101)-(b.r.pct??101)).map(x=>line(esc(x.t.name),x.r,x.r.pct!==null&&x.r.pct<60?'low':'')).join('')}`:''}</div>`}
 /* Team list on a tryout team card: every name with a clear status. Tap a name for its options. */
 function retList(t,ros,ed,pl,sp){const sel=(ui.retSel||{})[t.id]||[],selMode=ui.retSelMode===t.id,gone=(S.roster||[]).filter(r=>r.team===t.id&&!r.active).sort((a,b)=>a.name.localeCompare(b.name));
   const tag=(k,l)=>`<span class="rtag ${k}">${l}</span>`;
   const row=(key,name,status,extra,opts)=>{const open=ui.retRow===key&&ed&&!selMode;
-    const ck=selMode&&status==='ret'?`<input type="checkbox" data-retsel="${t.id}" value="${key.slice(2)}" ${sel.includes(key.slice(2))?'checked':''} aria-label="Select ${esc(name)}">`:'';
-    return `<div class="tlrow ${status}${open?' open':''}">${ck}<button class="tlname" ${ed&&!selMode?`data-act="ret-row" data-v="${key}"`:'disabled'} aria-expanded="${open}"><span>${esc(name)}${extra}</span>${status==='ret'?tag('ret','Returning'):status==='try'?tag('try','⭐ Trying out'):tag('out','Not returning')}</button>
+    const ck=selMode&&(status==='ret'||status==='wait')?`<input type="checkbox" data-retsel="${t.id}" value="${key.slice(2)}" ${sel.includes(key.slice(2))?'checked':''} aria-label="Select ${esc(name)}">`:'';
+    return `<div class="tlrow ${status}${open?' open':''}">${ck}<button class="tlname" ${ed&&!selMode?`data-act="ret-row" data-v="${key}"`:'disabled'} aria-expanded="${open}"><span>${esc(name)}${extra}</span>${status==='ret'?tag('ret','Returning'):status==='wait'?tag('wait','\u23F3 Awaiting'):status==='try'?tag('try','⭐ Trying out'):tag('out','Not returning')}</button>
       ${open?`<div class="tlopts">${opts}</div>`:''}</div>`};
-  const rr=[...ros].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>row('r:'+r.id,r.name,'ret',' '+noteFlag('r',r.id),
+  const AW=S.awaitReady;
+  const rr=[...ros].sort((a,b)=>(a.awaiting-b.awaiting)||a.name.localeCompare(b.name)).map(r=>row('r:'+r.id,r.name,r.awaiting?'wait':'ret',' '+noteFlag('r',r.id),
+      (r.awaiting?`<button class="btn small" data-act="ret-conf" data-id="${r.id}" data-t="${t.id}" data-v="0">\u2714 Confirmed returning</button>`:AW?`<button class="btn small ghost" data-act="ret-conf" data-id="${r.id}" data-t="${t.id}" data-v="1">\u23F3 Awaiting confirmation</button>`:'')+
       `<button class="btn small danger" data-act="ret-remove" data-id="${r.id}" data-t="${t.id}">Not returning</button>${noteBtn('r',r.id)}`)+(ui.retRow==='r:'+r.id?notePanel('r',r.id):''));
   const pr=pl.map(p=>row('t:'+p.id,p.name,'try',(p.position?` <span class="small muted">${esc(p.position)}</span>`:'')+' '+noteFlag('t',p.id),
       `<button class="btn small ghost" data-act="try-status" data-id="${p.id}" data-v="pool">Back to tryout pool</button>${noteBtn('t',p.id)}`)+(ui.retRow==='t:'+p.id?notePanel('t',p.id):''));
-  const open=sp.size?Math.max(0,sp.open):0;
+  const open=sp.size?Math.max(0,sp.open-(sp.wait||0)):0;
   const gr=gone.map(r=>row('g:'+r.id,r.name,'out','',`<button class="btn small" data-act="ret-back" data-id="${r.id}" data-t="${t.id}">Returning</button>`));
   return `<div class="tlist"><div class="row between tlhead"><span><strong>Team list</strong>${(()=>{const r=retSum([t]);return r.n?` <span class="small muted">· ${r.pct}% retention</span>`:''})()}</span>${ed&&ros.length?`<button class="link" data-act="ret-selmode" data-t="${t.id}">${selMode?'Done':'Select several'}</button>`:''}</div>
-    ${selMode?`<div class="tlsel row wrapbtns"><button class="link" data-act="ret-all" data-t="${t.id}">${sel.length===ros.length?'Clear':'Select all'}</button>${sel.length?`<button class="btn small danger" data-act="ret-bulk" data-t="${t.id}">Mark ${sel.length} not returning</button>`:'<span class="small muted">Check everyone who won’t be back.</span>'}</div>`:''}
+    ${selMode?`<div class="tlsel row wrapbtns"><button class="link" data-act="ret-all" data-t="${t.id}">${sel.length===ros.length?'Clear':'Select all'}</button>${sel.length?`${AW?`<button class="btn small" data-act="ret-bconf" data-t="${t.id}" data-v="0">\u2714 ${sel.length} confirmed</button><button class="btn small ghost" data-act="ret-bconf" data-t="${t.id}" data-v="1">\u23F3 ${sel.length} awaiting</button>`:''}<button class="btn small danger" data-act="ret-bulk" data-t="${t.id}">${sel.length} not returning</button>`:`<span class="small muted">${AW?'Check players, then mark them confirmed, awaiting or not returning.':'Check everyone who won\u2019t be back.'}</span>`}</div>`:''}
     ${rr.join('')}${pr.join('')}
     ${Array.from({length:Math.min(open,30)},()=>`<div class="tlrow empty"><span>Open spot</span></div>`).join('')}
     ${!ros.length&&!pl.length&&!open?'<p class="small muted" style="margin:6px 0">No players yet. Add returning players below.</p>':''}
@@ -1916,7 +1924,7 @@ function tryAge(v){const s=String(v||'').trim();let m=s.match(/\bU\s*-?\s*(\d{1,
   m=s.match(/\b(20[01]\d|202\d)\b/);if(m){const d=new Date(),end=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();const u=end-(+m[1]);if(u>=4&&u<=19)return 'U'+u}return ''}
 const tryGender=v=>/girl|female|\bf\b/i.test(v)?'Girls':/boy|male|\bm\b/i.test(v)?'Boys':'';
 function tryAges(){const set=new Set(S.teams.map(t=>teamU(t.id)).filter(Boolean));(S.tryouts||[]).forEach(p=>p.age&&set.add(p.age));return [...set].sort((a,b)=>+a.slice(1)-+b.slice(1))}
-function teamSpots(t){const size=(team(t)||{}).roster_size||0,ros=rosterOf(t).length,placed=(S.tryouts||[]).filter(p=>p.team===t&&p.status==='placed').length;return {size,ros,placed,open:size?Math.max(0,size-ros-placed):null}}
+function teamSpots(t){const size=(team(t)||{}).roster_size||0,all=rosterOf(t),wait=all.filter(r=>r.awaiting).length,ros=all.length-wait,placed=(S.tryouts||[]).filter(p=>p.team===t&&p.status==='placed').length;return {size,ros,wait,placed,open:size?Math.max(0,size-ros-placed):null}}
 function tryoutsView(){
   if(!S.tryReady)return '<div class="card"><p>Tryouts need one more database step. In Supabase, run lobos-schema-15-tryouts.sql once, then refresh.</p></div>';
   if(ui.tryForm)return tryFormView();if(ui.tryImp)return tryImportView();
@@ -1936,10 +1944,11 @@ function tryoutsView(){
   const tcard=t=>{const sp=teamSpots(t.id),ros=rosterOf(t.id),pl=S.tryouts.filter(p=>p.team===t.id&&p.status==='placed'),ed=canEdit(t.id);
     return `<div class="card trytem"><div class="row between"><h3 style="margin:0">${teamLabel(t)}</h3>
       <label class="small trysize">Spots <input type="number" min="1" max="40" inputmode="numeric" data-trysize="${t.id}" value="${sp.size||''}" placeholder="?" ${ed?'':'disabled'}></label></div>
-      <div class="trybar">${sp.size?Array.from({length:Math.max(sp.size,sp.ros+sp.placed)},(_,i)=>`<i class="${i<sp.ros?'r':i<sp.ros+sp.placed?'p':'o'}"></i>`).join(''):''}</div>
-      <p class="small" style="margin:4px 0">${sp.ros} returning${pl.length?`, ${pl.length} placed from tryouts`:''}${sp.size?`, <strong>${sp.open} open spot${sp.open===1?'':'s'}</strong>`:'. Set the number of spots to see open slots.'}</p>
+      <div class="trybar">${sp.size?Array.from({length:Math.max(sp.size,sp.ros+sp.placed+sp.wait)},(_,i)=>`<i class="${i<sp.ros?'r':i<sp.ros+sp.placed?'p':i<sp.ros+sp.placed+sp.wait?'w':'o'}"></i>`).join(''):''}</div>
+      <p class="small" style="margin:4px 0">${sp.ros} returning${sp.wait?`, <span class="waittxt">${sp.wait} awaiting confirmation</span>`:''}${pl.length?`, ${pl.length} placed from tryouts`:''}${sp.size?`, <strong>${sp.open} open spot${sp.open===1?'':'s'}</strong>`:'. Set the number of spots to see open slots.'}</p>
+      ${sp.wait&&sp.size&&sp.open>0?`<p class="small muted" style="margin:0 0 4px">Open spots count only confirmed players. If everyone awaiting comes back, ${Math.max(0,sp.open-sp.wait)} spot${Math.max(0,sp.open-sp.wait)===1?'':'s'} would be left.</p>`:''}
       ${retList(t,ros,ed,pl,sp)}</div>`};
-  return `<div class="row between"><h3 style="margin:0">Tryouts</h3><div class="row wrapbtns"><button class="btn small" data-act="try-new">Add player</button><button class="btn small ghost" data-act="try-imp">Import from Google Form</button></div></div>
+  return `<div class="row between"><h3 style="margin:0">Tryouts</h3><div class="row wrapbtns"><button class="btn small" data-act="try-new">Add player</button><button class="btn small ghost" data-act="try-imp">Import list (.xlsx or Sheet)</button></div></div>
   <p class="small muted">Place tryout players into open spots. Nothing is sent to families from here; you tell them yourselves.</p>${retentionCard()}${devFlagsCard()}
   <div class="chips" role="group" aria-label="Age group">${ages.map(a=>`<button class="chip" data-act="try-age" data-v="${a}" aria-pressed="${a===A}">${a}${cnt(a)?` (${cnt(a)})`:''}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Boys or girls">${[['','Everyone'],['Boys','Boys'],['Girls','Girls']].map(([v,l])=>`<button class="chip" data-act="try-g" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>
@@ -1967,24 +1976,48 @@ function tryParseTable(t){t=String(t||'').replace(/\r/g,'');if(!t.trim())return 
   const rows=[];let row=[],cell='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'&&t[i+1]==='"'){cell+='"';i++}else if(ch==='"')q=false;else cell+=ch}
     else if(ch==='"')q=true;else if(ch===','){row.push(cell.trim());cell=''}else if(ch==='\n'){row.push(cell.trim());if(row.some(Boolean))rows.push(row);row=[];cell=''}else cell+=ch}
   row.push(cell.trim());if(row.some(Boolean))rows.push(row);return rows}
+// Spreadsheet rows from a file: drop title lines above the header, blank rows, and turn Excel date numbers into dates.
+function tryCleanSheet(rows){rows=(rows||[]).map(r=>(r||[]).map(c=>String(c==null?'':c).trim())).filter(r=>r.some(Boolean));
+  let h=0;for(let i=0;i<Math.min(rows.length,10);i++){if(rows[i].filter(Boolean).length>=2){h=i;break}}rows=rows.slice(h);if(!rows.length)return rows;
+  const w=rows[0].length;rows=rows.map((r,i)=>{const o=r.slice();while(o.length<w)o.push('');
+    return i?o.map(c=>{if(/^\d{5}(\.\d+)?$/.test(c)&&+c>20000&&+c<60000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+c)*864e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}/${d.getUTCFullYear()}`}return c}):o});
+  return rows}
 function tryImportView(){const d=ui.tryImp;
-  if(!d.rows)return `<button class="backbtn" data-act="try-cancel">Tryouts</button><h2>Import from Google Form</h2><div class="card">
-    <p class="small" style="margin-top:0">Open the form's responses in Google Sheets, select everything including the top row, copy, and paste here. A downloaded .csv file works too.</p>
+  if(!d.rows)return `<button class="backbtn" data-act="try-cancel">Tryouts</button><h2>Import tryout list</h2><div class="card">
+    <p class="small" style="margin-top:0"><strong>Easiest:</strong> open the spreadsheet file. In Google Sheets choose <em>File, Download, Microsoft Excel (.xlsx)</em>. On iPhone or iPad: tap ⋯, then <em>Share &amp; export, Save as, Excel (.xlsx)</em>, and save it to Files.</p>
+    <div class="row wrapbtns" style="margin:0 0 12px"><label class="btn" style="cursor:pointer">${d.loading?'Opening '+esc(d.loading)+'…':'Open .xlsx or .csv file'}<input type="file" id="ti-file" accept=".xlsx,.csv,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label></div>
+    <p class="small muted" style="margin:0 0 6px">Or copy everything in the sheet, including the top row, and paste it here.</p>
     <textarea id="ti-text" rows="8" placeholder="Paste the responses here">${esc(d.text||'')}</textarea>
-    <div class="row wrapbtns" style="margin-top:8px"><button class="btn" data-act="try-imp-read">Next</button><label class="btn ghost" style="cursor:pointer">Choose .csv file<input type="file" id="ti-file" accept=".csv,text/csv,.tsv,text/plain" hidden></label></div>
+    <div class="row wrapbtns" style="margin-top:8px"><button class="btn ghost" data-act="try-imp-read">Read pasted rows</button></div>
     <p class="err" id="err">${esc(d.error||'')}</p></div>`;
   const H=d.rows[0],body=d.rows.slice(1),prev=tryImportBuild(d),ok=prev.filter(p=>p.ok&&!p.dup).length;
-  return `<button class="backbtn" data-act="try-cancel">Tryouts</button><h2>Import from Google Form</h2>
+  return `<button class="backbtn" data-act="try-cancel">Tryouts</button><h2>Import tryout list</h2>
   <div class="card"><h3 style="margin-top:0">Match the columns</h3><p class="small muted" style="margin:0 0 6px">Tell the site what each column is. Columns set to Skip aren't saved.</p>
     ${H.map((h,i)=>`<div class="row between trymap"><span class="small"><strong>${esc(h||'Column '+(i+1))}</strong><br><span class="muted">${esc((body[0]||[])[i]||'')}</span></span><select data-trymap="${i}">${TRY_FIELDS.map(([v,l])=>`<option value="${v}" ${d.map[i]===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}</div>
   <div class="card"><h3 style="margin-top:0">${body.length} response${body.length===1?'':'s'}</h3>
-    ${prev.map(p=>`<div class="row between attmine"><span>${esc(p.name||'(no name)')} <span class="small muted">${esc(p.age||'no age group')}${p.gender?' '+esc(p.gender):''}</span></span><span class="small">${p.dup?'Already in the pool':!p.ok?'<span class="late">Needs a name and age group</span>':'Ready'}</span></div>`).join('')}</div>
+    ${prev.map(p=>`<div class="row between attmine"><span>${esc(p.name||'(no name)')} <span class="small muted">${esc(p.age||'no age group')}${p.gender?' '+esc(p.gender):''}</span></span><span class="small">${p.dup==='pool'?'Already in the pool':p.dup?'Listed twice, skipped':!p.ok?'<span class="late">Needs a name and age group</span>':'Ready'}</span></div>`).join('')}</div>
   <div class="row wrapbtns"><button class="btn" data-act="try-imp-save" ${ok?'':'disabled'}>Add ${ok} player${ok===1?'':'s'} to the pool</button><button class="btn ghost" data-act="try-imp-back">Paste again</button></div>`}
 function tryImportBuild(d){const body=d.rows.slice(1),f=k=>d.map.indexOf(k);
-  return body.map(r=>{const g=k=>{const i=f(k);return i>=0?(r[i]||'').trim():''};
+  const list=body.map(r=>{const g=k=>{const i=f(k);return i>=0?(r[i]||'').trim():''};
     const full=g('name')||[g('first'),g('last')].filter(Boolean).join(' ');const name=shortName(full);const age=tryAge(g('age'));
-    const o={name,age,gender:tryGender(g('gender')),position:g('position'),parent:g('parent'),email:g('email'),phone:g('phone'),before:g('before'),notes:g('notes')};
-    o.ok=!!(name&&age);o.dup=(S.tryouts||[]).some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.age===age);return o})}
+    const o={name,full:full.trim(),age,gender:tryGender(g('gender')),position:g('position'),parent:g('parent'),email:g('email'),phone:g('phone'),before:g('before'),notes:g('notes')};
+    o.ok=!!(name&&age);return o});
+  // Same kid = same name and age group, and the same parent email or phone when both rows have one.
+  const contact=o=>(o.email||'').toLowerCase()||String(o.phone||'').replace(/\D/g,'').slice(-10);
+  const same=(a,b)=>a.age===b.age&&a.name.toLowerCase()===b.name.toLowerCase()&&(!contact(a)||!contact(b)||contact(a)===contact(b));
+  list.forEach((o,i)=>{if(!o.ok)return;if((S.tryouts||[]).some(p=>same(o,{age:p.age,name:p.name,email:p.email,phone:p.phone})))o.dup='pool';
+    else if(list.slice(0,i).some(x=>x.ok&&!x.dup&&same(o,x)))o.dup='twice'});
+  // Different kids who share a first name and last initial in one age group: show more of the last name.
+  const groups={};list.forEach(o=>{if(o.ok&&!o.dup){const k=o.age+'|'+o.name.toLowerCase();(groups[k]=groups[k]||[]).push(o)}});
+  (S.tryouts||[]).forEach(p=>{const k=p.age+'|'+p.name.toLowerCase();if(groups[k])groups[k].pool=true});
+  Object.values(groups).forEach(g=>{if(g.length<2&&!g.pool)return;
+    const lastOf=o=>{const p=o.full.split(/\s+/).filter(Boolean);return p.length>1?p[p.length-1]:''};
+    g.forEach(o=>{const last=lastOf(o);if(!last)return;const firsts=o.full.split(/\s+/).filter(Boolean).slice(0,-1).join(' ');
+      const others=g.filter(x=>x!==o&&lastOf(x)&&lastOf(x).toLowerCase()!==last.toLowerCase());let n=1;
+      while(n<last.length&&others.some(x=>lastOf(x).slice(0,n).toLowerCase()===last.slice(0,n).toLowerCase()))n++;
+      if(n>1)o.name=`${firsts} ${last.slice(0,n).replace(/^./,c=>c.toUpperCase())}${n<last.length?'.':''}`});
+    const seen={};g.forEach(o=>{const k=o.name.toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)o.name+=` (${seen[k]})`})});
+  return list}
 async function tryUpdate(id,patch){const p=S.tryouts.find(x=>x.id===id);if(!p)return;
   const db={};if('arrived' in patch)db.arrived=patch.arrived;if('status' in patch)db.status=patch.status;if('team' in patch)db.team_id=patch.team;
   chk(await sb.from('tryouts').update({...db,updated_at:new Date().toISOString()}).eq('id',id));Object.assign(p,patch)}
@@ -3104,7 +3137,13 @@ document.addEventListener('change',e=>{const el=e.target;
     sb.from('teams').update({roster_size:v}).eq('id',t).then(({error})=>{if(error){toast('Could not save. Run step 15 in Supabase.');return}const T=team(t);if(T)T.roster_size=v;tryKeep()});return}
   if(el.dataset&&el.dataset.retsel!==undefined){const t=el.dataset.retsel;ui.retSel=ui.retSel||{};const l=new Set(ui.retSel[t]||[]);el.checked?l.add(el.value):l.delete(el.value);ui.retSel[t]=[...l];tryKeep();return}
   if(ui.tryImp&&el.dataset&&el.dataset.trymap!==undefined){ui.tryImp.map[+el.dataset.trymap]=el.value;tryKeep();return}
-  if(ui.tryImp&&el.id==='ti-file'&&el.files&&el.files[0]){el.files[0].text().then(t=>{ui.tryImp.text=t;const rows=tryParseTable(t);if(rows.length<2){ui.tryImp.error='That file has no responses in it.';render();return}ui.tryImp.rows=rows;ui.tryImp.map=rows[0].map(tryGuess);render()});return}
+  if(ui.tryImp&&el.id==='ti-file'&&el.files&&el.files[0]){const f=el.files[0],d=ui.tryImp;d.error='';d.loading=f.name;render();
+    (async()=>{try{let rows;
+      if(/\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)){rows=tryCleanSheet(await xlsxRows(await f.arrayBuffer()))}
+      else if(/\.(xls|numbers)$/i.test(f.name)){throw new Error('That file type can\u2019t be read here. Save it as .xlsx or .csv and try again.')}
+      else{const t=await f.text();if(t.slice(0,2)==='PK')throw new Error('That looks like a spreadsheet. Rename it to end in .xlsx, or save it as .xlsx or .csv.');rows=tryCleanSheet(tryParseTable(t))}
+      d.loading=null;if(rows.length<2){d.error='No players found in that file. It needs a top row of column names (like Name, Age group) and one player per row.';render();return}
+      d.rows=rows;d.map=rows[0].map(tryGuess);render();window.scrollTo(0,0)}catch(x){d.loading=null;d.error=x.message||'Could not open that file.';render()}})();return}
   if(ui.imp&&el.id==='imp-file'&&el.files&&el.files[0]){impSync();const f=el.files[0],d=ui.imp;d.error='';
     (async()=>{try{const rows=/\.csv$/i.test(f.name)||/csv/.test(f.type)?csvRows(await f.text()):await xlsxRows(await f.arrayBuffer());
       const text=rows.map(r=>r.join('\t')).join('\n');let g=tbParse(text);if(!g.length)g=gsParseText(text,impKey(d.team));
@@ -3342,7 +3381,11 @@ async function practiceAct(a,ds){
       if(!confirm(rs.length===1?`Mark ${rs[0].name} as not returning? They come off the roster, and their past attendance and points are kept.`:`Mark these ${rs.length} players as not returning?\n${rs.map(r=>r.name).join(', ')}\nTheir past attendance and points are kept.`))break;
       chk(await sb.from('roster').update({active:false}).in('id',rs.map(r=>r.id)));rs.forEach(r=>r.active=false);ui.retRow=null;if(a==='ret-bulk')ui.retSelMode=null;
       if(ui.retSel)ui.retSel[ds.t]=(ui.retSel[ds.t]||[]).filter(i=>!ids.includes(i));ui.retOpen=ui.retOpen||{};(ui.retOpen=ui.retOpen||{})[ds.t]=true;toast(rs.length===1?rs[0].name+' marked not returning':rs.length+' players marked not returning');tryKeep();break;}
-    case 'ret-back':{const r=S.roster.find(x=>x.id===ds.id);if(!r)break;chk(await sb.from('roster').update({active:true}).eq('id',r.id));r.active=true;(ui.retOpen=ui.retOpen||{})[ds.t]=true;toast(r.name+' is back on the roster');tryKeep();break;}
+    case 'ret-conf':case 'ret-bconf':{const w=ds.v==='1',ids=a==='ret-conf'?[ds.id]:((ui.retSel||{})[ds.t]||[]);const rs=S.roster.filter(r=>ids.includes(r.id)&&r.active&&r.awaiting!==w);
+      if(!rs.length){if(a==='ret-bconf'){ui.retSelMode=null;ui.retSel={}}tryKeep();break}
+      chk(await sb.from('roster').update({awaiting:w}).in('id',rs.map(r=>r.id)));rs.forEach(r=>r.awaiting=w);ui.retRow=null;if(a==='ret-bconf'){ui.retSelMode=null;ui.retSel={}}
+      toast(rs.length===1?`${rs[0].name} ${w?'marked awaiting confirmation':'confirmed returning'}`:`${rs.length} players ${w?'marked awaiting confirmation':'confirmed returning'}`);tryKeep();break;}
+    case 'ret-back':{const r=S.roster.find(x=>x.id===ds.id);if(!r)break;chk(await sb.from('roster').update(S.awaitReady?{active:true,awaiting:false}:{active:true}).eq('id',r.id));r.active=true;r.awaiting=false;(ui.retOpen=ui.retOpen||{})[ds.t]=true;toast(r.name+' is back on the roster');tryKeep();break;}
     case 'ret-add':{const name=shortName(val('ret-name-'+ds.t));if(!name){toast('Type the player’s first name and last initial.');break}
       ui.retOpen=ui.retOpen||{};(ui.retOpen=ui.retOpen||{})[ds.t]=true;const dup=S.roster.find(r=>r.team===ds.t&&r.name.toLowerCase()===name.toLowerCase());
       if(dup&&dup.active){toast(name+' is already on this roster.');break}
@@ -3394,7 +3437,7 @@ async function practiceAct(a,ds){
       if(rows.length<2){d.error='Paste the top row with the question titles plus at least one response.';render();break}
       d.error='';d.rows=rows;d.map=rows[0].map(tryGuess);render();window.scrollTo(0,0);break;}
     case 'try-imp-save':{const d=ui.tryImp,list=tryImportBuild(d).filter(p=>p.ok&&!p.dup);if(!list.length)break;
-      const seen=new Set(),rows=list.filter(p=>{const k=p.name.toLowerCase()+'|'+p.age;if(seen.has(k))return false;seen.add(k);return true}).map(p=>({name:p.name,age_group:p.age,gender:p.gender||null,position:p.position||null,parent_name:p.parent||null,parent_email:p.email||null,parent_phone:p.phone||null,played_before:p.before||null,notes:p.notes||null,source:'form',created_by:S.session.uid}));
+      const rows=list.map(p=>({name:p.name,age_group:p.age,gender:p.gender||null,position:p.position||null,parent_name:p.parent||null,parent_email:p.email||null,parent_phone:p.phone||null,played_before:p.before||null,notes:p.notes||null,source:'form',created_by:S.session.uid}));
       const saved=chk(await sb.from('tryouts').insert(rows).select());S.tryouts=[...S.tryouts,...(saved||[]).map(mapTry)];ui.tryImp=null;ui.tryAge=rows[0].age_group;render();toast(`${rows.length} player${rows.length===1?'':'s'} added to the tryout pool`);break;}
     case 'sq-team':ui.sqAll=false;ui.team=ds.v;render();window.scrollTo(0,0);break;
     case 'x-quick':{const T=today(),m0=T.slice(0,8)+'01';const [y,m]=T.split('-').map(Number),pm=new Date(y,m-2,1),pe=new Date(y,m-1,0),f2=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
