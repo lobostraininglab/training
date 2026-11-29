@@ -277,6 +277,8 @@ details.card summary{cursor:pointer}
 .tpline{margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tpitem{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.tpitem:first-child{border-top:0}
 .tptime{flex:0 0 72px;font-weight:700;font-variant-numeric:tabular-nums}.tpbody{flex:1}
+.pdfbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3);font-weight:700}
+.pdfbar .link{font-size:1.3rem;padding:2px 8px}
 .tisay{margin:4px 0 0;padding-left:20px;line-height:1.6}.tisay .ok{color:#1E7B34}.tisay .late{color:#B45309}
 @media (prefers-color-scheme:dark){.tisay .ok{color:#7BD88F}.tisay .late{color:#F0B45A}}
 .tisum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.92rem}.tisum .ok{color:#1E7B34}
@@ -1635,7 +1637,7 @@ async function loadCoachData(){
     // Step 18 adds who checked in and when, plus live updates.
     if(data&&data.length)S.tryArr=Object.prototype.hasOwnProperty.call(data[0],'arrived_at');else{try{const r=await sb.from('tryouts').select('arrived_at').limit(1);S.tryArr=!r.error}catch(e){S.tryArr=false}}
     // Step 19 adds the team each kid is trying out for, and decision reasons.
-    if(data&&data.length)S.tryCoachCol=Object.prototype.hasOwnProperty.call(data[0],'coach_name');else{try{const r=await sb.from('tryouts').select('coach_name').limit(1);S.tryCoachCol=!r.error}catch(e){S.tryCoachCol=false}}
+    S.tryCoachCol=false; // coach names from registration sheets are not used
     if(data&&data.length)S.tryTeamCol=Object.prototype.hasOwnProperty.call(data[0],'try_team');else{try{const r=await sb.from('tryouts').select('try_team').limit(1);S.tryTeamCol=!r.error}catch(e){S.tryTeamCol=false}}
     S.tryPlanReady=false;S.tryPlans=[];try{const r=await sb.from('tryout_plans').select('*').order('created_at');if(!r.error){S.tryPlanReady=true;S.tryPlans=(r.data||[]).map(mapTP)}}catch(e){}
     S.trySessReady=false;S.trySess=[];try{const r=await sb.from('tryout_sessions').select('*').order('day').order('starts');if(!r.error){S.trySessReady=true;S.trySess=(r.data||[]).sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts))}}catch(e){}
@@ -1853,7 +1855,7 @@ function attSheetView(){const [f,t]=xRange(),ids=ui.xView.team?[ui.xView.team]:S
   return `<div class="noprint"><button class="backbtn" data-act="x-close">Squad</button></div>
   <p class="printhead small">Lobos Training Lab: attendance</p>
   <h2>Attendance sheet: ${ui.xView.team?esc(team(ui.xView.team).name):'whole club'}</h2><p class="meta">${esc(fmtDay(f))} to ${esc(fmtDay(t))}. H here (10 pts), L late (5), A absent, E excused (not counted against %).</p>
-  <div class="noprint row wrapbtns"><button class="btn small" data-act="print-practice">Print or save as PDF</button><button class="btn small ghost" data-act="${ui.xView.team?'x-team':'x-club'}" data-v="${ui.xView.team||''}">Download for Excel</button></div>
+  <div class="noprint row wrapbtns"><button class="btn small" data-act="print-practice" data-v="att">Print or save as PDF</button><button class="btn small ghost" data-act="${ui.xView.team?'x-team':'x-club'}" data-v="${ui.xView.team||''}">Download for Excel</button></div>
   ${ids.map(one).join('')}`}
 function attSheetRows(t,from,to){to=to||xRange()[1];const rs=rosterOf(t),days=attDays(t).filter(d=>d>=from&&d<=to).sort();const code={present:'H',late:'L',absent:'A',excused:'E'};
   const head=['Player','No.','Guest',...days.map(d=>{const [y,m,dd]=d.split('-');return `${+m}/${+dd}`}),'Here','Late','Absent','Excused','Attendance %','Points'];
@@ -1967,7 +1969,7 @@ function retList(t,ros,ed,pl,sp){const sel=(ui.retSel||{})[t.id]||[],selMode=ui.
     ${gr.length?`<div class="tlgone"><div class="small muted" style="margin:10px 0 4px">Not returning (${gr.length})</div>${gr.join('')}</div>`:''}</div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ret){ui.retOpen=ui.retOpen||{};ui.retOpen[d.dataset.ret]=d.open}},true);
 /* ----- Tryouts: pool of tryout players, check-in, and placing them into open roster spots ----- */
-const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:r.coach_name||'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null});
+const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null});
 const teamU=t=>{const m=String((team(t)||{}).name||t).match(/U\s*(\d+)/i);return m?'U'+m[1]:''};
 const teamG=t=>{const n=String((team(t)||{}).name||'');return /girl/i.test(n)?'Girls':/boy/i.test(n)?'Boys':''};
 // Age group from what the family typed: "U11", "11U", "under 11", or a birth year (soccer season ends the next summer).
@@ -2058,8 +2060,8 @@ function tryReportView(){const o=ui.tryRep,ages=tryAges();const inAge=t=>o.age==
       <select id="rep-team" aria-label="One team only" style="margin-top:6px"><option value="">Every team in ${o.age==='all'?'the club':esc(o.age)}</option>${S.teams.filter(inAge).map(t=>`<option value="${t.id}" ${o.team===t.id?'selected':''}>${esc(t.name)} only</option>`).join('')}</select>
       <label class="check"><input type="checkbox" id="rep-contact" ${o.contact?'checked':''}> Include parent contact details</label>
       ${und||noReason?`<p class="small late" style="margin:6px 0">${[und?`${und} player${und===1?' is':'s are'} still undecided`:'',noReason?`${noReason} not selected without a reason`:''].filter(Boolean).join('. ')}. They show on the report as they are.</p>`:''}
-      <div class="row wrapbtns" style="margin-top:8px"><button class="btn" data-act="try-rep-print">Save as PDF or print</button><span class="small muted">${ts.length} team page${ts.length===1?'':'s'}</span></div>
-      <p class="small muted" style="margin:8px 0 0">On iPhone or iPad: tap the button, then the Share icon in the print screen, and choose Save to Files or send it to your director.</p></div></div>
+      <div class="row wrapbtns" style="margin-top:8px"><button class="btn" data-act="try-rep-print">Save as PDF</button><span class="small muted">${ts.length} team page${ts.length===1?'':'s'}</span></div>
+      <p class="small muted" style="margin:8px 0 0">On iPhone or iPad the share sheet opens: choose Mail or Messages to send it to your director, Save to Files, or Print.</p></div></div>
   <div class="tryrep">${ts.map(t=>repTeam(t,o)).join('')}${poolAges.map(a=>repPool(a,o)).join('')||''}${!ts.length?'<p class="repmuted">No teams with players yet.</p>':''}</div>`}
 /* ----- Tryout sessions (dates from the flyer) and the public parent sign-up page (?tryout) ----- */
 const sessTime=t=>{const [h,m]=String(t||'').split(':').map(Number);if(isNaN(h))return '';return `${h%12||12}:${String(m||0).padStart(2,'0')} ${h>=12?'PM':'AM'}`};
@@ -2161,7 +2163,138 @@ function tpView(){const p=(S.tryPlans||[]).find(x=>x.id===ui.tpView);if(!p){ui.t
   ${p.notes?`<div class="card"><strong>Notes for coaches</strong><p style="margin:4px 0 0;white-space:pre-wrap">${esc(p.notes)}</p></div>`:''}
   <div class="card tpitems">${p.items.map((it,i)=>{const from=at;at+=(+it.minutes||0);return `<div class="tpitem"><span class="tptime">${cur?tpClock(cur.starts,from):`${from}\u2032`}</span>
     <span class="tpbody">${it.plan_id&&S.plans.some(x=>x.id===it.plan_id)?`<button class="pitlink" data-act="pi-peek" data-id="${it.plan_id}">${esc(it.title)}</button>`:`<strong>${esc(it.title)}</strong>`}${it.note?`<br><span class="small muted">${esc(it.note)}</span>`:''}</span><span class="small muted">${+it.minutes||0} min</span></div>`}).join('')||'<p class="muted small">No blocks yet.</p>'}</div>
-  <div class="row wrapbtns noprint"><button class="btn" data-act="tp-edit" data-id="${p.id}">Edit plan</button><button class="btn ghost" data-act="tp-print">Print</button></div>`}
+  <div class="row wrapbtns noprint"><button class="btn" data-act="tp-edit" data-id="${p.id}">Edit plan</button><button class="btn ghost" data-act="tp-print">Save as PDF</button></div>`}
+/* ----- Built-in PDF maker (no downloads needed). Works from the home-screen app, where Print is blocked on iPhone. ----- */
+const PDF_W=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const PDF_WIN={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+function pdfClean(t){return String(t==null?'':t).normalize('NFC').replace(/\u2192/g,'->').replace(/\u2B06\uFE0F?/g,'Up').replace(/\u2B07\uFE0F?/g,'Down').replace(/[\u2028\u2029]/g,'\n')
+  .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FA\uFE0F\u200D]/gu,'').replace(/[ \t]+/g,' ')}
+function pdfBytes(t){const out=[];for(const ch of t){const c=ch.codePointAt(0);out.push(c<128||(c>=160&&c<256)?c:(PDF_WIN[c]||63))}return out}
+function pdfWidth(t,size,bold){let w=0;for(const ch of t){const c=ch.codePointAt(0);w+=(c>=32&&c<127?PDF_W[c-32]:556)}return w*size/1000*(bold?1.07:1)}
+function PDFDoc(o={}){const W=o.landscape?792:612,H=o.landscape?612:792,M=o.landscape?30:40;let pages=[],cur=null,y=0,imgs=[];const d={W,H,M,get y(){return y},set y(v){y=v}};
+  const esc=b=>b.map(c=>c===40||c===41||c===92?'\\'+String.fromCharCode(c):String.fromCharCode(c)).join('');
+  const col=c=>(c||[0,0,0]).map(v=>(v/255).toFixed(3)).join(' ');
+  d.page=()=>{cur=[];cur.im=[];pages.push(cur);y=M};
+  d.image=(x,yy,w,h,im)=>{let k=imgs.indexOf(im);if(k<0){imgs.push(im);k=imgs.length-1}if(!cur.im.includes(k))cur.im.push(k);cur.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${(H-yy-h).toFixed(1)} cm /Im${k} Do Q`)};
+  d.text=(x,yy,t,size=10,bold=false,c)=>{cur.push(`BT ${col(c)} rg /${bold?'F2':'F1'} ${size} Tf ${x.toFixed(1)} ${(H-yy-size).toFixed(1)} Td (${esc(pdfBytes(pdfClean(t)))}) Tj ET`)};
+  d.rect=(x,yy,w,h,fill)=>{cur.push(`${col(fill)} rg ${x.toFixed(1)} ${(H-yy-h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`)};
+  d.line=(x1,y1,x2,y2,c=[200,205,214],lw=.6)=>{cur.push(`${col(c)} RG ${lw} w ${x1.toFixed(1)} ${(H-y1).toFixed(1)} m ${x2.toFixed(1)} ${(H-y2).toFixed(1)} l S`)};
+  d.wrap=(t,size,bold,maxW)=>{const out=[];pdfClean(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const tryL=line?line+' '+w:w;
+      if(pdfWidth(tryL,size,bold)<=maxW||!line){if(pdfWidth(w,size,bold)>maxW&&!line){let part='';for(const ch of w){if(pdfWidth(part+ch,size,bold)>maxW){out.push(part);part=ch}else part+=ch}line=part}else line=tryL}else{out.push(line);line=w}});out.push(line)});return out};
+  d.need=h=>{if(y+h>H-M){d.page();return true}return false};
+  d.para=(t,{size=10,bold=false,c,gap=4,x=M,w=W-2*M}={})=>{if(!pdfClean(t).trim())return;const L=d.wrap(t,size,bold,w),lh=size*1.3;L.forEach(l=>{d.need(lh);d.text(x,y,l,size,bold,c);y+=lh});y+=gap};
+  d.table=(cols,rows,{size=8.5,head=[232,236,242]}={})=>{const lh=size*1.28,pad=4,tw=W-2*M,ws=cols.map(c=>c.w*tw);
+    const header=()=>{const hl=cols.map((c,i)=>d.wrap(c.t,size,true,ws[i]-2*pad)),hh=Math.max(...hl.map(l=>l.length))*lh+2*pad;d.rect(M,y,tw,hh,head);let x=M;hl.forEach((L,i)=>{L.forEach((l,j)=>d.text(x+pad,y+pad+j*lh,l,size,true));x+=ws[i]});y+=hh};
+    d.need(40);header();
+    rows.forEach(r0=>{const r=Array.isArray(r0)?{cells:r0}:r0,cells=r.cells,ls=cells.map((v,i)=>d.wrap(v,size,!!(cols[i].bold),ws[i]-2*pad)),rh=Math.max(...ls.map(l=>l.length))*lh+2*pad;
+      if(d.need(rh))header();if(r.bg)d.rect(M,y,tw,rh,r.bg);let x=M;ls.forEach((L,i)=>{L.forEach((l,j)=>d.text(x+pad,y+pad+j*lh,l,size,!!cols[i].bold,(r.colors||[])[i]));x+=ws[i]});
+      y+=rh;d.line(M,y,M+tw,y)});y+=8};
+  d.bytes=()=>{const objs=[],add=o=>{objs.push(o);return objs.length};const cat=add(''),pgs=add(''),imRefs=imgs.map(im=>add(`<< /Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n${Array.from(im.bytes,b=>String.fromCharCode(b)).join('')}\nendstream`)),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const kids=pages.map((pg,i)=>{const body=pg.join('\n')+`\nBT 0.45 0.45 0.45 rg /F1 7.5 Tf ${W-M-40} 20 Td (Page ${i+1} of ${pages.length}) Tj ET`;const cs=add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
+      return add(`<< /Type /Page /Parent ${pgs} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${pg.im.length?` /XObject << ${pg.im.map(k=>`/Im${k} ${imRefs[k]} 0 R`).join(' ')} >>`:''} >> /Contents ${cs} 0 R >>`)});
+    objs[cat-1]=`<< /Type /Catalog /Pages ${pgs} 0 R >>`;objs[pgs-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+    let out='%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+    const xref=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u};
+  d.page();return d}
+function pdfDeliver(bytes,name,title){const file=new File([bytes],name,{type:'application/pdf'});
+  const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title}).catch(()=>{});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+const pdfName=t=>String(t||'lobos').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.pdf';
+/* Tryout plan as a PDF: the timetable, then each library exercise's details. */
+function tpPdf(p,cur,o={}){const d=PDFDoc(),M=d.M;
+  d.para('Bayou City Lobos \u00B7 '+(o.label||'Tryout plan'),{size:9,c:[110,118,130],gap:2});d.para(p.title,{size:20,bold:true,gap:2});
+  d.para(o.meta||`${tpMins(p)} minutes${cur?` \u00B7 ${sessDayLong(cur)}, ${sessWhen(cur)} \u00B7 ${sessGroups(cur)} \u00B7 ${cur.location||''}${sessAddr(cur)?', '+sessAddr(cur):''}`:''}`,{size:10,gap:8});
+  if(p.notes){d.para('Notes for coaches',{size:11,bold:true,gap:2});d.para(p.notes,{size:10,gap:10})}
+  let at=0;d.table([{t:'Time',w:.14,bold:true},{t:'Block',w:.72},{t:'Min',w:.14}],p.items.map(it=>{const f=at;at+=(+it.minutes||0);return [cur?tpClock(cur.starts,f):`+${f} min`,it.title,String(+it.minutes||0)]}),{size:10});
+  const lib=p.items.map(it=>it.plan_id&&S.plans.find(x=>x.id===it.plan_id)).filter(Boolean);
+  if(lib.length){d.need(60);d.y+=6;d.para('Exercise details',{size:14,bold:true,gap:6});
+    lib.forEach(x=>{d.need(50);d.para(x.title,{size:12,bold:true,gap:2});
+      [['Objective',x.objective],['Setup',x.setup],['Warm-up',x.warmup],['Main activity',x.main],['Game',x.game],['Coaching points',(x.points||[]).map(c=>'\u2022 '+c).join('\n')],['Progressions',x.progress]]
+        .forEach(([h,t])=>{if(t&&String(t).trim()){d.para(h,{size:9.5,bold:true,gap:1,c:[60,70,85]});d.para(t,{size:9.5,gap:5})}});
+      d.line(M,d.y,d.W-M,d.y);d.y+=10})}
+  return d.bytes()}
+/* Tryout report as a PDF: one page per team, same content as the on-screen report. */
+function repNotesTxt(kind,id,extra){const out=(extra||[]).filter(Boolean);
+  notesFor(kind,id).forEach(n=>{const tag=n.tag?(NOTE_TAGS.find(x=>x[0]===n.tag)||[])[1]:'';out.push(`${coachName(n.coach_id)||'Coach'}${tag?' ('+pdfClean(tag).trim()+')':''}${n.fit_team?', best fit '+tryTeamName(n.fit_team):''}${n.comment?': '+n.comment:''}`)});return out.join('\n')}
+const repCT=o=>[o.parent,o.email,o.phone].filter(Boolean).join('\n');
+function repPdf(o){const d=PDFDoc(),M=d.M,C=o.contact,ages=tryAges(),inAge=t=>o.age==='all'||teamU(t.id)===o.age,date=new Date().toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'});
+  const ts=S.teams.filter(t=>inAge(t)&&(o.team?t.id===o.team:true)&&((S.roster||[]).some(r=>r.team===t.id)||S.tryouts.some(p=>p.tryTeam===t.id||p.team===t.id))).sort((a,b)=>(+teamU(a.id).slice(1)-+teamU(b.id).slice(1))||a.name.localeCompare(b.name));
+  const att=p=>p.attended&&p.attended.length?p.attended.map(sessShort).join(', '):p.arrived?'Yes':'No';
+  const GREEN=[30,123,52],RED=[179,51,51],AMBER=[138,90,0];let first=true;
+  const head=(title,sub)=>{if(!first)d.page();first=false;d.para('Bayou City Lobos \u00B7 Tryout results',{size:9,c:[110,118,130],gap:2});d.para(title,{size:20,bold:true,gap:2});d.para(sub,{size:9,c:[110,118,130],gap:8})};
+  ts.forEach(t=>{const sp=teamSpots(t.id),all=(S.roster||[]).filter(r=>r.team===t.id),act=all.filter(r=>r.active),gone=all.filter(r=>!r.active);
+    const tr=S.tryouts.filter(p=>p.tryTeam===t.id||((p.status==='placed'||p.status==='added')&&p.team===t.id)),added=new Set(tr.filter(p=>p.status==='added'&&p.team===t.id).map(p=>p.name.toLowerCase()));
+    const ros=[...act.filter(r=>!r.awaiting&&!added.has(r.name.toLowerCase())).map(r=>({n:r.name+(r.number?' #'+r.number:''),st:'Returning',pos:'',notes:repNotesTxt('r',r.id),c:''})),
+      ...tr.filter(p=>(p.status==='placed'||p.status==='added')&&p.team===t.id).map(p=>({n:p.name,st:'Accepted from tryouts',pos:p.position||'',notes:repNotesTxt('t',p.id,[p.decision?'Decision: '+p.decision:'']),c:repCT(p)})),
+      ...act.filter(r=>r.awaiting).map(r=>({n:r.name,st:'Awaiting confirmation',pos:'',notes:repNotesTxt('r',r.id),c:''}))];
+    const dec=tr.map(p=>{const acc=p.status==='placed'||p.status==='added';return {p,d:acc?(p.team===t.id?'Accepted':'Accepted onto '+tryTeamName(p.team)):p.status==='not_selected'?'Not selected':'Still deciding',k:acc?0:p.status==='not_selected'?1:2}}).sort((a,b)=>a.k-b.k||a.p.name.localeCompare(b.p.name));
+    head(t.name,`Prepared by ${S.session.name||'Coach'} \u00B7 ${date}`);
+    d.para([`${sp.size||'-'} spots`,`${ros.filter(x=>x.st!=='Awaiting confirmation').length} on final roster`,`${ros.filter(x=>x.st==='Returning').length} returning`,`${ros.filter(x=>x.st==='Accepted from tryouts').length} accepted from tryouts`,sp.wait?`${sp.wait} awaiting confirmation`:'',sp.size?`${sp.open} open`:''].filter(Boolean).join('   \u00B7   '),{size:10,bold:true,gap:6});
+    const und=dec.filter(x=>x.k===2).length;if(und)d.para(`${und} tryout player${und===1?' is':'s are'} still undecided for this team.`,{size:9.5,c:AMBER,gap:6});
+    d.para(`Final roster (${ros.length})`,{size:13,bold:true,gap:4});
+    if(ros.length)d.table([{t:'#',w:.05},{t:'Player',w:C?.18:.22,bold:true},{t:'Status',w:.17},{t:'Position',w:.11},{t:'Notes',w:C?.29:.45},...(C?[{t:'Parent contact',w:.2}]:[])],
+      ros.map((x,i)=>({cells:[String(i+1),x.n,x.st,x.pos,x.notes,...(C?[x.c]:[])],colors:[null,null,x.st==='Accepted from tryouts'?GREEN:x.st==='Awaiting confirmation'?AMBER:null]})));else d.para('No players yet.',{size:9.5,c:[110,118,130]});
+    d.para(`Tryout decisions (${dec.length})`,{size:13,bold:true,gap:4});
+    if(dec.length)d.table([{t:'Player',w:C?.16:.2,bold:true},{t:'Decision',w:.15},{t:'Checked in',w:.12},{t:'Position',w:.1},{t:'Reason and coach notes',w:C?.27:.43},...(C?[{t:'Parent contact',w:.2}]:[])],
+      dec.map(({p,d:dd,k})=>({cells:[p.name,dd,att(p),p.position||'',repNotesTxt('t',p.id,[p.decision?(k===1?'Reason: ':'Decision: ')+p.decision:(k===1?'No reason given':''),p.notes?'Registration notes: '+p.notes:'']),...(C?[repCT(p)]:[])],colors:[null,k===0?GREEN:k===1?RED:AMBER]})));
+    else d.para('No tryout players were set up for this team.',{size:9.5,c:[110,118,130]});
+    if(gone.length){d.para(`Not returning (${gone.length})`,{size:13,bold:true,gap:4});d.para(gone.map(r=>r.name).join(', '),{size:10})}});
+  (o.team?[]:(o.age==='all'?ages:[o.age])).forEach(a=>{const ps=S.tryouts.filter(p=>p.age===a&&!p.tryTeam&&(p.status==='pool'||p.status==='not_selected')).sort((x,y)=>x.name.localeCompare(y.name));if(!ps.length)return;
+    head(`${a} tryout pool, no team picked`,`Players who tried out for the age group without a team \u00B7 ${date}`);
+    d.table([{t:'Player',w:C?.16:.2,bold:true},{t:'Decision',w:.14},{t:'Checked in',w:.12},{t:'Position',w:.1},{t:'Reason and coach notes',w:C?.28:.44},...(C?[{t:'Parent contact',w:.2}]:[])],
+      ps.map(p=>({cells:[`${p.name}${p.gender?' ('+p.gender+')':''}`,p.status==='not_selected'?'Not selected':'Still deciding',att(p),p.position||'',repNotesTxt('t',p.id,[p.decision?'Reason: '+p.decision:(p.status==='not_selected'?'No reason given':''),p.notes?'Registration notes: '+p.notes:'']),...(C?[repCT(p)]:[])],colors:[null,p.status==='not_selected'?RED:AMBER]})))});
+  if(first)d.para('No teams with players yet.',{size:11});
+  return d.bytes()}
+/* A field drawing (SVG) as a JPEG for the PDF. */
+function svgJpeg(svg,px){return new Promise((res,rej)=>{const vb=(svg.match(/viewBox="([\d.\s-]+)"/)||[])[1]||'0 0 100 150',[, ,vw,vh]=vb.split(/\s+/).map(Number),ph=Math.round(px*vh/vw);
+  let src=svg.replace(/<svg\b/,`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${ph}"`).replace(/font-family="Barlow,sans-serif"/g,'font-family="Helvetica,Arial,sans-serif"');
+  const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=px;c.height=ph;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,px,ph);g.drawImage(img,0,0,px,ph);
+    const b64=c.toDataURL('image/jpeg',.9).split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);res({bytes:u,pw:px,ph})}catch(e){rej(e)}};
+  src=src.replace(/<([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g,(m,n,attrs,sl)=>{const seen=new Map();attrs.replace(/([\w:-]+)="([^"]*)"/g,(x,k,v)=>{seen.set(k,v);return x});return `<${n}${[...seen].map(([k,v])=>` ${k}="${v}"`).join('')}${sl?'/':''}>`});
+  img.onerror=()=>rej(new Error('Could not draw the field.'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)})}
+/* PDFs that need a drawing are built in a moment; on phones a "Share PDF" bar then appears, because sharing has to start from a tap. */
+async function pdfAsync(build,name,title){toast('Making the PDF…');let bytes;try{bytes=await build()}catch(e){toast('Could not make the PDF. '+(e.message||''));return}
+  const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;if(!touch){pdfDeliver(bytes,name,title);return}
+  document.querySelectorAll('.pdfbar').forEach(x=>x.remove());const bar=document.createElement('div');bar.className='pdfbar';bar.setAttribute('role','status');
+  bar.innerHTML=`<span>✅ PDF ready</span><button class="btn small">Share PDF</button><button class="link" aria-label="Close">×</button>`;
+  bar.querySelector('.btn').onclick=()=>{pdfDeliver(bytes,name,title);bar.remove()};bar.querySelector('.link').onclick=()=>bar.remove();document.body.appendChild(bar);setTimeout(()=>bar.remove(),60000)}
+/* Attendance sheet as a PDF (landscape, dates split across tables when there are many). */
+function attPdf(){const [f,t]=xRange(),ids=ui.xView.team?[ui.xView.team]:S.teams.map(x=>x.id).filter(x=>rosterOf(x).length),d=PDFDoc({landscape:true});
+  const CODE={H:[30,123,52],L:[138,90,0],A:[179,51,51],E:[110,118,130]};let first=true;
+  d.para('Bayou City Lobos · Attendance',{size:9,c:[110,118,130],gap:2});d.para(`Attendance sheet: ${ui.xView.team?team(ui.xView.team).name:'whole club'}`,{size:18,bold:true,gap:2});
+  d.para(`${fmtDay(f)} to ${fmtDay(t)}. H here (10 pts), L late (5), A absent, E excused (not counted against %).`,{size:9,c:[110,118,130],gap:8});
+  if(ids.length>1){const sum=ids.map(tid=>{const {rows,days}=attSheetRows(tid,f,t);const k=rows.reduce((a,r)=>{const n=r.length;a.h+=r[n-6];a.l+=r[n-5];a.a+=r[n-4];a.e+=r[n-3];a.p+=r[n-1];return a},{h:0,l:0,a:0,e:0,p:0}),cnt=k.h+k.l+k.a;
+      return [team(tid).name,String(rows.length),String(days.length),String(k.h),String(k.l),String(k.a),String(k.e),cnt?Math.round((k.h+k.l)/cnt*100)+'%':'',String(k.p)]});
+    d.para('Summary',{size:13,bold:true,gap:4});d.table([{t:'Team',w:.24,bold:true},{t:'Players',w:.09},{t:'Practices',w:.1},{t:'Here',w:.09},{t:'Late',w:.09},{t:'Absent',w:.09},{t:'Excused',w:.1},{t:'Attendance',w:.11},{t:'Points',w:.09}],sum,{size:9});first=false}
+  ids.forEach(tid=>{const {head,rows,days}=attSheetRows(tid,f,t);if(!first)d.page();first=false;
+    d.para(team(tid).name,{size:15,bold:true,gap:2});d.para(`${rows.length} players, ${days.length} practice${days.length===1?'':'s'}`,{size:9,c:[110,118,130],gap:6});
+    if(!days.length){d.para('No attendance taken in these dates.',{size:10});return}
+    const nd=days.length,per=18;for(let c0=0;c0<nd;c0+=per){const c1=Math.min(nd,c0+per),last=c1===nd,dh=head.slice(3+c0,3+c1),tot=last?['Here','Late','Abs','Exc','%','Pts']:[];
+      const fixed=.2+.05,tw=last?.36:0,dw=(1-fixed-tw)/dh.length;
+      const cols=[{t:'Player',w:.2,bold:true},{t:'No.',w:.05},...dh.map(x=>({t:x,w:dw})),...tot.map(x=>({t:x,w:.06}))];
+      if(nd>per)d.para(`Practices ${c0+1}–${c1} of ${nd}`,{size:9,bold:true,gap:2});
+      d.table(cols,rows.map(r=>{const name=r[0]+(r[2]?' (Guest)':''),cells=r.slice(3+c0,3+c1).map(String),tail=last?r.slice(3+nd).map((v,i)=>i===4&&v!==''?v+'%':String(v)):[];
+        return {cells:[name,String(r[1]||''),...cells,...tail],colors:[null,null,...cells.map(v=>CODE[v]||null)]}}),{size:8})}});
+  return d.bytes()}
+/* Game day sheet as a PDF: field with names, lineup, subs, notes, plus its tactical setup. */
+async function luPdf(l){const d=PDFDoc(),M=d.M,b=l.board&&S.boards.find(x=>x.id===l.board),pitch=await svgJpeg(luLineupSVG(l),700),bimg=b?await svgJpeg(gdBoardSVG((b.data||{}).items||[]),700):null;
+  d.para('Bayou City Lobos · Game day sheet',{size:9,c:[110,118,130],gap:2});d.para(`${team(l.team).name}${l.opponent?' vs '+l.opponent:''}`,{size:20,bold:true,gap:2});
+  d.para(`${fmtDay(l.day)}${l.kickoff?' · '+l.kickoff:''}${l.location?' · '+l.location:''} · ${l.format}, ${l.formation}`,{size:10,gap:2});if(l.address)d.para(l.address,{size:9.5,c:[110,118,130],gap:8});else d.y+=6;
+  const y0=d.y,iw=250,ih=iw*1.5;d.image(M,y0,iw,ih,pitch);const x2=M+iw+20,w2=d.W-M-x2;
+  d.para('Starting lineup',{size:13,bold:true,gap:4,x:x2,w:w2});l.slots.forEach(s=>{const n=luPlayerName(s.player_id,s.name);d.text(x2,d.y,s.pos,10,true);d.text(x2+40,d.y,n||'Not set',10,false,n?null:[150,150,150]);d.y+=14});
+  d.y+=8;d.para('Substitutes',{size:13,bold:true,gap:4,x:x2,w:w2});const subs=l.subs.map(s=>luPlayerName(s.player_id,s.name)).filter(Boolean);d.para(subs.length?subs.join(', '):'None listed',{size:10,x:x2,w:w2,gap:8});
+  if(l.notes){d.para('Notes',{size:13,bold:true,gap:4,x:x2,w:w2});d.para(l.notes,{size:10,x:x2,w:w2})}
+  d.y=Math.max(d.y,y0+ih+16);
+  if(b){d.need(ih+60);d.para(`Tactical setup: ${b.title}`,{size:13,bold:true,gap:6});const y1=d.y;d.image(M,y1,iw,ih,bimg);if(b.notes){d.y=y1;d.para(b.notes,{size:10,x:x2,w:w2})}d.y=Math.max(d.y,y1+ih+10)}
+  return d.bytes()}
+/* Tactics board as a PDF. */
+async function tbPdf(T){const d=PDFDoc(),M=d.M,img=await svgJpeg(gdBoardSVG(T.items),800);
+  d.para('Bayou City Lobos · Tactics board',{size:9,c:[110,118,130],gap:2});d.para(T.title||'Tactical setup',{size:20,bold:true,gap:2});
+  d.para(`${T.format}, ${T.formation}${T.team?' · '+team(T.team).name:''}`,{size:10,gap:8});
+  const iw=Math.min(d.W-2*M,(d.H-d.y-M-(T.notes?90:10))/1.5),x=(d.W-iw)/2;d.image(x,d.y,iw,iw*1.5,img);d.y+=iw*1.5+12;if(T.notes)d.para(T.notes,{size:10.5});
+  return d.bytes()}
 function tryoutsView(){
   if(!S.tryReady)return '<div class="card"><p>Tryouts need one more database step. In Supabase, run lobos-schema-15-tryouts.sql once, then refresh.</p></div>';
   if(ui.tryForm)return tryFormView();if(ui.tryImp)return tryImportView();
@@ -2228,9 +2361,9 @@ function tryFormView(){const p=ui.tryForm,ages=tryAges();
   <label for="tf-notes">Coach notes</label><textarea id="tf-notes" rows="2">${esc(p.notes||'')}</textarea>
   ${S.tryTeamCol&&p.id&&(p.status==='placed'||p.status==='not_selected'||p.decision)?`<label for="tf-dec">Decision reason (shows on the director’s report)</label><textarea id="tf-dec" rows="2">${esc(p.decision||'')}</textarea>`:''}
   <p class="err" id="err"></p><div class="row"><button class="btn" data-act="try-save">${p.id?'Save':'Add to pool'}</button>${p.id?'<button class="link danger" data-act="try-del">Remove</button>':''}</div></div>`}
-const TRY_FIELDS=[['','Skip'],['name','Player full name'],['first','Player first name'],['last','Player last name'],['age','Age group or birth year'],['gender','Boys or girls'],['position','Position'],['parent','Parent full name'],['pfirst','Parent first name'],['plast','Parent last name'],['email','Parent email'],['phone','Parent phone'],['before','Played for Lobos before'],['team','Team trying out for'],['coach','Coach (initials or name)'],['notes','Notes']];
+const TRY_FIELDS=[['','Skip'],['name','Player full name'],['first','Player first name'],['last','Player last name'],['age','Age group or birth year'],['gender','Boys or girls'],['position','Position'],['parent','Parent full name'],['pfirst','Parent first name'],['plast','Parent last name'],['email','Parent email'],['phone','Parent phone'],['before','Played for Lobos before'],['team','Team trying out for'],['notes','Notes']];
 function tryGuess(h){h=h.toLowerCase();if(/timestamp|date submitted/.test(h))return '';
-  if(/coach|evaluator|trainer/.test(h))return 'coach';
+  if(/coach|evaluator|trainer/.test(h))return '';
   if(/team/.test(h)&&!/previous|current|last|before|played|club/.test(h))return 'team';if(/parent|guardian/.test(h)){if(/mail/.test(h))return 'email';if(/phone|cell|number/.test(h))return 'phone';if(/name/.test(h))return 'parent'}
   if(/e-?mail/.test(h))return 'email';if(/phone|cell/.test(h))return 'phone';if(/first/.test(h))return 'first';if(/last/.test(h))return 'last';if(/(player|child|athlete|kid).*name|^name$|full name/.test(h))return 'name';
   if(/age group|age|birth|year|division|team.*(try|for)/.test(h))return 'age';if(/gender|boy|girl|sex/.test(h))return 'gender';if(/position/.test(h))return 'position';if(/before|previous|returning|lobos/.test(h))return 'before';if(/note|comment|anything/.test(h))return 'notes';return ''}
@@ -2252,7 +2385,7 @@ function tryGuessAll(rows){const H=rows[0]||[],body=rows.slice(1),used=new Set()
     if(g&&used.has(g)){g={first:'pfirst',last:'plast',name:'parent'}[g]||(g==='notes'?'notes':'')}
     if(g==='pfirst'&&used.has('pfirst'))g='';if(g==='plast'&&used.has('plast'))g='';
     if(g==='team'){const v=body.map(r=>String(r[i]||'').trim()).filter(Boolean);const teamy=v.filter(x=>/U\s?-?\d{1,2}|\b\d{1,2}\s?[BG]\b|boys|girls/i.test(x)||S.teams.some(t=>t.name.toLowerCase()===x.toLowerCase()));
-      if(!v.length||teamy.length<v.length/2){const ini=v.filter(x=>/^[A-Za-z]{2,4}$/.test(x));g=v.length&&ini.length>=v.length*.7&&!used.has('coach')?'coach':''}}
+      if(!v.length||teamy.length<v.length/2){const ini=v.filter(x=>/^[A-Za-z]{2,4}$/.test(x));g=''}}
     if(g)used.add(g);return g})}
 /* Coach initials in the sheet (LA, SR, CS...) become the coach's first name. Picks are remembered on this device. */
 function coachInitMap(){try{return JSON.parse(localStorage.getItem('lobos.coachInit')||'{}')}catch(e){return {}}}
@@ -2844,7 +2977,7 @@ function tbNextName(){const T=ui.tb;if(!T.team)return null;const used=new Set(T.
   ${TB_GROUPS.map(([g,l])=>`<div class="tbcolrow"><span class="tbcollab"><span class="sw cur" style="background:${TBC[g]}"></span>${l}</span><div class="sws">${TB_PAL.map(([n,c])=>`<button class="sw" style="background:${c}" data-act="tb-col" data-g="${g}" data-v="${c}" title="${n}" aria-label="${l}: ${n}" aria-pressed="${TBC[g].toLowerCase()===c.toLowerCase()}"></button>`).join('')}</div></div>`).join('')}
   <p class="small muted" style="margin:6px 0 0">Saved on this device only. <button class="link" data-act="tb-col-reset">Reset colors</button></p></div>`}
 function tbView(){const T=ui.tb;
-  return `<div class="noprint row between"><button class="backbtn" data-act="tb-close">Setups</button><span class="row"><button class="btn small" data-act="tb-fs">Full screen</button><button class="btn small ghost" data-act="print-practice">Print</button></span></div>
+  return `<div class="noprint row between"><button class="backbtn" data-act="tb-close">Setups</button><span class="row"><button class="btn small" data-act="tb-fs">Full screen</button><button class="btn small ghost" data-act="print-practice" data-v="tb">Print</button></span></div>
   <p class="printhead small">Lobos Training Lab: tactics</p>
   <div class="gdboard"><section><div id="tb-ed">${tbEditorHTML()}</div></section>
   <section><div class="noprint"><label for="tb-title">Setup name</label><input id="tb-title" value="${esc(T.title)}" placeholder="High press from goal kicks">
@@ -3322,7 +3455,7 @@ function luDetail(l){const ed=canEdit(l.team);const b=l.board&&S.boards.find(x=>
   <h2>${esc(team(l.team).name)}${l.opponent?' vs '+esc(l.opponent):''}</h2>
   <p class="meta">${esc(fmtDay(l.day))}${l.kickoff?'. '+esc(l.kickoff):''}${l.location?'. '+esc(l.location):''}. ${esc(l.format)}, ${esc(l.formation)}${l.by?'. Set by '+esc(coachName(l.by)):''}</p>
   ${l.address?`<div class="card luaddr"><strong>Address</strong><p style="margin:4px 0 8px">${esc(l.address)}</p>${mapLinks(l.address)}</div>`:''}
-  <div class="noprint row wrapbtns"><button class="btn small" data-act="print-practice">Print or save as PDF</button>${ed?`<button class="btn small ghost" data-act="lu-edit" data-id="${l.id}">Edit</button><button class="btn small ghost" data-act="lu-copy" data-id="${l.id}">Reuse for next game</button>`:''}</div>
+  <div class="noprint row wrapbtns"><button class="btn small" data-act="print-practice" data-v="lu">Print or save as PDF</button>${ed?`<button class="btn small ghost" data-act="lu-edit" data-id="${l.id}">Edit</button><button class="btn small ghost" data-act="lu-copy" data-id="${l.id}">Reuse for next game</button>`:''}</div>
   <div class="noprint">${editBadge(l.team)}</div>
   ${sheetStatsCard(l)}
   <div class="gdboard lusheet"><section>${ed?'<p class="small muted noprint" style="margin:0 0 6px">Tap a position to pick its player.</p>':''}<div class="lupitch">${luLineupSVG(l,ed?'luv-tap':'',ui.luvPick&&ui.luvPick.id===l.id?ui.luvPick.i:null)}</div>
@@ -3591,7 +3724,7 @@ function practiceDetail(p){
   ${p.notes?`<div class="card pnote"><strong>Notes from the coach</strong><p>${esc(p.notes)}</p></div>`:''}
   ${p.status==='done'&&p.done?`<div class="card pnote"><strong>How it went</strong><p>${esc(p.done)}</p></div>`:''}
   <div class="noprint row wrapbtns">
-    <button class="btn small" data-act="print-practice">Print or save as PDF</button>
+    <button class="btn small" data-act="print-practice" data-v="pr">Print or save as PDF</button>
     ${ed?`<button class="btn ghost small" data-act="edit-practice" data-id="${p.id}">Edit</button>`:''}
     ${ed&&p.status!=='done'?`<button class="btn ghost small" data-act="done-open">Mark done</button>`:''}
     ${ed?`<button class="btn ghost small" data-act="copy-practice" data-id="${p.id}">Reuse for another day</button>`:''}
@@ -3713,7 +3846,12 @@ async function practiceAct(a,ds){
       chk(await sb.from('practices').delete().eq('id',ds.id));S.practices=S.practices.filter(x=>x.id!==ds.id);ui.pedit=null;ui.draft=null;ui.practice=null;render();toast('Practice deleted');break;}
     case 'open-practice':ui.practice=ds.id;ui.doneOpen=false;render();window.scrollTo(0,0);break;
     case 'practice-back':ui.practice=null;ui.doneOpen=false;render();break;
-    case 'print-practice':window.print();break;
+    case 'print-practice':{
+      if(ds.v==='att'&&ui.xView){try{pdfDeliver(attPdf(),pdfName('attendance '+(ui.xView.team?team(ui.xView.team).name:'club')+' '+xRange()[0]),'Attendance')}catch(e){toast('Could not make the PDF. '+(e.message||''))}break}
+      if(ds.v==='lu'){const l=S.lineups.find(x=>x.id===ui.luView);if(l){pdfAsync(()=>luPdf(l),pdfName(`${team(l.team).name} ${l.opponent?'vs '+l.opponent:'game'} ${l.day}`),'Game day sheet');break}}
+      if(ds.v==='tb'&&ui.tb){const T=ui.tb;pdfAsync(()=>tbPdf(T),pdfName(T.title||'tactics board'),'Tactics board');break}
+      const p=ui.view==='practices'&&!ui.pedit&&ui.practice?S.practices.find(x=>x.id===ui.practice):null;if(!p){window.print();break}
+      try{pdfDeliver(tpPdf({title:p.title||'Practice',notes:p.notes,items:p.items},null,{label:'Practice plan',meta:`${team(p.team).name} \u00B7 ${fmtDay(p.day)} \u00B7 ${p.items.reduce((n,i)=>n+(+i.minutes||0),0)} minutes`}),pdfName(`${team(p.team).name} practice ${p.day}`),'Practice plan')}catch(e){toast('Could not make the PDF. '+(e.message||''))}break;}
     case 'done-open':ui.doneOpen=true;render();break;
     case 'done-cancel':ui.doneOpen=false;render();break;
     case 'practice-done':{const notes=val('done-notes');const cur=S.practices.find(x=>x.id===ds.id);if(!cur)break;
@@ -3790,7 +3928,8 @@ async function practiceAct(a,ds){
     case 'tp-view':ui.tpView=ds.id;ui.tpSess=ds.s||null;render();window.scrollTo(0,0);break;
     case 'tp-sess':ui.tpSess=ds.v;render();break;
     case 'tp-close':ui.tpView=null;render();window.scrollTo(0,0);break;
-    case 'tp-print':window.print();break;
+    case 'tp-print':{const p=S.tryPlans.find(x=>x.id===ui.tpView);if(!p)break;const ss=p.sessions.map(sessOf).filter(Boolean),cur=sessOf(ui.tpSess)&&p.sessions.includes(ui.tpSess)?sessOf(ui.tpSess):ss[0];
+      try{pdfDeliver(tpPdf(p,cur),pdfName(p.title),p.title)}catch(e){toast('Could not make the PDF. '+(e.message||''))}break;}
     case 'tp-own-quick':{const el=document.getElementById('tp-own');if(el){el.value=ds.v;el.focus()}break;}
     case 'tp-own-add':{syncDraft();const d=ui.draft;if(!d)break;const t=val('tp-own').trim(),m=Math.max(1,Math.min(120,parseInt(val('tp-own-min'))||10));if(!t){toast('Type a name for the block.');break}
       d.items.push({title:t,minutes:m});const y=window.scrollY;render();window.scrollTo(0,y);break;}
@@ -3816,7 +3955,7 @@ async function practiceAct(a,ds){
     case 'pub-again':{const u=ui.pub;ui.pub={sel:[],parent:u.parent,email:u.email,phone:u.phone,last:u.last};render();window.scrollTo(0,0);break;}
     case 'try-rep':ui.tryRep={age:ui.tryAge||'all',contact:false,team:''};render();window.scrollTo(0,0);break;
     case 'try-rep-age':ui.tryRep.age=ds.v;ui.tryRep.team='';render();break;
-    case 'try-rep-print':window.print();break;
+    case 'try-rep-print':{const o=ui.tryRep;try{pdfDeliver(repPdf(o),pdfName('tryout report '+(o.team?tryTeamName(o.team):o.age==='all'?'all teams':o.age)),'Tryout report')}catch(e){toast('Could not make the PDF. '+(e.message||''))}break;}
     case 'try-rep-close':ui.tryRep=null;render();window.scrollTo(0,0);break;
     case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
       setTimeout(()=>{const el=document.getElementById('try-'+p.id)||[...document.querySelectorAll('.tlrow')].find(r=>r.textContent.includes(p.name));if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},60);break;}
