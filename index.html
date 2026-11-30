@@ -274,7 +274,7 @@ details.card summary{cursor:pointer}
 .sesschips .chip{text-align:left;line-height:1.25;padding:8px 12px}.sesschips .chip.past{opacity:.6}
 .sesspanel{border-top:1px solid var(--line);margin-top:10px}
 .pub{max-width:560px;margin:0 auto;padding:16px}.pubhead{text-align:center;margin:12px 0 16px}.pubhead h2{margin:8px 0 4px}
-.pub label{display:block}.pub input,.pub select{width:100%}.pubg{border:0;padding:0;margin:8px 0}.pubg legend{font-weight:700;margin-bottom:4px}.pubg .check{display:flex;gap:8px;align-items:center;margin:4px 0}.pubg .check input{width:auto}
+.pub label{display:block}.pub input,.pub select{width:100%}.pubg{border:0;padding:0;margin:8px 0}.pubsessinfo{margin:8px 0;padding:8px 10px;border-left:3px solid var(--volt,#C6FF3D);background:var(--surface2,transparent);border-radius:6px}.pubg legend{font-weight:700;margin-bottom:4px}.pubg .check{display:flex;gap:8px;align-items:center;margin:4px 0}.pubg .check input{width:auto}
 .pubsess{display:flex!important;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}.pubsess input{width:22px!important;height:22px;margin-top:2px;flex:0 0 auto}
 .pubsess:has(input:checked){border-color:var(--brand);background:var(--soft)}.pubok h3{color:#1E7B34}@media (prefers-color-scheme:dark){.pubok h3{color:#7BD88F}}.pill.coachp{background:#E0ECFA;color:#1F4E8C}@media (prefers-color-scheme:dark){.pill.coachp{background:#173659;color:#A9CDF5}}.trytt{font-size:.9rem;margin:2px 0 0}
 .tryacc{background:#1E7B34;border-color:#1E7B34;color:#fff}
@@ -1666,6 +1666,8 @@ async function loadCoachData(){
   S.tryReady=false;S.tryouts=[];try{const {data,error}=await sb.from('tryouts').select('*').order('created_at');if(!error){S.tryReady=true;S.tryouts=(data||[]).map(mapTry);
     // Step 18 adds who checked in and when, plus live updates.
     if(data&&data.length)S.tryArr=Object.prototype.hasOwnProperty.call(data[0],'arrived_at');else{try{const r=await sb.from('tryouts').select('arrived_at').limit(1);S.tryArr=!r.error}catch(e){S.tryArr=false}}
+    // Step 26 adds the date of birth.
+    if(data&&data.length)S.tryDob=Object.prototype.hasOwnProperty.call(data[0],'birth_date');else{try{const r=await sb.from('tryouts').select('birth_date').limit(1);S.tryDob=!r.error}catch(e){S.tryDob=false}}
     // Step 25 adds a pinnie number per check-in.
     if(data&&data.length)S.tryBib=Object.prototype.hasOwnProperty.call(data[0],'bib');else{try{const r=await sb.from('tryouts').select('bib').limit(1);S.tryBib=!r.error}catch(e){S.tryBib=false}}
     // Step 19 adds the team each kid is trying out for, and decision reasons.
@@ -2002,12 +2004,22 @@ function retList(t,ros,ed,pl,sp){const sel=(ui.retSel||{})[t.id]||[],selMode=ui.
     ${gr.length?`<div class="tlgone"><div class="small muted" style="margin:10px 0 4px">Not returning (${gr.length})</div>${gr.join('')}</div>`:''}</div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ret){ui.retOpen=ui.retOpen||{};ui.retOpen[d.dataset.ret]=d.open}},true);
 /* ----- Tryouts: pool of tryout players, check-in, and placing them into open roster spots ----- */
-const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null,bib:r.bib==null?null:+r.bib});
+const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null,bib:r.bib==null?null:+r.bib,dob:r.birth_date||''});
 const teamU=t=>{const m=String((team(t)||{}).name||t).match(/U\s*(\d+)/i);return m?'U'+m[1]:''};
 const teamG=t=>{const n=String((team(t)||{}).name||'');return /girl/i.test(n)?'Girls':/boy/i.test(n)?'Boys':''};
 // Age group from what the family typed: "U11", "11U", "under 11", or a birth year (soccer season ends the next summer).
 function tryAge(v){const s=String(v||'').trim();let m=s.match(/\bU\s*-?\s*(\d{1,2})\b/i)||s.match(/\b(\d{1,2})\s*U\b/i)||s.match(/under\s*(\d{1,2})/i);if(m)return 'U'+(+m[1]);
   m=s.match(/\b(20[01]\d|202\d)\b/);if(m){const d=new Date(),end=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();const u=end-(+m[1]);if(u>=4&&u<=19)return 'U'+u}return ''}
+/* A full date of birth from a form or sheet: 2017-03-04, 3/4/2017 or 3/4/17. Returns YYYY-MM-DD or ''. */
+function parseDob(v){const s=String(v||'').trim();let y,m,d,x;
+  if((x=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))[,y,m,d]=x;else if((x=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})\b/))){[,m,d,y]=x;if(y.length===2)y='20'+y}else return '';
+  y=+y;m=+m;d=+d;const t=new Date(y,m-1,d);if(t.getFullYear()!==y||t.getMonth()!==m-1||t.getDate()!==d||y<1990||t>new Date())return '';
+  return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+/* US Youth Soccer, US Club Soccer and AYSO group players by school year from 2026-27: Aug 1 to Jul 31.
+   The season ends the summer after this one starts, so Mar 2017 and Sep 2016 are both U10 in 2026-27, and Sep 2017 is U9. */
+function ageFromDob(iso){if(!iso)return '';const [y,m]=iso.split('-').map(Number),d=new Date(),end=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();
+  const u=end-(y+(m>=8?1:0));return u>=4&&u<=19?'U'+u:''}
+const dobTxt=v=>{if(!v)return '';const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 const tryGender=v=>/girl|female|\bf\b/i.test(v)?'Girls':/boy|male|\bm\b/i.test(v)?'Boys':'';
 function tryAges(){const set=new Set(S.teams.map(t=>teamU(t.id)).filter(Boolean));(S.tryouts||[]).forEach(p=>p.age&&set.add(p.age));return [...set].sort((a,b)=>+a.slice(1)-+b.slice(1))}
 function teamSpots(t){const size=(team(t)||{}).roster_size||0,all=rosterOf(t),wait=all.filter(r=>r.awaiting).length,ros=all.length-wait,placed=(S.tryouts||[]).filter(p=>p.team===t&&p.status==='placed').length;return {size,ros,wait,placed,open:size?Math.max(0,size-ros-placed):null}}
@@ -2121,8 +2133,20 @@ function sessIcs(list,who){const pad=n=>String(n).padStart(2,'0'),dt=(d,t)=>d.re
   return new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TekLab//EN\r\n'+ev+'\r\nEND:VCALENDAR'],{type:'text/calendar'})}
 async function pubTryLoad(){ui.pub=ui.pub||{sel:[]};try{const {data,error}=await sb.from('tryout_sessions').select('*').order('day').order('starts');
     S.pubSess=error?null:(data||[]).filter(x=>x.day>=todayISO()).sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts))}catch(e){S.pubSess=null}BOOT.state='ready';render()}
-function pubSync(){const u=ui.pub;['first','last','year','parent','email','phone'].forEach(k=>{const el=document.getElementById('pub-'+k);if(el)u[k]=el.value});
-  const g=document.querySelector('input[name="pub-g"]:checked');if(g)u.gender=g.value;u.sel=[...document.querySelectorAll('input[data-pubsess]:checked')].map(x=>x.dataset.pubsess)}
+function pubSync(){const u=ui.pub;['first','last','dob','parent','email','phone'].forEach(k=>{const el=document.getElementById('pub-'+k);if(el)u[k]=el.value});u.dob=parseDob(u.dob)||'';u.year=u.dob.slice(0,4);
+  const ps=document.getElementById('pub-sess');if(ps)u.pick=ps.value;
+  const age=(u.dob?ageFromDob(u.dob):tryAge(u.year||''));if(u.pick&&!pubSessOpts(S.pubSess,age).some(o=>o.v===u.pick))u.pick='';
+  const k=pubPick(S.pubSess,u.pick);u.gender=k.gender;u.sel=k.sel}
+/* Parent page: one choice per age range and boys or girls, with each night on its own or both nights. */
+function pubSessOpts(ss,age){const keys={};
+  (ss||[]).forEach(x=>{['Girls','Boys'].forEach(G=>{const ages=(x.groups||[]).filter(t=>t.split(' ')[1]===G).map(t=>t.split(' ')[0]);if(!ages.length||(age&&!ages.includes(age)))return;
+    const n=ages.map(a=>+a.slice(1)).sort((p,q)=>p-q),lab=n.length===1?'U'+n[0]:n.every((v,i)=>!i||v===n[i-1]+1)?`U${n[0]}\u2013U${n[n.length-1]}`:n.map(v=>'U'+v).join(', ');
+    const k=G+'|'+lab;(keys[k]=keys[k]||{g:G,lab,min:n[0],list:[]}).list.push(x)})});
+  const out=[];Object.values(keys).sort((a,b)=>a.min-b.min||a.lab.localeCompare(b.lab)).forEach(k=>{const L=k.list.sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts));
+    L.forEach(x=>out.push({g:k.g,v:k.g+'|'+x.id,l:`${k.lab} ${k.g} \u00B7 ${sessDay(x)} \u00B7 ${sessWhen(x)}${/mark/i.test(x.location||'')?' \u00B7 St. Mark':''}`}));
+    if(L.length>1)out.push({g:k.g,v:k.g+'|'+L.map(x=>x.id).join(','),l:`${k.lab} ${k.g} \u00B7 ${L.length===2?'Both nights: '+L.map(sessDay).join(' and '):'All '+L.length+' dates'}`})});
+  return out}
+function pubPick(ss,v){if(!v)return {gender:'',sel:[],list:[]};const [g,ids]=v.split('|');const sel=(ids||'').split(',').filter(Boolean);return {gender:g,sel,list:(ss||[]).filter(x=>sel.includes(x.id))}}
 function pubTryView(){const u=ui.pub||(ui.pub={sel:[]}),ss=S.pubSess;
   const head=`<div class="pubhead">${WORDMARK}<h2>Tryout sign-up</h2><p class="muted">Bayou City Lobos. Tell us which tryout your child is coming to.</p></div>`;
   if(BOOT.state==='loading'||ss===undefined)return `<div class="pub">${head}<p class="muted">Loading\u2026</p></div>`;
@@ -2131,17 +2155,21 @@ function pubTryView(){const u=ui.pub||(ui.pub={sel:[]}),ss=S.pubSess;
       ${mine.map(x=>`<div style="margin:10px 0"><strong>${sessDayLong(x)}</strong><br>${sessWhen(x)} \u00B7 ${esc(x.location||'')}${sessAddr(x)?`<br><span class="small">${esc(sessAddr(x))}</span>`:''}${sessMap(x)}</div>`).join('')}
       <div class="row wrapbtns" style="margin-top:10px"><button class="btn" data-act="pub-ics">Add to my calendar</button><button class="btn ghost" data-act="pub-again">Sign up another child</button></div>
       <p class="small muted" style="margin:10px 0 0">See you there! If plans change, just let your coach know.</p></div></div>`}
-  const age=tryAge(u.year||''),fit=age&&u.gender?ss.filter(x=>sessFits(x,age,u.gender)):[];
+  const age=(u.dob?ageFromDob(u.dob):tryAge(u.year||'')),fit=age&&u.gender?ss.filter(x=>sessFits(x,age,u.gender)):[];
   const years=[];const end=new Date().getMonth()>=7?new Date().getFullYear()+1:new Date().getFullYear();for(let y=end-19;y<=end-4;y++)years.push(y);
   return `<div class="pub">${head}<div class="card">
     <label for="pub-first">Player first name</label><input id="pub-first" value="${esc(u.first||'')}" autocomplete="off">
     <label for="pub-last">Player last name</label><input id="pub-last" value="${esc(u.last||'')}" autocomplete="off"><p class="small muted" style="margin:2px 0 8px">We only keep the first name and last initial.</p>
-    <label for="pub-year">Birth year</label><select id="pub-year"><option value="">Choose\u2026</option>${years.reverse().map(y=>`<option ${String(y)===String(u.year)?'selected':''}>${y}</option>`).join('')}</select>
+    <label for="pub-dob">Date of birth</label><input id="pub-dob" type="date" value="${esc(u.dob||'')}" min="${end-19}-01-01" max="${todayISO()}">
+    <p class="small muted" style="margin:2px 0 8px">Only the club\u2019s coaches see this. It sets the age group.</p>
     ${age?`<p class="small" style="margin:4px 0 8px">That\u2019s <strong>${age}</strong> this season.</p>`:''}
-    <fieldset class="pubg"><legend>Team</legend>${['Boys','Girls'].map(g=>`<label class="check"><input type="radio" name="pub-g" value="${g}" ${u.gender===g?'checked':''}> ${g}</label>`).join('')}</fieldset>
     <h3>Which tryout are you coming to?</h3>
-    ${!age||!u.gender?'<p class="small muted">Pick the birth year and Boys or Girls to see the sessions for your child.</p>':fit.length?`<p class="small muted" style="margin:0 0 6px">Pick every date you\u2019ll come to.</p>${fit.map(x=>`<label class="pubsess"><input type="checkbox" data-pubsess="${x.id}" ${u.sel.includes(x.id)?'checked':''}><span><strong>${sessDayLong(x)}</strong><br>${sessWhen(x)} \u00B7 ${esc(x.location||'')}${sessAddr(x)?`<br><span class="small">${esc(sessAddr(x))}</span>`:''}<br><span class="small muted">${esc(sessGroups(x))}</span></span></label>`).join('')}`
-      :`<p class="small late">There\u2019s no tryout on the schedule for ${age} ${esc(u.gender)}. Please contact the club.</p>`}
+    ${(()=>{const opts=pubSessOpts(ss,age);if(!opts.length)return age?`<p class="small late">There\u2019s no tryout on the schedule for ${age}. Please contact the club.</p>`:'<p class="small muted">No tryout dates are open right now.</p>';
+      const grp=G=>{const L=opts.filter(o=>o.g===G);return L.length?`<optgroup label="${G}">${L.map(o=>`<option value="${o.v}" ${u.pick===o.v?'selected':''}>${esc(o.l)}</option>`).join('')}</optgroup>`:''};
+      const pick=pubPick(ss,u.pick);
+      return `<label for="pub-sess">Tryout session</label><select id="pub-sess"><option value="">Choose a session\u2026</option>${grp('Girls')}${grp('Boys')}</select>
+      ${age?'':'<p class="small muted" style="margin:2px 0 8px">Choose the birth year first to see only your child\u2019s sessions.</p>'}
+      ${pick.list.map(x=>`<div class="pubsessinfo"><strong>${sessDayLong(x)}</strong><br>${sessWhen(x)} \u00B7 ${esc(x.location||'')}${sessAddr(x)?`<br><span class="small">${esc(sessAddr(x))}</span>`:''}</div>`).join('')}`})()}
     <h3>Parent or guardian</h3>
     <label for="pub-parent">Your name</label><input id="pub-parent" value="${esc(u.parent||'')}" autocomplete="name">
     <label for="pub-email">Email</label><input id="pub-email" type="email" value="${esc(u.email||'')}" autocomplete="email">
@@ -2355,7 +2383,7 @@ function tryoutsView(){
     ${p.tryTeam?`<div class="trytt">Trying out for <strong>${esc(tryTeamName(p.tryTeam))}</strong></div>`:''}
     ${S.trySessReady&&(p.planned.length||p.attended.length)?`<div class="small trysessl">${p.planned.length?`Signed up: ${p.planned.map(i=>`<span class="${p.attended.includes(i)?'okt':''}">${sessShort(i)}</span>`).join(', ')}`:''}${p.attended.filter(i=>!p.planned.includes(i)).length?`${p.planned.length?' \u00B7 ':''}Came: ${p.attended.filter(i=>!p.planned.includes(i)).map(sessShort).join(', ')}`:''}</div>`:''}
     <div class="small trystat">${p.arrived?`<span class="okt">Checked in${p.arrivedAt?' '+tryWhen(p):''}${p.arrivedBy?' by '+esc(coachName(p.arrivedBy)||'a coach'):''}</span>`:'<span class="muted">Not checked in</span>'} <span class="muted">· Undecided</span></div>
-    ${p.before||p.notes?`<div class="small muted">${[p.before?'Played before: '+esc(p.before):'',esc(p.notes)].filter(Boolean).join('. ')}</div>`:''}
+    ${p.dob||p.before||p.notes?`<div class="small muted">${[p.dob?'Born '+dobTxt(p.dob):'',p.before?'Played before: '+esc(p.before):'',esc(p.notes)].filter(Boolean).join('. ')}</div>`:''}
     ${p.parent||p.email||p.phone?`<div class="small muted">${[esc(p.parent),p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'',p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:''].filter(Boolean).join(' · ')}</div>`:''}
     <div class="row wrapbtns trybtns">${p.tryTeam?`<button class="btn small tryacc" data-act="try-accept" data-id="${p.id}" data-v="${p.tryTeam}">✔ Accept</button>`:''}${placeSel(p)}
       <button class="link" data-act="try-edit" data-id="${p.id}">Edit</button>${noteBtn('t',p.id)}<button class="link danger" data-act="try-no" data-id="${p.id}" data-w="card">Not selected</button></div>${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='card'?tryNoPanel(p):''}${notePanel('t',p.id)}</div>`;
@@ -2385,18 +2413,26 @@ function tryoutsView(){
     ${poolG.length?poolG.map(card).join(''):`<div class="card"><p class="muted" style="margin:0">No ${A} players waiting. Add them or import the Google Form responses.</p></div>`}
     ${out.length?`<details class="card"><summary>Not selected (${out.length})</summary>${out.map(p=>`<div class="row between attmine"><span>${esc(p.name)}${p.tryTeam?` <span class="small muted">for ${esc(tryTeamName(p.tryTeam))}</span>`:''}<br><span class="small ${p.decision?'muted':'late'}">${p.decision?esc(p.decision):'No reason given yet'}</span></span><span><button class="link" data-act="try-no" data-id="${p.id}" data-w="out">${p.decision?'Edit reason':'Add reason'}</button><button class="link" data-act="try-status" data-id="${p.id}" data-v="pool">Back to pool</button></span></div>${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='out'?tryNoPanel(p):''}`).join('')}</details>`:''}</section>
   <section><h3>${A} teams</h3>${teams.length?teams.map(tcard).join(''):`<div class="card"><p class="muted" style="margin:0">No ${A} teams on the site.</p></div>`}</section></div>`}
+/* Session choices for the age group and boys/girls picked in the form: each night on its own, or all of them. */
+function tfSessOpts(age,g,planned){const fit=(S.trySess||[]).filter(x=>sessFits(x,age,g)),cur=[...(planned||[])].sort().join(',');
+  const lab=x=>`${sessDay(x)} \u00B7 ${sessWhen(x)}${x.location?' \u00B7 '+x.location:''}`;
+  const o=[['',fit.length?'Not sure yet':`No tryout scheduled for ${age}${g?' '+g:''}`]];fit.forEach(x=>o.push([x.id,lab(x)]));
+  if(g&&fit.length>1)o.push([fit.map(x=>x.id).sort().join(','),fit.length===2?`Both: ${fit.map(sessDay).join(' and ')}`:`All ${fit.length} sessions`]);
+  if(cur&&!o.some(([v])=>v===cur))o.push([cur,'Current: '+(planned||[]).map(i=>{const x=sessOf(i);return x?sessDay(x)+' '+sessTime(x.starts):''}).filter(Boolean).join(', ')]);
+  return o.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('')}
 function tryFormView(){const p=ui.tryForm,ages=tryAges();
   return `<button class="backbtn" data-act="try-cancel">Tryouts</button><h2>${p.id?'Edit tryout player':'Add tryout player'}</h2><div class="card">
   <label for="tf-name">Player name</label><input id="tf-name" value="${esc(p.name||'')}" placeholder="First name and last initial, like Mateo R." autocomplete="off">
   <div class="row wrapbtns"><div style="flex:1;min-width:120px"><label for="tf-age">Trying out for</label><select id="tf-age">${ages.map(a=>`<option ${a===(p.age||ui.tryAge)?'selected':''}>${a}</option>`).join('')}</select></div>
   <div style="flex:1;min-width:120px"><label for="tf-g">Boys or girls</label><select id="tf-g"><option value=""></option><option ${p.gender==='Boys'?'selected':''}>Boys</option><option ${p.gender==='Girls'?'selected':''}>Girls</option></select></div>
   <div style="flex:1;min-width:120px"><label for="tf-pos">Position</label><input id="tf-pos" value="${esc(p.position||'')}" placeholder="Forward, GK..."></div></div>
+  ${S.tryDob?`<label for="tf-dob">Date of birth</label><input id="tf-dob" type="date" value="${esc(p.dob||'')}" max="${todayISO()}">`:''}
   <label for="tf-parent">Parent name</label><input id="tf-parent" value="${esc(p.parent||'')}">
   <div class="row wrapbtns"><div style="flex:1;min-width:160px"><label for="tf-email">Parent email</label><input id="tf-email" type="email" value="${esc(p.email||'')}"></div><div style="flex:1;min-width:140px"><label for="tf-phone">Parent phone</label><input id="tf-phone" type="tel" value="${esc(p.phone||'')}"></div></div>
   <label for="tf-before">Played for the Lobos before?</label><input id="tf-before" value="${esc(p.before||'')}" placeholder="e.g. Yes, U10 Boys B">
   ${S.tryCoachCol?`<label for="tf-coach">Coach</label><input id="tf-coach" list="coachnames2" value="${esc(p.coach||'')}" placeholder="Coach first name" autocomplete="off"><datalist id="coachnames2">${[...new Set((S.coaches||[]).map(coachFirst).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}
   ${S.tryTeamCol?`<label for="tf-team">Team trying out for</label><select id="tf-team"><option value="">No team picked, just the age group</option>${favTeams().map(t=>`<option value="${t.id}" ${p.tryTeam===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`:''}
-  ${S.trySessReady&&(S.trySess||[]).length?`<fieldset class="pubg"><legend>Tryout sessions they\u2019re coming to</legend>${(S.trySess||[]).filter(x=>!p.age||sessFits(x,p.age,p.gender)).map(x=>`<label class="check"><input type="checkbox" data-tfsess="${x.id}" ${(p.planned||[]).includes(x.id)?'checked':''}> ${sessDay(x)} ${sessWhen(x)} <span class="small muted">${esc(sessGroups(x))}</span></label>`).join('')||'<span class="small muted">No sessions for this age group.</span>'}</fieldset>`:''}
+  ${S.trySessReady&&(S.trySess||[]).length?`<label for="tf-sess">Tryout session they\u2019re coming to</label><select id="tf-sess">${tfSessOpts(p.age||ui.tryAge,p.gender||'',p.planned||[])}</select>`:''}
   <label for="tf-notes">Coach notes</label><textarea id="tf-notes" rows="2">${esc(p.notes||'')}</textarea>
   ${S.tryTeamCol&&p.id&&(p.status==='placed'||p.status==='not_selected'||p.decision)?`<label for="tf-dec">Decision reason (shows on the director’s report)</label><textarea id="tf-dec" rows="2">${esc(p.decision||'')}</textarea>`:''}
   <p class="err" id="err"></p><div class="row"><button class="btn" data-act="try-save">${p.id?'Save':'Add to pool'}</button>${p.id?'<button class="link danger" data-act="try-del">Remove</button>':''}</div></div>`}
@@ -2480,8 +2516,8 @@ function tryImportBuild(d){const body=d.rows.slice(1),f=k=>d.map.indexOf(k);
   const list=body.map((r,ri)=>{const g=k=>{const i=f(k);return i>=0?(r[i]||'').trim():''};
     const full=g('name')||[g('first'),g('last')].filter(Boolean).join(' ');const name=shortName(full);const teamTxt=g('team'),gen0=tryGender(g('gender'));
     const tm=teamTxt?((d.teamFix||{})[teamTxt]!==undefined?{id:d.teamFix[teamTxt]||null,fixed:true}:tryTeamMatch(teamTxt,gen0,tryAge(g('age')))):{id:null};
-    const age=tryAge(g('age'))||(tm.id?teamU(tm.id):'')||(d.ageFix||{})[ri]||'';
-    const o={name,full:full.trim(),age,gender:tryGender(g('gender')),position:g('position'),parent:g('parent')||[g('pfirst'),g('plast')].filter(Boolean).join(' '),email:g('email'),phone:g('phone'),before:g('before'),notes:g('notes')};
+    const dob0=parseDob(g('age')),age=(dob0&&ageFromDob(dob0))||tryAge(g('age'))||(tm.id?teamU(tm.id):'')||(d.ageFix||{})[ri]||'';
+    const o={name,full:full.trim(),age,dob:parseDob(g('age')),gender:tryGender(g('gender')),position:g('position'),parent:g('parent')||[g('pfirst'),g('plast')].filter(Boolean).join(' '),email:g('email'),phone:g('phone'),before:g('before'),notes:g('notes')};
     const cTxt=g('coach');o.coachTxt=cTxt;o.coach=cTxt?(((d.coachFix||{})[cTxt]!==undefined?d.coachFix[cTxt]:coachGuess(cTxt))||''):'';
     o.ri=ri;o.fixed=!tryAge(g('age'))&&!tm.id&&!!age;o.ok=!!(name&&age);o.teamTxt=teamTxt;o.tryTeam=tm.id||null;if(o.tryTeam&&!o.gender)o.gender=teamG(o.tryTeam)||'';return o});
   // Same kid = same name and age group, and the same parent email or phone when both rows have one.
@@ -3642,7 +3678,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset&&el.dataset.trysize!==undefined){const t=el.dataset.trysize,v=Math.max(1,Math.min(40,parseInt(el.value,10)||0))||null;
     sb.from('teams').update({roster_size:v}).eq('id',t).then(({error})=>{if(error){toast('Could not save. Run step 15 in Supabase.');return}const T=team(t);if(T)T.roster_size=v;tryKeep()});return}
   if(el.dataset&&el.dataset.retsel!==undefined){const t=el.dataset.retsel;ui.retSel=ui.retSel||{};const l=new Set(ui.retSel[t]||[]);el.checked?l.add(el.value):l.delete(el.value);ui.retSel[t]=[...l];tryKeep();return}
-  if(PUB_TRY&&ui.pub&&(el.id==='pub-year'||el.name==='pub-g'||el.dataset.pubsess!==undefined)){pubSync();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(PUB_TRY&&ui.pub&&(el.id==='pub-dob'||el.id==='pub-sess')){pubSync();if(ui.pub.pick)ui.pub.err='';const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(ui.tryRep&&el.id==='rep-contact'){ui.tryRep.contact=el.checked;tryKeep();return}
   if(ui.tryRep&&el.id==='rep-team'){ui.tryRep.team=el.value;tryKeep();return}
   if(ui.tryImp&&el.dataset&&el.dataset.ticoach!==undefined){const k=el.dataset.ticoach,v=el.value.trim().replace(/^coach\s+/i,'');(ui.tryImp.coachFix=ui.tryImp.coachFix||{})[k]=v;tryKeep();return}
@@ -3988,13 +4024,15 @@ async function practiceAct(a,ds){
       const full=[];gr.forEach(g=>{if(g.includes(' '))full.push(g);else full.push(g+' Boys',g+' Girls')});
       const adr=val('se-addr').trim()||((TRY_PLACES.find(([re])=>re.test(loc))||[])[1])||'';const row={day,starts:st,ends:en||null,location:loc||null,groups:full};if(S.trySess.length===0||Object.prototype.hasOwnProperty.call(S.trySess[0],'address'))row.address=adr||null;
       const saved=chk(await sb.from('tryout_sessions').insert(row).select().single());S.trySess.push(saved);S.trySess.sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts));toast('Tryout date added');tryKeep();break;}
-    case 'pub-send':{pubSync();const u=ui.pub;u.err='';const age=tryAge(u.year||'');const name=shortName(`${(u.first||'').trim()} ${(u.last||'').trim()}`);
+    case 'pub-send':{pubSync();const u=ui.pub;u.err='';const age=(u.dob?ageFromDob(u.dob):tryAge(u.year||''));const name=shortName(`${(u.first||'').trim()} ${(u.last||'').trim()}`);
       if(!(u.first||'').trim()||!(u.last||'').trim()){u.err='Please add the player\u2019s first and last name.';render();break}
-      if(!age){u.err='Please choose the birth year.';render();break}if(!u.gender){u.err='Please choose Boys or Girls.';render();break}
-      if(!u.sel.length){u.err='Please pick at least one tryout date.';render();break}
+      if(!u.dob){u.err='Please add the player\u2019s date of birth.';render();break}if(!age){u.err='Please check the date of birth. It doesn\u2019t match a youth age group.';render();break}
+      if(!u.sel.length||!u.gender){u.err='Please choose the tryout session.';render();break}
       if(!(u.email||'').trim()&&String(u.phone||'').replace(/\D/g,'').length<7){u.err='Please add an email or phone number so the club can reach you.';render();break}
       u.busy=true;render();
-      try{const {error}=await sb.rpc('tryout_signup',{p_name:name,p_age:age,p_gender:u.gender,p_parent:(u.parent||'').trim(),p_email:(u.email||'').trim(),p_phone:(u.phone||'').trim(),p_sessions:u.sel});
+      try{const args={p_name:name,p_age:age,p_gender:u.gender,p_parent:(u.parent||'').trim(),p_email:(u.email||'').trim(),p_phone:(u.phone||'').trim(),p_sessions:u.sel};
+        let {error}=await sb.rpc('tryout_signup',{...args,p_birth:u.dob});
+        if(error&&/function|schema cache|p_birth/i.test(error.message||''))({error}=await sb.rpc('tryout_signup',args)); // before step 26
         if(error)throw error;u.done={name,sel:[...u.sel]}}catch(e){u.err=(e&&e.message)||'Something went wrong. Please try again.'}
       u.busy=false;render();window.scrollTo(0,0);break;}
     case 'pub-ics':{const u=ui.pub,list=(S.pubSess||[]).filter(x=>u.done&&u.done.sel.includes(x.id));const a=document.createElement('a');a.href=URL.createObjectURL(sessIcs(list,u.done&&u.done.name));a.download='lobos-tryout.ics';document.body.appendChild(a);a.click();a.remove();break;}
@@ -4013,7 +4051,8 @@ async function practiceAct(a,ds){
     case 'try-cancel':ui.tryForm=null;ui.tryImp=null;render();break;
     case 'try-save':{const f=ui.tryForm,name=shortName(val('tf-name'));if(!name)return err('Add the player\u2019s name.');
       const row={name,age_group:val('tf-age'),gender:val('tf-g')||null,position:val('tf-pos')||null,parent_name:val('tf-parent')||null,parent_email:val('tf-email')||null,parent_phone:val('tf-phone')||null,played_before:val('tf-before')||null,notes:val('tf-notes')||null,updated_at:new Date().toISOString()};
-      if(S.trySessReady&&document.querySelector('[data-tfsess]'))row.planned_sessions=[...document.querySelectorAll('[data-tfsess]:checked')].map(x=>x.dataset.tfsess);
+      if(S.trySessReady&&document.getElementById('tf-sess'))row.planned_sessions=val('tf-sess')?val('tf-sess').split(','):[];
+      if(S.tryDob&&document.getElementById('tf-dob'))row.birth_date=parseDob(val('tf-dob'))||null;
       if(S.tryCoachCol)row.coach_name=val('tf-coach').trim().replace(/^coach\s+/i,'')||null;
       if(S.tryTeamCol){row.try_team=val('tf-team')||null;if(document.getElementById('tf-dec'))row.decision_note=val('tf-dec').trim()||null}
       if(!f.id&&S.tryouts.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.age===row.age_group))return err(`${name} is already in the ${row.age_group} pool.`);
@@ -4040,7 +4079,7 @@ async function practiceAct(a,ds){
       const byT={};ups.forEach(p=>{(byT[p.tryTeam]=byT[p.tryTeam]||[]).push(p.upd)});
       for(const t in byT){chk(await sb.from('tryouts').update({try_team:t}).in('id',byT[t]));byT[t].forEach(id=>{const x=S.tryouts.find(y=>y.id===id);if(x)x.tryTeam=t})}
       if(!list.length){ui.tryImp=null;render();toast(`Details filled in for ${nUp} player${nUp===1?'':'s'}`);break}
-      const rows=list.map(p=>({...(S.tryTeamCol&&p.tryTeam?{try_team:p.tryTeam}:{}),...(S.tryCoachCol&&p.coach?{coach_name:p.coach}:{}),name:p.name,age_group:p.age,gender:p.gender||null,position:p.position||null,parent_name:p.parent||null,parent_email:p.email||null,parent_phone:p.phone||null,played_before:p.before||null,notes:p.notes||null,source:'form',created_by:S.session.uid}));
+      const rows=list.map(p=>({...(S.tryTeamCol&&p.tryTeam?{try_team:p.tryTeam}:{}),...(S.tryCoachCol&&p.coach?{coach_name:p.coach}:{}),...(S.tryDob&&p.dob?{birth_date:p.dob}:{}),name:p.name,age_group:p.age,gender:p.gender||null,position:p.position||null,parent_name:p.parent||null,parent_email:p.email||null,parent_phone:p.phone||null,played_before:p.before||null,notes:p.notes||null,source:'form',created_by:S.session.uid}));
       const saved=chk(await sb.from('tryouts').insert(rows).select());S.tryouts=[...S.tryouts,...(saved||[]).map(mapTry)];ui.tryImp=null;ui.tryAge=rows[0].age_group;render();toast(`${rows.length} player${rows.length===1?'':'s'} added${nUp?`, details filled in for ${nUp} more`:''}`);break;}
     case 'sq-team':ui.sqAll=false;ui.team=ds.v;render();window.scrollTo(0,0);break;
     case 'x-quick':{const T=today(),m0=T.slice(0,8)+'01';const [y,m]=T.split('-').map(Number),pm=new Date(y,m-2,1),pe=new Date(y,m-1,0),f2=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -4230,6 +4269,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.peek){ui.peek=nu
 document.addEventListener('click',e=>{const bg=e.target.closest('[data-bg]');if(bg&&e.target!==bg)if(!e.target.closest('.peeksheet [data-act]'))return;
   const el=e.target.closest('[data-act]');if(el){e.preventDefault();if(el.dataset.act.startsWith('dg-'))return dgAct(el.dataset.act,el.dataset);act(el.dataset.act,el.dataset)}});
 document.addEventListener('change',async e=>{const el=e.target;
+  if(el.id==='tf-dob'){const a=ageFromDob(parseDob(el.value)),s=document.getElementById('tf-age');if(a&&s&&[...s.options].some(o=>o.value===a||o.text===a)&&s.value!==a){s.value=a;s.dispatchEvent(new Event('change',{bubbles:true}))}return}
+  if((el.id==='tf-age'||el.id==='tf-g')&&document.getElementById('tf-sess')){const sel=document.getElementById('tf-sess'),keep=sel.value;sel.innerHTML=tfSessOpts(val('tf-age'),val('tf-g'),keep?keep.split(','):[]);if([...sel.options].some(o=>o.value===keep&&!o.text.startsWith('Current')))sel.value=keep;else sel.value='';return}
   if(el.id==='scan-file'){const file=el.files&&el.files[0];if(file)runScan(file);return}
   if(el.dataset.change==='hw-target'){const h=S.homework[ui.team][+el.dataset.i];const v=el.value.trim();
     try{chk(await sb.from('homework').update({target:v}).match({team_id:ui.team,drill_id:h.d}));h.target=v;toast('Target updated')}catch(x){toast(friendly(x))}}});
