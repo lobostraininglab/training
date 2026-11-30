@@ -2468,12 +2468,17 @@ function tryCleanSheet(rows){rows=(rows||[]).map(r=>(r||[]).map(c=>String(c==nul
 // Guess every column at once: a second First/Last Name pair is the parent's, and a "team" column
 // only counts if its values look like teams (U13 Girls, 13G...), not initials like LA or SR.
 function tryGuessAll(rows){const H=rows[0]||[],body=rows.slice(1),used=new Set();
-  return H.map((h,i)=>{let g=tryGuess(String(h||''));
+  const map=H.map((h,i)=>{let g=tryGuess(String(h||''));
     if(g&&used.has(g)){g={first:'pfirst',last:'plast',name:'parent'}[g]||(g==='notes'?'notes':'')}
     if(g==='pfirst'&&used.has('pfirst'))g='';if(g==='plast'&&used.has('plast'))g='';
     if(g==='team'){const v=body.map(r=>String(r[i]||'').trim()).filter(Boolean);const teamy=v.filter(x=>/U\s?-?\d{1,2}|\b\d{1,2}\s?[BG]\b|boys|girls/i.test(x)||S.teams.some(t=>t.name.toLowerCase()===x.toLowerCase()));
       if(!v.length||teamy.length<v.length/2){const ini=v.filter(x=>/^[A-Za-z]{2,4}$/.test(x));g=''}}
-    if(g)used.add(g);return g})}
+    if(g)used.add(g);return g});
+  // A column of full birthdays always beats an "age" or "birth year" column, wherever it sits.
+  const dateCols=H.map((h,i)=>{const v=body.map(r=>String(r[i]||'').trim()).filter(Boolean);return {i,n:v.filter(x=>parseDob(x)).length,all:v.length,h:String(h||'').toLowerCase()}})
+    .filter(c=>c.all&&c.n>=c.all*0.6&&!/submi|timestamp|created|signed|date added|registered/.test(c.h)).sort((a,b)=>(/birth|dob|born/.test(b.h)-/birth|dob|born/.test(a.h))||b.n-a.n);
+  if(dateCols.length){const best=dateCols[0].i;map.forEach((g,i)=>{if(g==='age'&&i!==best)map[i]=''});map[best]='age'}
+  return map}
 /* Coach initials in the sheet (LA, SR, CS...) become the coach's first name. Picks are remembered on this device. */
 function coachInitMap(){try{return JSON.parse(localStorage.getItem('lobos.coachInit')||'{}')}catch(e){return {}}}
 function coachInitSave(m){try{localStorage.setItem('lobos.coachInit',JSON.stringify(m))}catch(e){}}
@@ -2535,11 +2540,14 @@ function tryImportBuild(d){const body=d.rows.slice(1),f=k=>d.map.indexOf(k);
     o.ri=ri;o.fixed=!tryAge(g('age'))&&!tm.id&&!!age;o.ok=!!(name&&age);o.teamTxt=teamTxt;o.tryTeam=tm.id||null;if(o.tryTeam&&!o.gender)o.gender=teamG(o.tryTeam)||'';return o});
   // Same kid = same name and age group, and the same parent email or phone when both rows have one.
   const contact=o=>(o.email||'').toLowerCase()||String(o.phone||'').replace(/\D/g,'').slice(-10);
-  const same=(a,b)=>a.age===b.age&&a.name.toLowerCase()===b.name.toLowerCase()&&(!contact(a)||!contact(b)||contact(a)===contact(b));
+  // Names match exactly, or the saved one is a longer short form like "Chase Ch." of the sheet's full "Chase Ching".
+  const nbase=x=>String(x||'').toLowerCase().replace(/\s*\(\d+\)$/,'').replace(/\.$/,'').trim();
+  const nameIs=(o,p)=>o.name.toLowerCase()===p.name.toLowerCase()||(o.full&&nbase(p.name).includes(' ')&&nbase(p.name).length>nbase(o.name).length&&String(o.full).toLowerCase().replace(/\s+/g,' ').startsWith(nbase(p.name)));
+  const same=(a,b)=>a.age===b.age&&nameIs(a,b)&&(!contact(a)||!contact(b)||contact(a)===contact(b));
   list.forEach((o,i)=>{if(!o.ok)return;const ex=(S.tryouts||[]).find(p=>same(o,{age:p.age,name:p.name,email:p.email,phone:p.phone}));
     if(ex){o.dup='pool';if(o.tryTeam&&ex.tryTeam!==o.tryTeam&&ex.status==='pool')o.upd=ex.id;if(!ex.parent&&o.parent)o.fillP=ex.id;if(S.tryCoachCol&&o.coach&&ex.coach!==o.coach)o.fillC=ex.id;if(S.tryDob&&o.dob&&ex.dob!==o.dob)o.fillD=ex.id}
     else if(o.dob&&(()=>{// Same kid already in another age group: the sheet's full birthday says where they belong (Aug 1 cutoff).
-      const nm=(S.tryouts||[]).filter(p=>p.name.toLowerCase()===o.name.toLowerCase()&&p.age!==o.age);
+      const nm=(S.tryouts||[]).filter(p=>p.age!==o.age&&nameIs(o,p));
       const hit=nm.filter(p=>contact(o)&&contact(p)?contact(o)===contact(p):nm.length===1);if(hit.length!==1)return false;
       const ex=hit[0];o.dup='pool';o.fixAge={id:ex.id,from:ex.age,team:ex.tryTeam&&teamU(ex.tryTeam)!==o.age?(o.tryTeam||null):undefined};if(!ex.parent&&o.parent)o.fillP=ex.id;return true})()){}
     else if(list.slice(0,i).some(x=>x.ok&&!x.dup&&same(o,x)))o.dup='twice'});
