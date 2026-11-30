@@ -2078,6 +2078,8 @@ function tryNoPanel(p){return `<div class="trynop"><label for="tn-reason"><stron
 function repNotes(kind,id,extra){const out=(extra||[]).filter(Boolean);
   notesFor(kind,id).forEach(n=>{const tag=n.tag?(NOTE_TAGS.find(x=>x[0]===n.tag)||[])[1]:'';out.push(`<span class="repn"><strong>${esc(coachName(n.coach_id)||'Coach')}</strong>${tag?' ('+esc(tag.replace(/^\S+ /,''))+')':''}${n.fit_team?', best fit '+esc(tryTeamName(n.fit_team)):''}${n.comment?': '+esc(n.comment):''}</span>`)});
   return out.join('<br>')||'<span class="repmuted">No notes</span>'}
+/* Checked in column: the dates they came, plus the pinnie number from their latest check-in. */
+function repAtt(p){const base=p.attended&&p.attended.length?p.attended.map(sessShort).join(', '):p.arrived?'Yes':'No';return p.arrived&&p.bib!=null?`${base} \u00B7 #${p.bib}`:base}
 function repContact(o){return [esc(o.parent||''),esc(o.email||''),esc(o.phone||'')].filter(Boolean).join('<br>')}
 function repTeam(t,opt){const sp=teamSpots(t.id),all=(S.roster||[]).filter(r=>r.team===t.id),act=all.filter(r=>r.active),gone=all.filter(r=>!r.active);
   const tr=S.tryouts.filter(p=>p.tryTeam===t.id||((p.status==='placed'||p.status==='added')&&p.team===t.id));
@@ -2094,13 +2096,13 @@ function repTeam(t,opt){const sp=teamSpots(t.id),all=(S.roster||[]).filter(r=>r.
     <h3>Final roster (${ros.length})</h3>${ros.length?`<table class="reptab"><thead><tr><th>#</th><th>Player</th><th>Status</th><th>Position</th><th>Notes</th>${C?'<th>Parent contact</th>':''}</tr></thead><tbody>
       ${ros.map((x,i)=>`<tr class="${x.st==='Awaiting confirmation'?'wait':''}"><td>${i+1}</td><td><strong>${esc(x.n)}</strong>${x.num?` <span class="repmuted">#${esc(x.num)}</span>`:''}</td><td>${x.st}</td><td>${esc(x.pos||'')}</td><td>${x.notes}</td>${C?`<td>${x.c||''}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="repmuted">No players yet.</p>'}
     <h3>Tryout decisions (${dec.length})</h3>${dec.length?`<table class="reptab"><thead><tr><th>Player</th><th>Decision</th><th>Checked in</th><th>Position</th><th>Reason and coach notes</th>${C?'<th>Parent contact</th>':''}</tr></thead><tbody>
-      ${dec.map(({p,d,cls})=>`<tr class="${cls}"><td><strong>${esc(p.name)}</strong>${p.coach?`<br><span class="repmuted">Coach ${esc(p.coach)}</span>`:''}</td><td class="repdec">${d}</td><td>${p.attended&&p.attended.length?p.attended.map(sessShort).join(', '):p.arrived?'Yes':'No'}</td><td>${esc(p.position||'')}</td>
+      ${dec.map(({p,d,cls})=>`<tr class="${cls}"><td><strong>${esc(p.name)}</strong>${p.coach?`<br><span class="repmuted">Coach ${esc(p.coach)}</span>`:''}</td><td class="repdec">${d}</td><td>${esc(repAtt(p))}</td><td>${esc(p.position||'')}</td>
         <td>${repNotes('t',p.id,[p.decision?`<strong>${cls==='no'?'Reason':'Decision'}:</strong> ${esc(p.decision)}`:(cls==='no'?'<span class="repwarnt">No reason given</span>':''),p.notes?`<strong>Registration notes:</strong> ${esc(p.notes)}`:''])}</td>${C?`<td>${repContact(p)}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="repmuted">No tryout players were set up for this team.</p>'}
     ${gone.length?`<h3>Not returning (${gone.length})</h3><p>${gone.map(r=>esc(r.name)).join(', ')}</p>`:''}</section>`}
 function repPool(age,opt){const ps=S.tryouts.filter(p=>p.age===age&&!p.tryTeam&&(p.status==='pool'||p.status==='not_selected'));if(!ps.length)return '';const C=opt.contact;
   return `<section class="repteam"><h2>${esc(age)} tryout pool, no team picked</h2><p class="repmeta">Players who tried out for the age group without a team.</p>
     <table class="reptab"><thead><tr><th>Player</th><th>Decision</th><th>Checked in</th><th>Position</th><th>Reason and coach notes</th>${C?'<th>Parent contact</th>':''}</tr></thead><tbody>
-    ${ps.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<tr class="${p.status==='not_selected'?'no':'tbd'}"><td><strong>${esc(p.name)}</strong> <span class="repmuted">${esc(p.gender||'')}</span>${p.coach?`<br><span class="repmuted">Coach ${esc(p.coach)}</span>`:''}</td><td class="repdec">${p.status==='not_selected'?'Not selected':'Still deciding'}</td><td>${p.attended&&p.attended.length?p.attended.map(sessShort).join(', '):p.arrived?'Yes':'No'}</td><td>${esc(p.position||'')}</td>
+    ${ps.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<tr class="${p.status==='not_selected'?'no':'tbd'}"><td><strong>${esc(p.name)}</strong> <span class="repmuted">${esc(p.gender||'')}</span>${p.coach?`<br><span class="repmuted">Coach ${esc(p.coach)}</span>`:''}</td><td class="repdec">${p.status==='not_selected'?'Not selected':'Still deciding'}</td><td>${esc(repAtt(p))}</td><td>${esc(p.position||'')}</td>
       <td>${repNotes('t',p.id,[p.decision?`<strong>Reason:</strong> ${esc(p.decision)}`:(p.status==='not_selected'?'<span class="repwarnt">No reason given</span>':''),p.notes?`<strong>Registration notes:</strong> ${esc(p.notes)}`:''])}</td>${C?`<td>${repContact(p)}</td>`:''}</tr>`).join('')}</tbody></table></section>`}
 function tryReportView(){const o=ui.tryRep,ages=tryAges();const inAge=t=>o.age==='all'||teamU(t.id)===o.age;
   const ts=S.teams.filter(t=>inAge(t)&&(o.team?t.id===o.team:true)&&((S.roster||[]).some(r=>r.team===t.id)||S.tryouts.some(p=>p.tryTeam===t.id||p.team===t.id)))
@@ -2290,7 +2292,7 @@ function repNotesTxt(kind,id,extra){const out=(extra||[]).filter(Boolean);
 const repCT=o=>[o.parent,o.email,o.phone].filter(Boolean).join('\n');
 function repPdf(o){const d=PDFDoc(),M=d.M,C=o.contact,ages=tryAges(),inAge=t=>o.age==='all'||teamU(t.id)===o.age,date=new Date().toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'});
   const ts=S.teams.filter(t=>inAge(t)&&(o.team?t.id===o.team:true)&&((S.roster||[]).some(r=>r.team===t.id)||S.tryouts.some(p=>p.tryTeam===t.id||p.team===t.id))).sort((a,b)=>(+teamU(a.id).slice(1)-+teamU(b.id).slice(1))||a.name.localeCompare(b.name));
-  const att=p=>p.attended&&p.attended.length?p.attended.map(sessShort).join(', '):p.arrived?'Yes':'No';
+  const att=repAtt;
   const GREEN=[30,123,52],RED=[179,51,51],AMBER=[138,90,0];let first=true;
   const head=(title,sub)=>{if(!first)d.page();first=false;d.para('Bayou City Lobos \u00B7 Tryout results',{size:9,c:[110,118,130],gap:2});d.para(title,{size:20,bold:true,gap:2});d.para(sub,{size:9,c:[110,118,130],gap:8})};
   ts.forEach(t=>{const sp=teamSpots(t.id),all=(S.roster||[]).filter(r=>r.team===t.id),act=all.filter(r=>r.active),gone=all.filter(r=>!r.active);
