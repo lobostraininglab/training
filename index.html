@@ -1583,12 +1583,13 @@ function save(){} // data now lives in the club database
 const PRIVACY_HTML=`<h3>Privacy note for parents and guardians</h3>
 <p>TekLab is the private training app Bayou City Lobos uses for its players and families.</p>
 <p><strong>Who holds the account.</strong> A parent or guardian creates the account and signs in with their own email. Children do not sign up themselves.</p>
-<p><strong>What we store about your child.</strong> First name and last initial, their team, and which training reps they complete. Nothing else: no date of birth or age, photo, school, address, phone number, email, or location.</p>
+<p><strong>What we store about your child.</strong> First name and last initial, their team, and which training reps they complete. For the training app that is all: no photo, school, address, phone number, email, or location. Tryouts collect a little more, listed below.</p>
 <p><strong>What we store about you.</strong> Your email address, used only to sign you in.</p>
 <p><strong>Who can see it.</strong> Club coaching staff see your child\u2019s name, team and training activity. Families on the same team see first name, last initial and points on the team leaderboard. Nothing is sold or shared outside the club.</p>
 <p><strong>Approval.</strong> A new player only appears on a roster once a club coach approves them.</p>
 <p><strong>Older players.</strong> At the club\u2019s discretion, players 13 and over may get their own login. You keep full access and can turn it off at any time.</p>
-<p><strong>Your choices.</strong> You can correct your child\u2019s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, contact the club.</p>`;
+<p><strong>Tryouts.</strong> When you sign up for a tryout we store your child\u2019s first name and last initial, date of birth (used to set the age group under the August 1 cutoff), boys or girls, and the sessions you pick, plus your name, email and phone so the club can reach you. At the tryout, coaches record check-in time, a pinnie number, evaluation notes and the result. Only club coaches and staff see tryout information. It is never shown to other families.</p>
+<p><strong>Your choices.</strong> You can correct your child\u2019s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, or tryout information for a child who does not join the club, contact the club.</p>`;
 
 async function all(build){let out=[],from=0;for(;;){const {data,error}=await build().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return out}
 function chk(r){if(r&&r.error)throw r.error;return r?r.data:null}
@@ -2161,7 +2162,7 @@ function pubTryView(){const u=ui.pub||(ui.pub={sel:[]}),ss=S.pubSess;
     <label for="pub-first">Player first name</label><input id="pub-first" value="${esc(u.first||'')}" autocomplete="off">
     <label for="pub-last">Player last name</label><input id="pub-last" value="${esc(u.last||'')}" autocomplete="off"><p class="small muted" style="margin:2px 0 8px">We only keep the first name and last initial.</p>
     <label for="pub-dob">Date of birth</label><input id="pub-dob" type="date" value="${esc(u.dob||'')}" min="${end-19}-01-01" max="${todayISO()}">
-    <p class="small muted" style="margin:2px 0 8px">Only the club\u2019s coaches see this. It sets the age group.</p>
+    <p class="small muted" style="margin:2px 0 8px">Only the club\u2019s coaches see this. It sets the age group. <a href="privacy.html" target="_blank" rel="noopener">Privacy note</a></p>
     ${age?`<p class="small" style="margin:4px 0 8px">That\u2019s <strong>${age}</strong> this season.</p>`:''}
     <h3>Which tryout are you coming to?</h3>
     ${(()=>{const opts=pubSessOpts(ss,age);if(!opts.length)return age?`<p class="small late">There\u2019s no tryout on the schedule for ${age}. Please contact the club.</p>`:'<p class="small muted">No tryout dates are open right now.</p>';
