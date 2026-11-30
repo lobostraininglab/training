@@ -2014,7 +2014,10 @@ function tryAge(v){const s=String(v||'').trim();let m=s.match(/\bU\s*-?\s*(\d{1,
   m=s.match(/\b(20[01]\d|202\d)\b/);if(m){const d=new Date(),end=d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();const u=end-(+m[1]);if(u>=4&&u<=19)return 'U'+u}return ''}
 /* A full date of birth from a form or sheet: 2017-03-04, 3/4/2017 or 3/4/17. Returns YYYY-MM-DD or ''. */
 function parseDob(v){const s=String(v||'').trim();let y,m,d,x;
-  if((x=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))[,y,m,d]=x;else if((x=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})\b/))){[,m,d,y]=x;if(y.length===2)y='20'+y}else return '';
+  const MON=t=>{const i='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(t.slice(0,3).toLowerCase());return i<0||i%3?0:i/3+1};
+  if((x=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/)))[,y,m,d]=x;else if((x=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})\b/))){[,m,d,y]=x;if(y.length===2)y='20'+y}
+  else if((x=s.match(/^(?:[a-z]+,?\s+)?([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i))&&MON(x[1])>0){m=MON(x[1]);d=x[2];y=x[3]}
+  else if((x=s.match(/^(\d{1,2})[\s-]+([a-z]{3,9})\.?[\s-]+(\d{4})\b/i))&&MON(x[2])>0){d=x[1];m=MON(x[2]);y=x[3]}else return '';
   y=+y;m=+m;d=+d;const t=new Date(y,m-1,d);if(t.getFullYear()!==y||t.getMonth()!==m-1||t.getDate()!==d||y<1990||t>new Date())return '';
   return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
 /* US Youth Soccer, US Club Soccer and AYSO group players by school year from 2026-27: Aug 1 to Jul 31.
@@ -2499,6 +2502,7 @@ function tryImportView(){const d=ui.tryImp;
   <div class="card tiplain"><h3 style="margin-top:0">${body.length} kid${body.length===1?'':'s'} in this file</h3>
     <ul class="tisay">
       ${grp.same.length?`<li><strong>${grp.same.length}</strong> ${grp.same.length===1?'is':'are'} already in the app. Nothing changes for them.</li>`:''}
+      ${prev.some(p=>p.dob)?`<li class="small">Full date of birth read for ${prev.filter(p=>p.dob).length} of ${prev.length} rows. Age groups use the Aug 1 cutoff.</li>`:`<li class="small late">No full dates of birth found in this file, so age groups come from the birth year only. Check Column matching.</li>`}
       ${ok?`<li class="ok"><strong>${ok}</strong> ${ok===1?'is':'are'} new and will be added.</li>`:''}
       ${grp.upd.length?`<li class="ok"><strong>${grp.upd.length}</strong> ${grp.upd.length===1?'is':'are'} already in the app and will get missing details filled in (${[grp.upd.some(p=>p.fillP)?'parent name':'',grp.upd.some(p=>p.fillC)?'coach':'',grp.upd.some(p=>p.upd&&S.tryTeamCol)?'team':'',grp.upd.some(p=>p.fixAge)?'age group':'',grp.upd.some(p=>p.fillD)?'birthday':''].filter(Boolean).join(', ')}).</li>`:''}${grp.upd.filter(p=>p.fixAge).length?`<li class="late"><strong>${grp.upd.filter(p=>p.fixAge).length}</strong> will move to a different age group because of their birthday (Aug 1 cutoff). Check the list below.</li>`:''}
       ${grp.twice.length?`<li><strong>${grp.twice.length}</strong> ${grp.twice.length===1?'is':'are'} listed twice in the file. The extra row is skipped.</li>`:''}
