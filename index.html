@@ -1589,7 +1589,8 @@ const PRIVACY_HTML=`<h3>Privacy note for parents and guardians</h3>
 <p><strong>Approval.</strong> A new player only appears on a roster once a club coach approves them.</p>
 <p><strong>Older players.</strong> At the club\u2019s discretion, players 13 and over may get their own login. You keep full access and can turn it off at any time.</p>
 <p><strong>Tryouts.</strong> When you sign up for a tryout we store your child\u2019s first name and last initial, date of birth (used to set the age group under the August 1 cutoff), boys or girls, and the sessions you pick, plus your name, email and phone so the club can reach you. At the tryout, coaches record check-in time, a pinnie number, evaluation notes and the result. Only club coaches and staff see tryout information. It is never shown to other families.</p>
-<p><strong>Your choices.</strong> You can correct your child\u2019s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, or tryout information for a child who does not join the club, contact the club.</p>`;
+<p><strong>Your choices.</strong> You can correct your child\u2019s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, or tryout information for a child who does not join the club, contact the club.</p>
+<p><strong>Changes.</strong> We\u2019ll update this note as TekLab grows. If we start collecting new information about your child, or use it in a new way, we\u2019ll tell families before that change takes effect.</p>`;
 
 async function all(build){let out=[],from=0;for(;;){const {data,error}=await build().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return out}
 function chk(r){if(r&&r.error)throw r.error;return r?r.data:null}
