@@ -315,6 +315,8 @@ details.card summary{cursor:pointer}
 .tryarr{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
 .tryarr[aria-pressed="true"]{background:#1E7B34;border-color:#1E7B34;color:#fff}
 .tryarr{min-height:36px}
+.arrw{display:inline-flex;align-items:center;flex:0 0 auto}
+.bib{border:0;background:var(--ink);color:var(--surface);border-radius:8px;padding:4px 9px;margin-right:6px;font:inherit;font-size:.9rem;font-weight:800;min-height:36px;cursor:pointer;font-variant-numeric:tabular-nums}
 .trybtns{margin-top:8px;gap:6px;align-items:center}.trybtns select{width:auto;margin:0;max-width:150px;padding:6px 8px;font-size:.85rem}
 .trysize input{width:62px;display:inline-block;margin:0 0 0 4px;padding:5px 8px}
 .trybar{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 2px}.trybar i{width:16px;height:16px;border-radius:4px;background:var(--line)}
@@ -1664,6 +1666,8 @@ async function loadCoachData(){
   S.tryReady=false;S.tryouts=[];try{const {data,error}=await sb.from('tryouts').select('*').order('created_at');if(!error){S.tryReady=true;S.tryouts=(data||[]).map(mapTry);
     // Step 18 adds who checked in and when, plus live updates.
     if(data&&data.length)S.tryArr=Object.prototype.hasOwnProperty.call(data[0],'arrived_at');else{try{const r=await sb.from('tryouts').select('arrived_at').limit(1);S.tryArr=!r.error}catch(e){S.tryArr=false}}
+    // Step 25 adds a pinnie number per check-in.
+    if(data&&data.length)S.tryBib=Object.prototype.hasOwnProperty.call(data[0],'bib');else{try{const r=await sb.from('tryouts').select('bib').limit(1);S.tryBib=!r.error}catch(e){S.tryBib=false}}
     // Step 19 adds the team each kid is trying out for, and decision reasons.
     S.tryCoachCol=false; // coach names from registration sheets are not used
     if(data&&data.length)S.tryTeamCol=Object.prototype.hasOwnProperty.call(data[0],'try_team');else{try{const r=await sb.from('tryouts').select('try_team').limit(1);S.tryTeamCol=!r.error}catch(e){S.tryTeamCol=false}}
@@ -1998,7 +2002,7 @@ function retList(t,ros,ed,pl,sp){const sel=(ui.retSel||{})[t.id]||[],selMode=ui.
     ${gr.length?`<div class="tlgone"><div class="small muted" style="margin:10px 0 4px">Not returning (${gr.length})</div>${gr.join('')}</div>`:''}</div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ret){ui.retOpen=ui.retOpen||{};ui.retOpen[d.dataset.ret]=d.open}},true);
 /* ----- Tryouts: pool of tryout players, check-in, and placing them into open roster spots ----- */
-const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null});
+const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null,bib:r.bib==null?null:+r.bib});
 const teamU=t=>{const m=String((team(t)||{}).name||t).match(/U\s*(\d+)/i);return m?'U'+m[1]:''};
 const teamG=t=>{const n=String((team(t)||{}).name||'');return /girl/i.test(n)?'Girls':/boy/i.test(n)?'Boys':''};
 // Age group from what the family typed: "U11", "11U", "under 11", or a birth year (soccer season ends the next summer).
@@ -2027,10 +2031,16 @@ const tryLiveDot=()=>`<span id="trylive" class="trylive ${S.tryLive?'on':''}">${
 function tryWhen(p){if(!p.arrivedAt)return '';const d=new Date(p.arrivedAt),today=new Date().toDateString()===d.toDateString();
   const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return today?t:`${d.toLocaleDateString([],{month:'short',day:'numeric'})}, ${t}`}
 function tryStatusTxt(p){if(p.status==='pool'&&p.tryTeam)return `Trying out for ${esc(tryTeamName(p.tryTeam))}`;return p.status==='placed'?`Accepted onto ${esc((team(p.team)||{}).name||'a team')}`:p.status==='not_selected'?'Not selected':p.status==='added'?`Added to ${esc((team(p.team)||{}).name||'roster')}`:'In the pool, not placed yet'}
-function tryArrBtn(p,from,sid){const on=sid?p.attended.includes(sid):p.arrived;return `<button class="tryarr" data-act="try-arrive" data-id="${p.id}" ${from?`data-from="${from}"`:''} ${sid?`data-sid="${sid}"`:''} aria-pressed="${on}">${on?'\u2705 Checked in':'Check in'}</button>`}
+function tryBib(p,on){if(!S.tryBib||!on)return '';return p.bib!=null?`<button class="bib" data-act="try-bib" data-id="${p.id}" aria-label="Pinnie number ${p.bib} for ${esc(p.name)}, tap to change">#${p.bib}</button>`:`<button class="link small" data-act="try-bib" data-id="${p.id}">+ Number</button>`}
+/* Players already checked in alongside p tonight: same session, or same age group when there are no sessions. */
+function bibPeers(p,sid){const t=todayISO(),isToday=x=>{if(!x.arrivedAt)return false;const d=new Date(x.arrivedAt);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`===t};
+  return S.tryouts.filter(x=>x.id!==p.id&&x.arrived&&x.bib!=null&&(sid?x.attended.includes(sid):(isToday(x)&&x.age===p.age)))}
+function bibNext(p,sid){const used=new Set(bibPeers(p,sid).map(x=>x.bib));let n=1;while(used.has(n))n++;return n}
+function tryArrBtn(p,from,sid){const on=sid?p.attended.includes(sid):p.arrived;return `<span class="arrw">${tryBib(p,on)}<button class="tryarr" data-act="try-arrive" data-id="${p.id}" ${from?`data-from="${from}"`:''} ${sid?`data-sid="${sid}"`:''} aria-pressed="${on}">${on?'\u2705 Checked in':'Check in'}</button></span>`}
 function tryResults(){const raw=String(ui.tryQ||'').trim();if(!raw)return '';const q=raw.toLowerCase(),dig=raw.replace(/\D/g,'');
-  const hit=S.tryouts.filter(p=>p.name.toLowerCase().includes(q)||(p.coach||'').toLowerCase()===q||(p.parent||'').toLowerCase().includes(q)||(p.email||'').toLowerCase().includes(q)||(dig.length>=3&&String(p.phone||'').replace(/\D/g,'').includes(dig)))
-    .sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name));
+  const bq=/^#?\d{1,3}$/.test(raw)?+raw.replace('#',''):null;
+  const hit=S.tryouts.filter(p=>(bq!=null&&p.arrived&&p.bib===bq)||p.name.toLowerCase().includes(q)||(p.coach||'').toLowerCase()===q||(p.parent||'').toLowerCase().includes(q)||(p.email||'').toLowerCase().includes(q)||(dig.length>=3&&String(p.phone||'').replace(/\D/g,'').includes(dig)))
+    .sort((a,b)=>((bq!=null&&b.bib===bq)-(bq!=null&&a.bib===bq))||(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name));
   if(!hit.length)return `<div class="card tryres"><p class="small muted" style="margin:0">No tryout player matches “${esc(raw)}”. <button class="link" data-act="try-new">Add them</button></p></div>`;
   return `<div class="card tryres"><p class="small muted" style="margin:0 0 4px">${hit.length} match${hit.length===1?'':'es'}</p>${hit.slice(0,30).map(p=>`<div class="tryhit ${p.arrived?'here':''}"><span><strong>${esc(p.name)}</strong> <span class="small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}</span><br>
     <span class="small muted">${tryStatusTxt(p)}${p.coach?' \u00B7 Coach '+esc(p.coach):''}${p.parent?' \u00B7 '+esc(p.parent):''}</span>${p.arrived&&p.arrivedAt?`<br><span class="small okt">Checked in ${tryWhen(p)}${p.arrivedBy?' by '+esc(coachName(p.arrivedBy)||'a coach'):''}</span>`:''}</span>
@@ -2365,7 +2375,7 @@ function tryoutsView(){
   <p class="small muted">Place tryout players into open spots. Nothing is sent to families from here; you tell them yourselves.</p>
   <div class="card trysearch"><div class="row between" style="margin-bottom:6px"><strong>Check-in</strong>${tryLiveDot()}</div>
     <p class="small" style="margin:0 0 8px"><strong>${S.tryouts.filter(p=>p.arrived).length}</strong> of ${S.tryouts.filter(p=>p.status!=='not_selected').length} tryout players checked in, all age groups</p>
-    <input id="try-q" type="search" placeholder="Search a name, parent or phone" value="${esc(ui.tryQ||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search tryout players"></div>
+    <input id="try-q" type="search" placeholder="Search a name, pinnie #, parent or phone" value="${esc(ui.tryQ||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search tryout players"></div>
   <div id="try-res">${tryResults()}</div>${sessCard()}${tryPlansCard()}${retentionCard()}${devFlagsCard()}
   <div class="chips" role="group" aria-label="Age group">${ages.map(a=>`<button class="chip" data-act="try-age" data-v="${a}" aria-pressed="${a===A}">${a}${cnt(a)?` (${cnt(a)})`:''}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Boys or girls">${[['','Everyone'],['Boys','Boys'],['Girls','Girls']].map(([v,l])=>`<button class="chip" data-act="try-g" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>
@@ -2492,7 +2502,7 @@ function tryImportBuild(d){const body=d.rows.slice(1),f=k=>d.map.indexOf(k);
     const seen={};g.forEach(o=>{const k=o.name.toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)o.name+=` (${seen[k]})`})});
   return list}
 async function tryUpdate(id,patch){const p=S.tryouts.find(x=>x.id===id);if(!p)return;
-  const db={};if('arrived' in patch){db.arrived=patch.arrived;if(S.tryArr){db.arrived_at=patch.arrived?new Date().toISOString():null;db.arrived_by=patch.arrived?S.session.uid:null;patch.arrivedAt=db.arrived_at;patch.arrivedBy=db.arrived_by}}if('status' in patch)db.status=patch.status;if('team' in patch)db.team_id=patch.team;
+  const db={};if('arrived' in patch){db.arrived=patch.arrived;if(S.tryArr){db.arrived_at=patch.arrived?new Date().toISOString():null;db.arrived_by=patch.arrived?S.session.uid:null;patch.arrivedAt=db.arrived_at;patch.arrivedBy=db.arrived_by}}if('status' in patch)db.status=patch.status;if('team' in patch)db.team_id=patch.team;if(S.tryBib&&'bib' in patch)db.bib=patch.bib;
   if(S.trySessReady){if('attended' in patch)db.attended_sessions=patch.attended;if('planned' in patch)db.planned_sessions=patch.planned}
   if(S.tryTeamCol){if('tryTeam' in patch)db.try_team=patch.tryTeam||null;if('decision' in patch)db.decision_note=patch.decision||null;
     if(patch.status==='placed'||patch.status==='not_selected'){db.decided_by=S.session.uid;db.decided_at=new Date().toISOString();patch.decidedBy=db.decided_by;patch.decidedAt=db.decided_at}}
@@ -3938,9 +3948,16 @@ async function practiceAct(a,ds){
       if(was&&!confirm(`Undo check-in for ${p.name}?`))break;const patch={};
       if(S.trySessReady){let att=[...(p.attended||[])];if(was){att=ds.sid?att.filter(i=>i!==ds.sid):att.filter(i=>(sessOf(i)||{}).day!==todayISO())}else if(sid&&!att.includes(sid))att.push(sid);
         patch.attended=att;patch.arrived=ds.sid?(att.length>0||(!was&&true)):!was}else patch.arrived=!was;
+      if(S.tryBib)patch.bib=was?(patch.arrived?p.bib:null):bibNext(p,sid);
       await tryUpdate(p.id,patch);
-      if(!was)toast(`${p.name} checked in`);
+      if(!was)toast(S.tryBib?`${p.name} checked in as #${patch.bib}. Tap the number to change it.`:`${p.name} checked in`);
       if(ds.from==='q'&&!was){ui.tryQ='';tryKeep();const q=document.getElementById('try-q');if(q)q.focus({preventScroll:true})}else tryKeep();break;}
+    case 'try-bib':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p||!S.tryBib)break;
+      const sid=S.trySessReady?((ui.trySess&&p.attended.includes(ui.trySess)?ui.trySess:'')||(p.attended.find(i=>(sessOf(i)||{}).day===todayISO())||'')):'';
+      const a=prompt(`Pinnie number for ${p.name}. Leave empty to remove it.`,p.bib!=null?String(p.bib):String(bibNext(p,sid)));if(a===null)break;
+      const t=a.replace(/[^0-9]/g,'');if(a.trim()&&!t){toast('Numbers only, like 12.');break}const n=t?Math.min(+t,999):null;
+      if(n!=null){const o=bibPeers(p,sid).find(x=>x.bib===n);if(o&&!confirm(`#${n} is already ${o.name} tonight. Give it to ${p.name} anyway?`))break}
+      await tryUpdate(p.id,{bib:n});toast(n!=null?`${p.name} is #${n}`:`Number removed for ${p.name}`);tryKeep();break;}
     case 'try-accept':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;await tryUpdate(p.id,{status:'placed',team:ds.v});ui.tryNo=null;toast(`${p.name} accepted onto ${tryTeamName(ds.v)}`);tryKeep();break;}
     case 'try-no':{const p=S.tryouts.find(x=>x.id===ds.id);ui.tryNo=ui.tryNo&&ui.tryNo.id===ds.id&&ui.tryNo.w===ds.w?null:{id:ds.id,w:ds.w};tryKeep();setTimeout(()=>{const t=document.getElementById('tn-reason');if(t)t.focus({preventScroll:true})},30);break;}
     case 'try-no-chip':{const t=document.getElementById('tn-reason');if(t){t.value=t.value.trim()?t.value.trim().replace(/\.?$/,'. ')+ds.v:ds.v;t.focus()}break;}
