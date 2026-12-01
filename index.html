@@ -315,6 +315,7 @@ details.card summary{cursor:pointer}
 .tryarr{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
 .tryarr[aria-pressed="true"]{background:#1E7B34;border-color:#1E7B34;color:#fff}
 .tryarr{min-height:36px}
+.regpanel{background:var(--surface2,rgba(127,127,127,.08));border-radius:10px;padding:10px 12px;margin:2px 0 10px}.regpanel h4{margin:10px 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.regl{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:.9rem;border-bottom:1px solid var(--line)}.regl>span:first-child{color:var(--muted);flex:0 0 auto}.regl>span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}.medp{background:#FDE7E4;color:#9B2C1F}
 .tryname{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.tryname:hover,.tryname:focus-visible{text-decoration-color:currentColor}
 .arrw{display:inline-flex;align-items:center;flex:0 0 auto}
 .bib{border:0;background:var(--ink);color:var(--surface);border-radius:8px;padding:4px 9px;margin-right:6px;font:inherit;font-size:.9rem;font-weight:800;min-height:36px;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -1584,7 +1585,8 @@ function save(){} // data now lives in the club database
 const PRIVACY_HTML=`<h3>Privacy note for parents and guardians</h3>
 <p>TekLab is the private training app Bayou City Lobos uses for its players and families.</p>
 <p><strong>Who holds the account.</strong> A parent or guardian creates the account and signs in with their own email. Children do not sign up themselves.</p>
-<p><strong>What we store about your child.</strong> First name and last initial, their team, and which training reps they complete. For the training app that is all: no photo, school, address, phone number, email, or location. Tryouts collect a little more, listed below.</p>
+<p><strong>What we store about your child.</strong> First name and last initial, their team, and which training reps they complete. From the club registration form we also keep their date of birth, jersey number, shirt size, school, skill level and photo permission, plus your name, phone and email. Tryouts collect a little more, listed below.</p>
+<p><strong>Medical and emergency details.</strong> If you report a medical condition, physician or emergency contact on the registration form, or sign the waiver there, we keep those too. Registration details, including these, are seen only by your child\u2019s own team coaches and the club director.</p>
 <p><strong>What we store about you.</strong> Your email address, used only to sign you in.</p>
 <p><strong>Who can see it.</strong> Club coaching staff see your child\u2019s name, team and training activity. Families on the same team see first name, last initial and points on the team leaderboard. Nothing is sold or shared outside the club.</p>
 <p><strong>Approval.</strong> A new player only appears on a roster once a club coach approves them.</p>
@@ -1684,6 +1686,8 @@ async function loadCoachData(){
   await loadFavs();
   // Attendance needs step 5 of the database setup; until then Squad shows a reminder.
   S.attReady=!!(ros&&att);S.roster=(ros||[]).map(r=>({id:r.id,team:r.team_id,name:r.name,number:r.number||'',active:r.active!==false,guest:!!r.guest,awaiting:!!r.awaiting}));
+  // Registration details need step 28. Medical rows only come back for the team's own coaches.
+  S.pinfoReady=false;S.pinfo={};S.ppriv={};try{const r=await all(()=>sb.from('player_info').select('*'));S.pinfoReady=true;r.forEach(x=>S.pinfo[x.roster_id]=x);const q=await all(()=>sb.from('player_private').select('*'));q.forEach(x=>S.ppriv[x.roster_id]=x)}catch(e){}
   // Awaiting confirmation needs step 17.
   S.awaitReady=!!ros&&(!ros.length||Object.prototype.hasOwnProperty.call(ros[0],'awaiting'));
   S.att={};(att||[]).forEach(a=>{S.att[a.roster_id+'|'+a.day]={status:a.status,team:a.team_id}});
@@ -1841,9 +1845,9 @@ function rosterCard(t){const ed=canEdit(t),rs=rosterOf(t),days=attDays(t).slice(
     <p class="small muted" style="margin:4px 0 8px">${esc(fmtDay(day))}${pr?`. Practice: ${esc(pr.title||'planned')}`:''}</p>
     ${attSheet(t,day,'squad')}</div>
   <div class="card"><div class="row between"><h3 style="margin:0">Roster (${rs.length})</h3>${days.length?`<span class="small muted">Last ${days.length} session${days.length===1?'':'s'}</span>`:''}</div>
-    ${rs.map(r=>{const {n,c}=attRate(r,days);return `<div class="squad"><span>${r.number?`<span class="jn">${esc(r.number)}</span>`:''}<strong>${esc(r.name)}</strong>${r.guest?' <span class="gtag">Guest</span>':''}${S.players.some(p=>p.roster===r.id)?' <span class="inpr">Parent linked</span>':''} ${noteFlag('r',r.id)}<br><span class="small muted">${n?`Came to ${c} of ${n}`:'No attendance yet'}</span> ${noteBtn('r',r.id)}</span>
+    ${regTeamSummary(t)}${rs.map(r=>{const {n,c}=attRate(r,days);return `<div class="squad"><span>${r.number?`<span class="jn">${esc(r.number)}</span>`:''}<button class="tryname" data-act="reg-open" data-id="${r.id}" aria-expanded="${ui.pOpen===r.id}">${esc(r.name)}</button>${regBadges(r)}${r.guest?' <span class="gtag">Guest</span>':''}${S.players.some(p=>p.roster===r.id)?' <span class="inpr">Parent linked</span>':''} ${noteFlag('r',r.id)}<br><span class="small muted">${n?`Came to ${c} of ${n}`:'No attendance yet'}</span> ${noteBtn('r',r.id)}</span>
       <span class="attpts"><strong>${attPoints(r.id).pts}</strong> pts<br><span class="small ${n&&c/n<.6?'late':'muted'}">${n?Math.round(c/n*100)+'%':''}</span></span>
-      ${ed?`<button class="link" data-act="roster-remove" data-id="${r.id}">Remove</button>`:'<span></span>'}</div>${notePanel('r',r.id)}`}).join('')||'<p class="muted small">No players on this roster yet.</p>'}
+      ${ed?`<button class="link" data-act="roster-remove" data-id="${r.id}">Remove</button>`:'<span></span>'}</div>${regPanel(r)}${notePanel('r',r.id)}`}).join('')||'<p class="muted small">No players on this roster yet.</p>'}
     ${ed?`<h3 style="margin-top:14px">Add a player</h3><p class="small muted">First name and last initial only, like the rest of the site. A full name is shortened for you.</p>
     <div class="row"><input id="ros-name" placeholder="Albert M." style="flex:1 1 160px"><input id="ros-num" placeholder="No." inputmode="numeric" style="width:80px"><button class="btn small" data-act="roster-add" data-t="${t}">Add</button></div><p class="err" id="err-ros"></p>`:''}</div>`}
 async function attAct(a,ds){const keep=()=>{const y=window.scrollY;ui.attOpen=!!document.querySelector('.attcard[open]');render();window.scrollTo(0,y)};
@@ -2132,6 +2136,136 @@ function tryReportView(){const o=ui.tryRep,ages=tryAges();const inAge=t=>o.age==
       <p class="small muted" style="margin:8px 0 0">On iPhone or iPad the share sheet opens: choose Mail or Messages to send it to your director, Save to Files, or Print.</p></div>
     <div class="row between repzoom"><strong>Preview</strong><span class="row" role="group" aria-label="Zoom"><button class="btn small ghost" data-act="rep-zoom" data-v="-" aria-label="Zoom out">−</button><span class="small" style="min-width:3.2em;text-align:center">${Math.round(Z*100)}%</span><button class="btn small ghost" data-act="rep-zoom" data-v="+" aria-label="Zoom in">+</button><button class="link small" data-act="rep-zoom" data-v="fit">Fit</button></span></div></div>
   <div class="tryrep" style="zoom:${Z}">${ts.map(t=>repTeam(t,o)).join('')}${poolAges.map(a=>repPool(a,o)).join('')||''}${!ts.length?'<p class="repmuted">No teams with players yet.</p>':''}</div>`}
+/* ----- Club registration / returns sheet: who is coming back, plus each player's family and registration info ----- */
+const REG_FIELDS=[['','Skip'],['first','Player first name'],['last','Player last name'],['name','Player full name'],['dob','Player date of birth'],['status','Returning or not'],['gender','Boys or girls team'],['team','Team or age group'],['number','Jersey number'],['shirt','Shirt size'],['school','School'],['skill','Skill level'],['priority','Where Lobos ranks'],
+  ['pfirst','Parent first name'],['plast','Parent last name'],['phone','Parent phone'],['email','Parent email'],['email2','Extra email'],['image','Photo permission'],
+  ['efirst','Emergency contact first name'],['elast','Emergency contact last name'],['erel','Emergency contact relationship'],['ephone','Emergency contact phone'],
+  ['medical','Medical condition (yes or no)'],['mednotes','Medical details'],['physician','Physician or clinic'],['docphone','Physician phone'],['waiver','Waiver agreed'],['signature','Signature link'],['regno','Registration number'],['submitted','Submission date']];
+function regGuessAll(H){const seen={};
+  return H.map(h0=>{const h=String(h0||'').toLowerCase().trim(),n=k=>(seen[k]=(seen[k]||0)+1);let g='';
+    if(/^first name$/.test(h)){g=['first','pfirst','efirst'][n('first')-1]||''}
+    else if(/^last name$/.test(h)){g=['last','plast','elast'][n('last')-1]||''}
+    else if(/^phone number$/.test(h)){g=['ephone','docphone'][n('phonen')-1]||''}
+    else if(/date of birth|birth ?date|\bdob\b/.test(h))g='dob';
+    else if(/status|returning/.test(h))g='status';
+    else if(/shirt/.test(h))g='shirt';
+    else if(/player number|jersey/.test(h))g='number';
+    else if(/cell|parent phone/.test(h))g='phone';
+    else if(/^e-?mail$/.test(h))g='email';
+    else if(/additional email/.test(h))g='email2';
+    else if(/session pref|boys or girls|gender/.test(h))g='gender';
+    else if(/^team$|age group/.test(h))g='team';
+    else if(/skill/.test(h))g='skill';
+    else if(/ranks|priorit/.test(h))g='priority';
+    else if(/school/.test(h))g='school';
+    else if(/^relationship/.test(h))g='erel';
+    else if(/allerg|medical cond|chronic/.test(h))g='medical';
+    else if(/please describe/.test(h))g='mednotes';
+    else if(/use of image|photo|media/.test(h))g='image';
+    else if(/physician|medical care/.test(h))g='physician';
+    else if(/read and agree/.test(h))g='waiver';
+    else if(/^signature/.test(h))g='signature';
+    else if(/registration n/.test(h))g='regno';
+    else if(/submission date|timestamp/.test(h))g='submitted';
+    return g})}
+const regPhone=v=>{const d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')return regPhone(d.slice(1));return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:(d.length>=7?String(v).trim():'')};
+const regYes=v=>/^\s*(y|yes|true|1|x|✓|checked)/i.test(String(v||''))?true:/^\s*(n|no|false|0)\b/i.test(String(v||''))?false:null;
+function regBuild(d){const H=d.rows[0],body=d.rows.slice(1),ix=k=>d.map.indexOf(k);
+  const list=body.map((r,ri)=>{const g=k=>{const i=ix(k);return i>=0?String(r[i]||'').trim():''};
+    const full=g('name')||[g('first'),g('last')].filter(Boolean).join(' '),first=(g('first')||full.split(/\s+/)[0]||'').trim();
+    const name=shortName(full),dob=parseDob(g('dob')),gender=/girl|female/i.test(g('gender'))?'Girls':/boy|male/i.test(g('gender'))?'Boys':'';
+    const age=(dob&&ageFromDob(dob))||tryAge(g('team'))||'',st=g('status'),ret=/not|no\b|leav/i.test(st)?false:/return|yes|coming/i.test(st)?true:null;
+    const num=(g('number').match(/\d{1,3}/)||[])[0];
+    const o={ri,full:full.trim(),first,name,dob,gender,age,ret,status:st,number:num?String(+num):'',
+      info:{birth_date:dob||null,gender:gender||null,shirt_size:g('shirt')||null,school:g('school')||null,skill_level:g('skill')||null,lobos_priority:g('priority')||null,
+        parent_name:[g('pfirst'),g('plast')].filter(Boolean).join(' ')||null,parent_phone:regPhone(g('phone'))||null,parent_email:g('email').toLowerCase()||null,
+        parent_email2:g('email2')&&g('email2').toLowerCase()!==g('email').toLowerCase()?g('email2').toLowerCase():null,image_ok:regYes(g('image')),spring_status:st||null,registration_no:g('regno')||null,submitted_on:parseDob(g('submitted'))||null},
+      priv:{medical:regYes(g('medical')),medical_notes:/^(n\/?a|none|no)$/i.test(g('mednotes'))?null:(g('mednotes')||null),physician:g('physician')||null,physician_phone:regPhone(g('docphone'))||null,
+        emergency_name:[g('efirst'),g('elast')].filter(Boolean).join(' ')||null,emergency_relationship:g('erel')||null,emergency_phone:regPhone(g('ephone'))||null,waiver_signed:regYes(g('waiver')),signature_url:/^https:\/\//.test(g('signature'))?g('signature'):null}};
+    if(!name){o.skip='no name';return o}
+    // Find the player on a roster: same short name (or the longer form like "Chase Ch."), same age group and boys/girls first.
+    const lc=o.full.toLowerCase().replace(/\s+/g,' '),nb=x=>x.toLowerCase().replace(/\s*\(\d+\)$/,'').replace(/\.$/,'').trim();
+    const hits=(S.roster||[]).filter(x=>x.name.toLowerCase()===name.toLowerCase()||(nb(x.name).includes(' ')&&nb(x.name).length>nb(name).length&&lc.startsWith(nb(x.name))));
+    const fits=x=>(!age||teamU(x.team)===age)&&(!gender||!teamG(x.team)||teamG(x.team)===gender);
+    const best=hits.filter(fits),act=a=>a.filter(x=>x.active);
+    let m=act(best).length===1?act(best)[0]:best.length===1?best[0]:null;
+    if(!m&&!best.length&&hits.length===1){m=hits[0];o.elsewhere=true}
+    if(m)o.match=m.id;else o.amb=best.length>1||hits.length>1;
+    const pick=(d.teamFix||{})[ri];if(!m&&pick)o.addTo=pick==='skip'?null:pick;
+    if(!m&&pick===undefined&&o.ret)o.addTo=null;
+    return o});
+  // Two answers for one player: the later row wins.
+  const by={};list.forEach(o=>{if(o.match){if(by[o.match])by[o.match].dup=true;by[o.match]=o}});
+  list.forEach(o=>{if(o.match&&by[o.match]!==o)o.dup=true});
+  return list}
+function regImportView(){const d=ui.regImp;
+  if(!d.rows)return `<button class="backbtn" data-act="reg-cancel">Squad</button><h2>Import registrations</h2><div class="card">
+    <p class="small" style="margin-top:0">Open the club sign-up sheet (who’s returning, birthdays, parent contacts and registration details). In Google Sheets choose <em>File, Download, Microsoft Excel (.xlsx)</em>. Opening an updated sheet later only changes what changed.</p>
+    <label class="btn" style="cursor:pointer">${d.loading?'Opening '+esc(d.loading)+'…':'Open .xlsx or .csv file'}<input type="file" id="reg-file" accept=".xlsx,.csv,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+    ${d.error?`<p class="err">${esc(d.error)}</p>`:''}</div>`;
+  const L=regBuild(d),ok=L.filter(o=>o.match&&!o.dup),ret=ok.filter(o=>o.ret===true),no=ok.filter(o=>o.ret===false),add=L.filter(o=>!o.match&&o.addTo),help=L.filter(o=>!o.match&&!o.skip&&o.ret!==false),gone=L.filter(o=>!o.match&&o.ret===false&&!o.skip);
+  const unanswered=(S.roster||[]).filter(r=>r.active&&!ok.some(o=>o.match===r.id));
+  const tname=id=>esc(tryTeamName(id)||'');
+  const row=(o,extra)=>`<div class="row between attmine"><span><strong>${esc(o.full||o.name)}</strong> <span class="small muted">${esc(o.age||'')} ${esc(o.gender||'')}</span>${extra?'<br>'+extra:''}</span></div>`;
+  const teamPick=o=>{const fit=S.teams.filter(t=>(!o.age||teamU(t.id)===o.age)&&(!o.gender||!teamG(t.id)||teamG(t.id)===o.gender)),rest=S.teams.filter(t=>!fit.includes(t));const cur=(d.teamFix||{})[o.ri];
+    return `<select data-regteam="${o.ri}" aria-label="Team for ${esc(o.full)}"><option value="skip" ${!cur||cur==='skip'?'selected':''}>Skip (already on a roster under another name)</option>${fit.length?`<optgroup label="${esc((o.age||'')+' '+(o.gender||''))}">${fit.map(t=>`<option value="${t.id}" ${cur===t.id?'selected':''}>Add to ${esc(t.name)}</option>`).join('')}</optgroup>`:''}<optgroup label="Other teams">${rest.map(t=>`<option value="${t.id}" ${cur===t.id?'selected':''}>Add to ${esc(t.name)}</option>`).join('')}</optgroup></select>`};
+  return `<button class="backbtn" data-act="reg-cancel">Squad</button><h2>Import registrations</h2>
+  <div class="card"><p style="margin-top:0"><strong>${L.length} rows read.</strong> Here is what will happen:</p><ul class="tisay">
+    <li class="ok"><strong>${ret.length}</strong> found on a roster and marked <strong>Returning</strong>.</li>
+    ${no.length?`<li><strong>${no.length}</strong> found and marked <strong>Not returning</strong>.</li>`:''}
+    <li class="ok"><strong>${ok.length}</strong> get their birthday, parent contacts and registration details saved.</li>
+    ${add.length?`<li class="ok"><strong>${add.length}</strong> will be added to the team you picked.</li>`:''}
+    ${help.filter(o=>!o.addTo).length?`<li class="late"><strong>${help.filter(o=>!o.addTo).length}</strong> returning player${help.filter(o=>!o.addTo).length===1?' isn’t':'s aren’t'} on any roster under that name. Pick a team below, or skip.</li>`:''}
+    ${gone.length?`<li><strong>${gone.length}</strong> not returning and not on a roster. Nothing to change.</li>`:''}
+    ${L.filter(o=>o.dup).length?`<li><strong>${L.filter(o=>o.dup).length}</strong> answered twice. The later answer is used.</li>`:''}
+    <li><strong>${unanswered.length}</strong> on rosters haven’t answered yet.</li></ul>
+    <label class="check"><input type="checkbox" id="reg-await" ${d.markAwait?'checked':''}> Mark the ${unanswered.length} who haven’t answered as <strong>Awaiting confirmation</strong></label>
+    <p class="small muted" style="margin:6px 0 0">Registration details are only visible to each team\u2019s own coaches, coaches set to all teams, and you.</p></div>
+  ${help.length?`<div class="card"><h3 style="margin-top:0">Returning, not found on a roster (${help.length})</h3><p class="small muted" style="margin:0 0 8px">The name may be spelled differently on the roster. Pick their team to add them, or skip.</p>
+    ${help.map(o=>`<div class="row between attmine" style="gap:8px;flex-wrap:wrap"><span><strong>${esc(o.full)}</strong> <span class="small muted">${esc(o.age||'age unknown')} ${esc(o.gender||'')}${o.dob?' · born '+dobTxt(o.dob):''}${o.amb?' · more than one roster match':''}</span></span>${teamPick(o)}</div>`).join('')}</div>`:''}
+  <details class="card"><summary><strong>Returning (${ret.length})</strong></summary>${ret.map(o=>row(o,`<span class="small okt">${tname((S.roster.find(r=>r.id===o.match)||{}).team)}${o.elsewhere?' (not the age group the sheet suggests)':''}${o.number?' · #'+esc(o.number):''}${o.info.shirt_size?' · shirt '+esc(o.info.shirt_size):''}</span>`)).join('')}</details>
+  ${no.length?`<details class="card"><summary><strong>Not returning (${no.length})</strong></summary>${no.map(o=>row(o,`<span class="small late">${tname((S.roster.find(r=>r.id===o.match)||{}).team)}</span>`)).join('')}</details>`:''}
+  <details class="card"><summary><strong>Column matching</strong> <span class="small muted">open if anything looks wrong</span></summary>
+    ${d.rows[0].map((h,i)=>`<div class="row between trymap"><span class="small"><strong>${esc(String(h||'Column '+(i+1)).slice(0,80))}</strong><br><span class="muted">${esc(String((d.rows[1]||[])[i]||'').slice(0,40))}</span></span><select data-regmap="${i}">${REG_FIELDS.map(([v,l])=>`<option value="${v}" ${d.map[i]===v?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}</details>
+  <div class="row wrapbtns"><button class="btn" data-act="reg-save" ${d.busy?'disabled':''}>${d.busy?'Saving…':'Save'}</button><button class="btn ghost" data-act="reg-back">Choose another file</button></div>`}
+async function regSave(){const d=ui.regImp,L=regBuild(d),now=new Date().toISOString();d.busy=true;render();
+  try{const ok=L.filter(o=>o.match&&!o.dup);
+    // New players picked onto a team first, so their info has a roster row to hang on.
+    for(const o of L.filter(o=>!o.match&&o.addTo)){const ex=S.roster.find(r=>r.team===o.addTo&&r.name.toLowerCase()===o.name.toLowerCase());
+      if(ex){o.match=ex.id;ok.push(o);continue}
+      const r=chk(await sb.from('roster').insert({team_id:o.addTo,name:o.name,number:o.number||null,active:true}).select().single());
+      S.roster.push({id:r.id,team:r.team_id,name:r.name,number:r.number||'',active:true,guest:false,awaiting:false});o.match=r.id;ok.push(o)}
+    for(let i=0;i<ok.length;i+=10){await Promise.all(ok.slice(i,i+10).map(async o=>{const r=S.roster.find(x=>x.id===o.match);if(!r)return;const up={};
+      if(o.ret===true){if(!r.active)up.active=true;if(r.awaiting&&S.awaitReady)up.awaiting=false}
+      if(o.ret===false){if(r.active)up.active=false;if(r.awaiting&&S.awaitReady)up.awaiting=false}
+      if(o.number&&o.number!==String(r.number||''))up.number=o.number;
+      if(Object.keys(up).length){chk(await sb.from('roster').update(up).eq('id',r.id));if('active' in up)r.active=up.active;if('awaiting' in up)r.awaiting=up.awaiting;if(up.number)r.number=up.number}
+      if(S.pinfoReady){const info={roster_id:r.id,...o.info,updated_at:now};chk(await sb.from('player_info').upsert(info,{onConflict:'roster_id'}));S.pinfo[r.id]=info;
+        const priv={roster_id:r.id,...o.priv,updated_at:now};const res=await sb.from('player_private').upsert(priv,{onConflict:'roster_id'});if(!res.error)S.ppriv[r.id]=priv}}))}
+    if(d.markAwait&&S.awaitReady){const ids=(S.roster||[]).filter(r=>r.active&&!r.awaiting&&!ok.some(o=>o.match===r.id)).map(r=>r.id);
+      for(let i=0;i<ids.length;i+=100){chk(await sb.from('roster').update({awaiting:true}).in('id',ids.slice(i,i+100)))}S.roster.forEach(r=>{if(ids.includes(r.id))r.awaiting=true})}
+    ui.regImp=null;render();window.scrollTo(0,0);toast(`Saved ${ok.length} player${ok.length===1?'':'s'}${S.pinfoReady?'':'. Run step 28 in Supabase to keep birthdays and family details too'}`)}
+  catch(e){d.busy=false;render();toast(friendly(e))}}
+/* A player's registration details on the roster. Medical and emergency only come back for that team's coaches. */
+function regBadges(r){const i=(S.pinfo||{})[r.id],p=(S.ppriv||{})[r.id];if(!i&&!p)return '';
+  return `${i&&i.shirt_size?` <span class="pill">Shirt ${esc(i.shirt_size)}</span>`:''}${p&&p.medical?' <span class="pill medp" title="Medical condition on file">Medical</span>':''}${i&&i.image_ok===false?' <span class="pill" title="No photos on social media">No photos</span>':''}`}
+function regPanel(r){if(ui.pOpen!==r.id)return '';const i=(S.pinfo||{})[r.id],p=(S.ppriv||{})[r.id];
+  if(!i&&!p)return `<div class="regpanel"><p class="small muted" style="margin:0">${canEdit(r.team)?'No registration details yet. Import the club sign-up sheet from Squad to fill them in.':'Registration details are only shown to this team\u2019s coaches.'}</p></div>`;
+  const line=(k,v)=>v?`<div class="regl"><span>${k}</span><span>${v}</span></div>`:'';
+  const tel=v=>v?`${esc(v)} <button class="link small" data-act="copy" data-v="${esc(v)}">Copy</button>`:'';
+  return `<div class="regpanel">${i?`
+    ${line('Born',i.birth_date?`${dobTxt(i.birth_date)} (${ageFromDob(i.birth_date)||''})`:'')}${line('Spring 2027',esc(i.spring_status||''))}${line('Shirt size',esc(i.shirt_size||''))}${line('School',esc(i.school||''))}
+    ${line('Skill level',i.skill_level?esc(i.skill_level)+' of 5':'')}${line('Lobos priority',i.lobos_priority?'#'+esc(i.lobos_priority)+' of their spring sports':'')}${line('Photos',i.image_ok===true?'OK for social media':i.image_ok===false?'<strong class="late">No photos</strong>':'')}
+    <h4>Parent</h4>${line('Name',esc(i.parent_name||''))}${line('Phone',tel(i.parent_phone))}${line('Email',tel(i.parent_email))}${line('Also email',tel(i.parent_email2))}`:''}
+    ${p?`<h4>Team coaches only</h4>${line('Medical',p.medical?`<strong class="late">Yes</strong>${p.medical_notes?': '+esc(p.medical_notes):''}`:p.medical===false?'None reported':'')}
+      ${line('Emergency contact',[esc(p.emergency_name||''),p.emergency_relationship?'('+esc(p.emergency_relationship)+')':''].filter(Boolean).join(' '))}${line('Emergency phone',tel(p.emergency_phone))}
+      ${line('Physician',esc(p.physician||''))}${line('Physician phone',tel(p.physician_phone))}${line('Waiver',p.waiver_signed?'Signed'+(p.signature_url?` · <a href="${esc(p.signature_url)}" target="_blank" rel="noopener">signature</a>`:''):p.waiver_signed===false?'<strong class="late">Not signed</strong>':'')}`
+      :`<p class="small muted" style="margin:8px 0 0">Medical and emergency details are only shown to this team’s coaches.</p>`}</div>`}
+function regTeamSummary(t){const rs=rosterOf(t),inf=rs.map(r=>(S.pinfo||{})[r.id]).filter(Boolean);if(!inf.length)return '';
+  const sizes={};inf.forEach(i=>{if(i.shirt_size)sizes[i.shirt_size]=(sizes[i.shirt_size]||0)+1});const order=['YXS','YS','YM','YL','YXL','XS','S','M','L','XL','XXL'];
+  const list=Object.keys(sizes).sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99)).map(k=>`${k} ${sizes[k]}`).join(' · ');
+  const med=rs.filter(r=>(S.ppriv||{})[r.id]&&S.ppriv[r.id].medical).length,nophoto=inf.filter(i=>i.image_ok===false).length;
+  return `<p class="small" style="margin:4px 0 8px"><strong>${inf.length} of ${rs.length}</strong> registered${list?` · Shirts: ${list}`:''}${med?` · <span class="late">${med} medical</span>`:''}${nophoto?` · ${nophoto} no photos`:''}</p>`}
 /* ----- Tryout sessions (dates from the flyer) and the public parent sign-up page (?tryout) ----- */
 const sessTime=t=>{const [h,m]=String(t||'').split(':').map(Number);if(isNaN(h))return '';return `${h%12||12}:${String(m||0).padStart(2,'0')} ${h>=12?'PM':'AM'}`};
 const sessDate=d=>{const [y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd)};
@@ -2580,6 +2714,7 @@ async function tryUpdate(id,patch){const p=S.tryouts.find(x=>x.id===id);if(!p)re
 function tryKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function squadView(){
   if(ui.xView)return attSheetView();
+  if(ui.regImp)return regImportView();
   const sw=`<div class="chips" role="group" aria-label="Squad section">${[['teams','Teams'],['try','Tryouts']].map(([v,l])=>`<button class="chip" data-act="sq-sec" data-v="${v}" aria-pressed="${(ui.sqSec||'teams')===v}">${l}${v==='try'&&(S.tryouts||[]).some(p=>p.status==='pool')?` (${S.tryouts.filter(p=>p.status==='pool').length})`:''}</button>`).join('')}</div>`;
   if(ui.tryRep&&S.tryReady)return tryReportView();
   if(ui.sqSec==='try'&&ui.pedit&&ui.draft&&ui.draft.kind==='tryout')return practiceEditor();
@@ -2595,7 +2730,7 @@ function squadView(){
       ${ap?`<select id="ap-${p.id}" aria-label="Team for ${esc(p.name)}">${S.teams.map(x=>`<option value="${x.id}" ${x.id===p.req?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
       <span class="row"><button class="btn small go" data-act="approve" data-id="${p.id}">Approve</button><button class="link" data-act="decline" data-id="${p.id}">Decline</button></span>`
       :`<span class="small muted">Jason approves new players</span>`}</div>`).join('')}</div>`:'';
-  const sqRep=S.tryReady?`<div class="row" style="justify-content:flex-end;margin:-4px 0 6px"><button class="btn small ghost" data-act="try-rep" data-v="squad">📄 Squad report</button></div>`:'';
+  const sqRep=`<div class="row wrapbtns" style="justify-content:flex-end;margin:-4px 0 6px">${S.session.approver?`<button class="btn small ghost" data-act="reg-imp">⬆ Import registrations</button>`:''}${S.tryReady?`<button class="btn small ghost" data-act="try-rep" data-v="squad">📄 Squad report</button>`:''}</div>`;
   if(ui.sqAll)return `<h2>Squad</h2>${sw}${sqRep}${pend}${chips}${squadAllView()}`;
   return `<h2>Squad</h2>${sw}${sqRep}${pend}${chips}<div class="row tcline" style="justify-content:flex-end">${favStar(ui.team)}</div>
   <div class="split"><section>${rosterCard(ui.team)}${S.attReady?exportCard(ui.team):''}<div class="card"><div class="row between"><strong>${doneToday} of ${ps.length} finished today</strong><span class="small muted">Team code ${esc(t.code)}</span></div>
@@ -3722,6 +3857,12 @@ document.addEventListener('change',e=>{const el=e.target;
   if(ui.tryImp&&el.dataset&&el.dataset.titeam!==undefined){(ui.tryImp.teamFix=ui.tryImp.teamFix||{})[el.dataset.titeam]=el.value;tryKeep();return}
   if(ui.tryImp&&el.dataset&&el.dataset.tiage!==undefined){(ui.tryImp.ageFix=ui.tryImp.ageFix||{})[+el.dataset.tiage]=el.value;tryKeep();return}
   if(ui.tryImp&&el.dataset&&el.dataset.trymap!==undefined){ui.tryImp.map[+el.dataset.trymap]=el.value;tryKeep();return}
+  if(ui.regImp&&el.id==='reg-file'&&el.files&&el.files[0]){const f=el.files[0],d=ui.regImp;d.error='';d.loading=f.name;render();
+    (async()=>{try{let rows;if(/\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type))rows=tryCleanSheet(await xlsxRows(await f.arrayBuffer()));else{const t=await f.text();if(t.slice(0,2)==='PK')throw new Error('That looks like a spreadsheet. Save it as .xlsx and try again.');rows=tryCleanSheet(tryParseTable(t))}
+      d.loading=null;if(rows.length<2)throw new Error('No players found in that file.');d.rows=rows;d.map=regGuessAll(rows[0]);d.teamFix={};render();window.scrollTo(0,0)}catch(x){d.loading=null;d.error=x.message||'Could not read that file.';render()}})();return}
+  if(ui.regImp&&el.id==='reg-await'){ui.regImp.markAwait=el.checked;return}
+  if(ui.regImp&&el.dataset.regteam!==undefined){ui.regImp.teamFix[el.dataset.regteam]=el.value;const y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(ui.regImp&&el.dataset.regmap!==undefined){ui.regImp.map[+el.dataset.regmap]=el.value;const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(ui.tryImp&&el.id==='ti-file'&&el.files&&el.files[0]){const f=el.files[0],d=ui.tryImp;d.error='';d.loading=f.name;render();
     (async()=>{try{let rows;
       if(/\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)){rows=tryCleanSheet(await xlsxRows(await f.arrayBuffer()))}
@@ -4080,6 +4221,12 @@ async function practiceAct(a,ds){
     case 'try-rep-age':ui.tryRep.age=ds.v;ui.tryRep.team='';render();break;
     case 'try-rep-print':{const o=ui.tryRep;try{pdfDeliver(repPdf(o),pdfName((o.kind==='squad'?'squad report ':'tryout report ')+(o.team?tryTeamName(o.team):o.age==='all'?'all teams':o.age)),'Tryout report')}catch(e){toast('Could not make the PDF. '+(e.message||''))}break;}
     case 'try-rep-close':ui.tryRep=null;render();window.scrollTo(0,0);break;
+    case 'reg-imp':ui.regImp={markAwait:false};render();window.scrollTo(0,0);break;
+    case 'reg-cancel':ui.regImp=null;render();window.scrollTo(0,0);break;
+    case 'reg-back':ui.regImp={markAwait:ui.regImp.markAwait};render();break;
+    case 'reg-save':await regSave();break;
+    case 'reg-open':ui.pOpen=ui.pOpen===ds.id?null:ds.id;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
+    case 'copy':{const v=ds.v||'';try{await navigator.clipboard.writeText(v);toast('Copied '+v)}catch(e){toast(v)}break;}
     case 'team-add':{const raw=val('nt-name').trim().replace(/\s+/g,' '),m=raw.match(/^U\s?(\d{1,2})\s+(boys|girls)(?:\s+([A-Z]))?$/i),e=document.getElementById('err-nt');
       if(!m){if(e)e.textContent='Use the age, then Boys or Girls, like U11 Girls or U10 Boys B.';break}
       const G=m[2][0].toUpperCase()+m[2].slice(1).toLowerCase(),L=(m[3]||'').toUpperCase(),name=`U${+m[1]} ${G}${L?' '+L:''}`;
