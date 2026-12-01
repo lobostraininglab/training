@@ -315,6 +315,7 @@ details.card summary{cursor:pointer}
 .tryarr{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
 .tryarr[aria-pressed="true"]{background:#1E7B34;border-color:#1E7B34;color:#fff}
 .tryarr{min-height:36px}
+.retfix{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
 .regpanel{background:var(--surface2,rgba(127,127,127,.08));border-radius:10px;padding:10px 12px;margin:2px 0 10px}.regpanel h4{margin:10px 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.regl{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:.9rem;border-bottom:1px solid var(--line)}.regl>span:first-child{color:var(--muted);flex:0 0 auto}.regl>span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}.medp{background:#FDE7E4;color:#9B2C1F}
 .tryname{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.tryname:hover,.tryname:focus-visible{text-decoration-color:currentColor}
 .arrw{display:inline-flex;align-items:center;flex:0 0 auto}
@@ -1975,6 +1976,8 @@ function retCount(tid){const newKids=new Set((S.tryouts||[]).filter(p=>p.team===
   const rs=(S.roster||[]).filter(r=>r.team===tid&&!r.guest&&!newKids.has(r.name.toLowerCase()));return {back:rs.filter(r=>r.active&&!r.awaiting).length,wait:rs.filter(r=>r.active&&r.awaiting).length,out:rs.filter(r=>!r.active).length}}
 function retSum(ts){let back=0,out=0,wait=0;ts.forEach(t=>{const c=retCount(t.id);back+=c.back;out+=c.out;wait+=c.wait});const n=back+out;return {back,out,wait,n,pct:n?Math.round(back/n*100):null}}
 const retPct=r=>r.pct===null?'<span class="muted">No data</span>':`<strong>${r.pct}%</strong>`;
+/* Players counted as returning who have no answer on the imported registration form. */
+const retNoAnswer=()=>(S.roster||[]).filter(r=>r.active&&!r.awaiting&&!((S.pinfo||{})[r.id]&&S.pinfo[r.id].spring_status));
 function retentionCard(){const ts=S.teams||[];const all=retSum(ts);if(!all.n&&!all.wait)return '';
   const line=(l,r,cls='')=>`<div class="row between retline ${cls}"><span>${l}</span><span>${retPct(r)} <span class="small muted">${r.n?`${r.back} of ${r.n}`:''}${r.wait?`${r.n?', ':''}${r.wait} awaiting`:''}</span></span></div>`;
   const bar=r=>r.pct===null?'':`<div class="retbar"><i style="width:${r.pct}%"></i></div>`;
@@ -1983,6 +1986,8 @@ function retentionCard(){const ts=S.teams||[];const all=retSum(ts);if(!all.n&&!a
   return `<div class="card retcard"><div class="row between"><h3 style="margin:0">Retention</h3><span class="retbig">${all.pct===null?'\u2013':all.pct+'%'}</span></div>
     <p class="small muted" style="margin:2px 0 8px">Club wide: ${all.back} confirmed, ${all.out} not returning${all.wait?`, <strong class="waittxt">${all.wait} still awaiting confirmation</strong>`:''}. The rate counts only players who have answered. Players added from tryouts don't count.</p>${bar(all)}
     <div class="retgrid">${['Boys','Girls'].map(g=>{const r=retSum(ts.filter(t=>teamG(t.id)===g));return `<div class="pstat"><strong>${r.pct===null?'–':r.pct+'%'}</strong><span>${g}${r.n?` (${r.back} of ${r.n})`:''}</span></div>`}).join('')}</div>
+    ${(()=>{if(!S.session.approver||!S.pinfoReady||!S.awaitReady||!Object.keys(S.pinfo).length)return '';const n=retNoAnswer().length;if(!n)return '';
+      return `<div class="retfix"><p class="small" style="margin:0 0 6px"><strong>${n}</strong> player${n===1?' is':'s are'} counted as returning but never answered the registration form.</p><button class="btn small" data-act="ret-await-all">Mark ${n} as Awaiting confirmation</button></div>`})()}
     <button class="link" data-act="ret-stats">${open?'Hide details':'By age group and team'}</button>
     ${open?`<h4 class="retsub">By age group</h4>${ages.map(a=>line(a,retSum(ts.filter(t=>teamU(t.id)===a)))).join('')}
       <h4 class="retsub">By team</h4>${ts.map(t=>({t,r:retSum([t])})).filter(x=>x.r.n||x.r.wait).sort((a,b)=>(a.r.pct??101)-(b.r.pct??101)).map(x=>line(esc(x.t.name),x.r,x.r.pct!==null&&x.r.pct<60?'low':'')).join('')}`:''}</div>`}
@@ -2244,7 +2249,7 @@ async function regSave(){const d=ui.regImp,L=regBuild(d),now=new Date().toISOStr
         const priv={roster_id:r.id,...o.priv,updated_at:now};const res=await sb.from('player_private').upsert(priv,{onConflict:'roster_id'});if(!res.error)S.ppriv[r.id]=priv}}))}
     if(d.markAwait&&S.awaitReady){const ids=(S.roster||[]).filter(r=>r.active&&!r.awaiting&&!ok.some(o=>o.match===r.id)).map(r=>r.id);
       for(let i=0;i<ids.length;i+=100){chk(await sb.from('roster').update({awaiting:true}).in('id',ids.slice(i,i+100)))}S.roster.forEach(r=>{if(ids.includes(r.id))r.awaiting=true})}
-    ui.regImp=null;render();window.scrollTo(0,0);toast(`Saved ${ok.length} player${ok.length===1?'':'s'}${S.pinfoReady?'':'. Run step 28 in Supabase to keep birthdays and family details too'}`)}
+    ui.regImp=null;render();window.scrollTo(0,0);toast(`Saved ${ok.length} player${ok.length===1?'':'s'}${S.pinfoReady?'':'. Run step 28 in Supabase to keep birthdays and family details too'}${d.markAwait&&!S.awaitReady?'. Awaiting confirmation is not set up yet: run step 17 in Supabase':''}`)}
   catch(e){d.busy=false;render();toast(friendly(e))}}
 /* A player's registration details on the roster. Medical and emergency only come back for that team's coaches. */
 function regBadges(r){const i=(S.pinfo||{})[r.id],p=(S.ppriv||{})[r.id];if(!i&&!p)return '';
@@ -4221,6 +4226,8 @@ async function practiceAct(a,ds){
     case 'try-rep-age':ui.tryRep.age=ds.v;ui.tryRep.team='';render();break;
     case 'try-rep-print':{const o=ui.tryRep;try{pdfDeliver(repPdf(o),pdfName((o.kind==='squad'?'squad report ':'tryout report ')+(o.team?tryTeamName(o.team):o.age==='all'?'all teams':o.age)),'Tryout report')}catch(e){toast('Could not make the PDF. '+(e.message||''))}break;}
     case 'try-rep-close':ui.tryRep=null;render();window.scrollTo(0,0);break;
+    case 'ret-await-all':{const ids=retNoAnswer().map(r=>r.id);if(!ids.length)break;
+      try{for(let i=0;i<ids.length;i+=100)chk(await sb.from('roster').update({awaiting:true}).in('id',ids.slice(i,i+100)));S.roster.forEach(r=>{if(ids.includes(r.id))r.awaiting=true});tryKeep();toast(`${ids.length} marked Awaiting confirmation`)}catch(e){toast(friendly(e))}break;}
     case 'reg-imp':ui.regImp={markAwait:true};render();window.scrollTo(0,0);break;
     case 'reg-cancel':ui.regImp=null;render();window.scrollTo(0,0);break;
     case 'reg-back':ui.regImp={markAwait:ui.regImp.markAwait};render();break;
