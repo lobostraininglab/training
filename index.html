@@ -2219,7 +2219,7 @@ function regImportView(){const d=ui.regImp;
     ${gone.length?`<li><strong>${gone.length}</strong> not returning and not on a roster. Nothing to change.</li>`:''}
     ${L.filter(o=>o.dup).length?`<li><strong>${L.filter(o=>o.dup).length}</strong> answered twice. The later answer is used.</li>`:''}
     <li><strong>${unanswered.length}</strong> on rosters haven’t answered yet.</li></ul>
-    <label class="check"><input type="checkbox" id="reg-await" ${d.markAwait?'checked':''}> Mark the ${unanswered.length} who haven’t answered as <strong>Awaiting confirmation</strong></label>
+    <label class="check"><input type="checkbox" id="reg-await" ${d.markAwait?'checked':''}> Mark the ${unanswered.length} who haven\u2019t answered as <strong>Awaiting confirmation</strong> <span class="small muted">(leave on so only families who answered count as confirmed)</span></label>
     <p class="small muted" style="margin:6px 0 0">Registration details are only visible to each team\u2019s own coaches, coaches set to all teams, and you.</p></div>
   ${help.length?`<div class="card"><h3 style="margin-top:0">Returning, not found on a roster (${help.length})</h3><p class="small muted" style="margin:0 0 8px">The name may be spelled differently on the roster. Pick their team to add them, or skip.</p>
     ${help.map(o=>`<div class="row between attmine" style="gap:8px;flex-wrap:wrap"><span><strong>${esc(o.full)}</strong> <span class="small muted">${esc(o.age||'age unknown')} ${esc(o.gender||'')}${o.dob?' · born '+dobTxt(o.dob):''}${o.amb?' · more than one roster match':''}</span></span>${teamPick(o)}</div>`).join('')}</div>`:''}
@@ -4221,7 +4221,7 @@ async function practiceAct(a,ds){
     case 'try-rep-age':ui.tryRep.age=ds.v;ui.tryRep.team='';render();break;
     case 'try-rep-print':{const o=ui.tryRep;try{pdfDeliver(repPdf(o),pdfName((o.kind==='squad'?'squad report ':'tryout report ')+(o.team?tryTeamName(o.team):o.age==='all'?'all teams':o.age)),'Tryout report')}catch(e){toast('Could not make the PDF. '+(e.message||''))}break;}
     case 'try-rep-close':ui.tryRep=null;render();window.scrollTo(0,0);break;
-    case 'reg-imp':ui.regImp={markAwait:false};render();window.scrollTo(0,0);break;
+    case 'reg-imp':ui.regImp={markAwait:true};render();window.scrollTo(0,0);break;
     case 'reg-cancel':ui.regImp=null;render();window.scrollTo(0,0);break;
     case 'reg-back':ui.regImp={markAwait:ui.regImp.markAwait};render();break;
     case 'reg-save':await regSave();break;
