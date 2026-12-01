@@ -383,6 +383,7 @@ details.card summary{cursor:pointer}
 .addbtn{flex:0 0 auto;background:var(--go-soft);color:var(--brand);border:1.5px solid var(--go);border-radius:999px;font:inherit;font-weight:700;padding:8px 14px;cursor:pointer;min-height:40px}
 .pitlink{background:none;border:0;padding:0;font:inherit;color:var(--brand);font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:rgba(26,127,191,.35);text-underline-offset:3px;cursor:pointer}
 body.peek-open{overflow:hidden}
+.sghead{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:var(--soft);border:0;border-radius:8px;padding:8px 10px;margin:8px 0 2px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
 .peeksheet{background:var(--paper);width:100%;max-width:980px;max-height:92dvh;max-height:92vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
@@ -2357,8 +2358,15 @@ function sessPanel(x){const here=S.tryouts.filter(p=>p.attended.includes(x.id)),
   const by=a=>[...a].sort((p,q)=>p.name.localeCompare(q.name));
   return `<div class="sesspanel"><h3 style="margin:10px 0 2px">${sessDayLong(x)} · ${sessWhen(x)}</h3><p class="small muted" style="margin:0 0 6px">${esc(sessGroups(x))} · ${esc(x.location||'')}${sessAddr(x)?', '+esc(sessAddr(x)):''} · <strong>${here.length}</strong> of ${here.length+wait.length} checked in</p>
     ${tpLine(x)}<p class="small muted" style="margin:4px 0 0">Tap a name to add a note.</p>
-    <h4 style="margin:8px 0 2px">Checked in (${here.length})</h4>${by(here).map(row).join('')||'<p class="small muted">Nobody checked in yet.</p>'}
-    ${wait.length?`<h4 style="margin:12px 0 2px">Not checked in yet (${wait.length})</h4>${by(wait).map(row).join('')}`:''}</div>`}
+    <h4 style="margin:8px 0 2px">Checked in (${here.length})</h4>${here.length?sgList(x,here,row,by,'h'):'<p class="small muted">Nobody checked in yet.</p>'}
+    ${wait.length?`<h4 style="margin:14px 0 2px">Tryout list (${wait.length})</h4>${sgList(x,wait,row,by,'w')}`:''}</div>`}
+// Split a session list into its age and gender groups (U7 Boys, U7 Girls, ...) so each coach can find their own kids.
+function sgList(x,L,row,by,w){const key=p=>`${p.age||'Other'}${p.gender?' '+p.gender:''}`,G={};L.forEach(p=>(G[key(p)]=G[key(p)]||[]).push(p));
+  const ks=Object.keys(G).sort((a,b)=>(parseInt(a.slice(1))||99)-(parseInt(b.slice(1))||99)||a.localeCompare(b));
+  if(ks.length<2)return by(L).map(row).join('');
+  const all=S.tryouts.filter(p=>p.attended.includes(x.id)).concat(sessWait(x));
+  return ks.map(k=>{const id=x.id+':'+w+':'+k,shut=(ui.sgShut||{})[id],tot=all.filter(p=>key(p)===k),h=tot.filter(p=>p.attended.includes(x.id)).length;
+    return `<div class="sgrp"><button class="sghead" data-act="sg-tog" data-v="${esc(id)}" aria-expanded="${!shut}"><span>${shut?'\u25B8':'\u25BE'} <strong>${esc(k)}</strong> (${G[k].length})</span><span class="small muted">${h} of ${tot.length} checked in</span></button>${shut?'':by(G[k]).map(row).join('')}</div>`}).join('')}
 function sessEditor(){const L=S.trySess||[];return `<div class="sesspanel"><h3 style="margin:10px 0 4px">Edit tryout dates</h3>
   ${L.map(x=>`<div class="row between attmine"><span>${sessDay(x)} \u00B7 ${sessWhen(x)}<br><span class="small muted">${esc((x.groups||[]).join(', '))} \u00B7 ${esc(x.location||'')}</span></span><button class="link danger" data-act="sess-del" data-id="${x.id}">Delete</button></div>`).join('')}
   <div class="impgrid" style="margin-top:8px"><label>Date<input type="date" id="se-day"></label><label>Starts<input type="time" id="se-start"></label><label>Ends<input type="time" id="se-end"></label><label>Location<input id="se-loc" placeholder="Christ the King"></label></div>
@@ -4260,6 +4268,7 @@ async function practiceAct(a,ds){
       // Pop the player's notes up over the page; closing drops you back exactly where you were.
       if(!S.notesReady){toast('Notes are not set up yet.');break}
       ui.notePop=p.id;ui.noteOpen='t:'+p.id;ui.noteDraft={};tryKeep();break;}
+    case 'sg-tog':{const m=ui.sgShut=ui.sgShut||{};m[ds.v]=!m[ds.v];tryKeep();break;}
     case 'note-pop-close':ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
     case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
       setTimeout(()=>{const el=document.getElementById('try-'+p.id)||[...document.querySelectorAll('.tlrow')].find(r=>r.textContent.includes(p.name));if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},60);break;}
