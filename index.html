@@ -383,6 +383,7 @@ details.card summary{cursor:pointer}
 .addbtn{flex:0 0 auto;background:var(--go-soft);color:var(--brand);border:1.5px solid var(--go);border-radius:999px;font:inherit;font-weight:700;padding:8px 14px;cursor:pointer;min-height:40px}
 .pitlink{background:none;border:0;padding:0;font:inherit;color:var(--brand);font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:rgba(26,127,191,.35);text-underline-offset:3px;cursor:pointer}
 body.peek-open{overflow:hidden}
+.notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
 .peeksheet{background:var(--paper);width:100%;max-width:980px;max-height:92dvh;max-height:92vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 @supports (height:1dvh){.peeksheet{max-height:92dvh}}
@@ -1955,7 +1956,7 @@ function noteFlag(k,id){const ns=notesFor(k,id);if(!ns.length)return '';const c=
   return `${top?`<span class="nflag ${top}">${top==='up'?'⬆ Move up':'⬇ Move down'}${c[top]>1?' ('+c[top]+')':''}</span>`:''}`}
 function noteBtn(k,id){if(!S.notesReady)return '';const n=notesFor(k,id).length,open=ui.noteOpen===k+':'+id;
   return `<button class="link notebtn" data-act="note-open" data-v="${k}:${id}" aria-expanded="${open}">${open?'Hide notes':n?`Notes (${n})`:'Add note'}</button>`}
-function notePanel(k,id){if(!S.notesReady||ui.noteOpen!==k+':'+id)return '';const ns=notesFor(k,id),d=ui.noteDraft||{};
+function notePanel(k,id,inPop){if(!S.notesReady||ui.noteOpen!==k+':'+id||(ui.notePop&&!inPop))return '';const ns=notesFor(k,id),d=ui.noteDraft||{};
   const c={up:0,stay:0,down:0};ns.forEach(n=>{if(n.tag)c[n.tag]++});
   return `<div class="notepanel">${ns.length?`<p class="small muted" style="margin:0 0 6px">${NOTE_TAGS.filter(([t])=>c[t]).map(([t,l])=>`${c[t]} ${l.replace(/^\S+ /,'').toLowerCase()}`).join(', ')||'Comments only'}</p>
     ${ns.map(n=>`<div class="noteitem"><div class="row between"><span><strong>${esc(coachName(n.coach_id)||'Coach')}</strong> ${n.created_at?`<span class="small muted">${esc(fmtDay(String(n.created_at).slice(0,10)))}</span>`:''}</span>
@@ -2343,21 +2344,21 @@ function sessNow(p){const t=todayISO(),L=(S.trySess||[]).filter(x=>x.day===t&&(!
 const sessShort=id=>{const x=sessOf(id);return x?sessDate(x.day).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
 function sessCard(){if(!S.trySessReady)return '';const t=todayISO(),L=[...(S.trySess||[])].sort((a,b)=>((a.day<t)-(b.day<t))||(a.day+a.starts).localeCompare(b.day+b.starts));if(ui.trySess===undefined){const n=sessNow(null);ui.trySess=n?n.id:''}
   const cur=sessOf(ui.trySess),link=location.origin+location.pathname+'?tryout';
-  const cnt=x=>({signed:S.tryouts.filter(p=>p.planned.includes(x.id)).length,here:S.tryouts.filter(p=>p.attended.includes(x.id)).length});
+  const cnt=x=>{const here=S.tryouts.filter(p=>p.attended.includes(x.id)).length;return {here,fit:here+sessWait(x).length}};
   return `<div class="card trysesscard"><div class="row between"><strong>Tryout sessions</strong><span>${S.session.approver?`<button class="link" data-act="sess-edit">Edit dates</button>`:''}<button class="link" data-act="sess-link">Parent sign-up link</button></span></div>
     ${ui.sessLink?`<p class="small" style="margin:6px 0">Share this link with families: <a href="${link}" target="_blank" rel="noopener">${esc(link)}</a></p>`:''}
-    ${L.length?`<div class="chips sesschips">${L.map(x=>{const c=cnt(x);return `<button class="chip ${x.day<t?'past':''}" data-act="sess-pick" data-v="${x.id}" aria-pressed="${ui.trySess===x.id}">${sessDay(x)} ${sessTime(x.starts)}<br><span class="small">${esc(sessGroups(x))} \u00B7 ${c.here?c.here+' here, ':''}${c.signed} signed up</span></button>`}).join('')}</div>`:'<p class="small muted">No tryout dates yet.</p>'}
+    ${L.length?`<div class="chips sesschips">${L.map(x=>{const c=cnt(x);return `<button class="chip ${x.day<t?'past':''}" data-act="sess-pick" data-v="${x.id}" aria-pressed="${ui.trySess===x.id}">${sessDay(x)} ${sessTime(x.starts)}<br><span class="small">${esc(sessGroups(x))} \u00B7 ${c.here} of ${c.fit} checked in</span></button>`}).join('')}</div>`:'<p class="small muted">No tryout dates yet.</p>'}
     ${cur?sessPanel(cur):''}${ui.sessEdit?sessEditor():''}</div>`}
-function sessPanel(x){const signed=S.tryouts.filter(p=>p.planned.includes(x.id)),walk=S.tryouts.filter(p=>p.attended.includes(x.id)&&!p.planned.includes(x.id)),
-    others=S.tryouts.filter(p=>!p.planned.includes(x.id)&&!p.attended.includes(x.id)&&sessFits(x,p.age,p.gender)&&p.status!=='not_selected');
-  const row=p=>`<div class="tryhit ${p.attended.includes(x.id)?'here':''}"><span><button class="tryname" data-act="try-open" data-id="${p.id}" title="Open ${esc(p.name)} and add a note">${esc(p.name)}</button> <span class="small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' \u00B7 Coach '+esc(p.coach):''}</span>
+// Players who belong in this session but have not checked in yet: signed up for it, or in one of its age groups.
+function sessWait(x){return S.tryouts.filter(p=>!p.attended.includes(x.id)&&(p.planned.includes(x.id)||(sessFits(x,p.age,p.gender)&&p.status!=='not_selected')))}
+function sessPanel(x){const here=S.tryouts.filter(p=>p.attended.includes(x.id)),wait=sessWait(x);
+  const row=p=>`<div class="tryhit ${p.attended.includes(x.id)?'here':''}"><span><button class="tryname" data-act="try-open" data-id="${p.id}" title="Add a note for ${esc(p.name)}">${esc(p.name)}</button> <span class="small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' · Coach '+esc(p.coach):''}${S.notesReady&&notesFor('t',p.id).length?` · 📝 ${notesFor('t',p.id).length}`:''}</span>
     ${p.attended.filter(i=>i!==x.id).length?`<br><span class="small muted">Also came ${p.attended.filter(i=>i!==x.id).map(sessShort).join(', ')}</span>`:''}</span><span class="tryhitb">${tryArrBtn(p,'s',x.id)}</span></div>`;
-  const by=a=>[...a].sort((p,q)=>(q.attended.includes(x.id)-p.attended.includes(x.id))||p.name.localeCompare(q.name));
-  return `<div class="sesspanel"><h3 style="margin:10px 0 2px">${sessDayLong(x)} \u00B7 ${sessWhen(x)}</h3><p class="small muted" style="margin:0 0 6px">${esc(sessGroups(x))} \u00B7 ${esc(x.location||'')}${sessAddr(x)?', '+esc(sessAddr(x)):''} \u00B7 <strong>${signed.filter(p=>p.attended.includes(x.id)).length+walk.length}</strong> checked in</p>
-    ${tpLine(x)}
-    <h4 style="margin:8px 0 2px">Signed up (${signed.length})</h4>${by(signed).map(row).join('')||'<p class="small muted">Nobody signed up for this session yet.</p>'}
-    ${walk.length?`<h4 style="margin:8px 0 2px">Walk-ins (${walk.length})</h4>${by(walk).map(row).join('')}`:''}
-    ${others.length?`<details><summary class="small"><strong>Others in ${esc(sessGroups(x))} (${others.length})</strong>, not signed up for this session</summary>${by(others).map(row).join('')}</details>`:''}</div>`}
+  const by=a=>[...a].sort((p,q)=>p.name.localeCompare(q.name));
+  return `<div class="sesspanel"><h3 style="margin:10px 0 2px">${sessDayLong(x)} · ${sessWhen(x)}</h3><p class="small muted" style="margin:0 0 6px">${esc(sessGroups(x))} · ${esc(x.location||'')}${sessAddr(x)?', '+esc(sessAddr(x)):''} · <strong>${here.length}</strong> of ${here.length+wait.length} checked in</p>
+    ${tpLine(x)}<p class="small muted" style="margin:4px 0 0">Tap a name to add a note.</p>
+    <h4 style="margin:8px 0 2px">Checked in (${here.length})</h4>${by(here).map(row).join('')||'<p class="small muted">Nobody checked in yet.</p>'}
+    ${wait.length?`<h4 style="margin:12px 0 2px">Not checked in yet (${wait.length})</h4>${by(wait).map(row).join('')}`:''}</div>`}
 function sessEditor(){const L=S.trySess||[];return `<div class="sesspanel"><h3 style="margin:10px 0 4px">Edit tryout dates</h3>
   ${L.map(x=>`<div class="row between attmine"><span>${sessDay(x)} \u00B7 ${sessWhen(x)}<br><span class="small muted">${esc((x.groups||[]).join(', '))} \u00B7 ${esc(x.location||'')}</span></span><button class="link danger" data-act="sess-del" data-id="${x.id}">Delete</button></div>`).join('')}
   <div class="impgrid" style="margin-top:8px"><label>Date<input type="date" id="se-day"></label><label>Starts<input type="time" id="se-start"></label><label>Ends<input type="time" id="se-end"></label><label>Location<input id="se-loc" placeholder="Christ the King"></label></div>
@@ -2812,7 +2813,7 @@ let lastRenderView=null;
 function restoreChips(root,keep){const rows=[...root.querySelectorAll('.chips')],used={};
   rows.forEach(el=>{const lab=el.getAttribute('aria-label')||'',k=used[lab]=(used[lab]||0);used[lab]++;const m=keep.filter(x=>x[0]===lab)[k];if(m&&m[1])el.scrollLeft=m[1];
     const on=el.querySelector('[aria-pressed="true"]');if(on&&el.scrollWidth>el.clientWidth){const a=on.offsetLeft-el.offsetLeft,b=a+on.offsetWidth;if(a<el.scrollLeft||b>el.scrollLeft+el.clientWidth)el.scrollLeft=Math.max(0,a-24)}})}
-function render(){setTimeout(dgEditing,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
+function render(){setTimeout(dgEditing,0);if(ui.notePop&&ui.view!=='squad'){ui.notePop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
   const app=document.getElementById('app');
   if(PUB_TRY){app.innerHTML=pubTryView();return}
   if(BOOT.state==='loading'){app.innerHTML=`<div class="login">${WORDMARK}<p class="muted">Loading\u2026</p></div>`;return}
@@ -4006,8 +4007,21 @@ function peekHTML(){const p=ui.peek&&S.plans.find(x=>x.id===ui.peek);if(!p)retur
     <div class="peekbody detail">${planBody(p)}</div>
     <div class="peekfoot">${n?`<span class="small muted">Already in this practice${n>1?' ('+n+'x)':''}</span>`:''}<button class="btn ghost" data-act="pi-peek-close">Close</button><button class="btn" data-act="pi-peek-add" data-id="${p.id}">${n?'Add again':'Add to practice'}</button></div>
   </div></div>`}
+function notePopHTML(){const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
+  const sid=ui.trySess&&(S.trySess||[]).some(x=>x.id===ui.trySess&&(p.attended.includes(x.id)||p.planned.includes(x.id)||sessFits(x,p.age,p.gender)))?ui.trySess:null;
+  const st=p.status==='pool'?'':` · ${p.status==='not_selected'?'Not selected':'Accepted'}`;
+  return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="Notes for ${esc(p.name)}">
+    <div class="peekhead"><div><h2>${esc(p.name)}</h2><p class="meta small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' · Coach '+esc(p.coach):''}${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
+    <div class="peekbody"><div class="row" style="margin:8px 0 4px">${tryArrBtn(p,'s',sid)}</div>${notePanel('t',p.id,true)}</div>
+    <div class="peekfoot"><button class="btn ghost small" data-act="note-pop-close">Close</button></div></div></div>`}
+function notePopDraw(){let root=document.getElementById('note-root');if(!root){root=document.createElement('div');root.id='note-root';document.body.appendChild(root)}
+  const had=!!root.innerHTML,h=notePopHTML();
+  // Keep what the coach is typing if the popup redraws (e.g. after tapping Check in).
+  const c=document.getElementById('nt-comment'),keep=had&&c?c.value:null;
+  root.innerHTML=h;document.body.classList.toggle('peek-open',!!h||!!ui.peek);
+  if(h){const t=document.getElementById('nt-comment');if(t&&keep!==null&&!t.value)t.value=keep;if(!had&&t&&matchMedia('(min-width:700px)').matches)t.focus({preventScroll:true})}}
 function peekDraw(){let root=document.getElementById('peek-root');if(!root){root=document.createElement('div');root.id='peek-root';document.body.appendChild(root)}
-  root.innerHTML=peekHTML();document.body.classList.toggle('peek-open',!!root.innerHTML);const b=root.querySelector('.peekbody');if(b)b.scrollTop=0;navSync()}
+  root.innerHTML=peekHTML();document.body.classList.toggle('peek-open',!!root.innerHTML||!!ui.notePop);const b=root.querySelector('.peekbody');if(b)b.scrollTop=0;navSync()}
 function pickChips(){const B=ui.pband||'All',R=ui.psrc||'All',T=ui.ptheme||'All';
   return `<div class="chips wrapdesk" role="group" aria-label="Filter by age">${['All',...BANDS].map(b=>`<button class="chip" data-act="pf-band" data-v="${b}" aria-pressed="${B===b}">${b==='All'?'All ages':'Ages '+bandLabel(b)}</button>`).join('')}</div>
     <div class="chips wrapdesk" role="group" aria-label="Filter by source">${['All',...SOURCES].map(v=>`<button class="chip" data-act="pf-src" data-v="${esc(v)}" aria-pressed="${R===v}">${v==='All'?'All sources':esc(v)}</button>`).join('')}</div>
@@ -4154,7 +4168,7 @@ async function practiceAct(a,ds){
     case 'note-save':{const [k,id]=ds.v.split(':'),d=ui.noteDraft||{},comment=val('nt-comment').trim(),fit=val('nt-team')||null;
       if(!d.tag&&!comment&&!fit){toast('Pick move up, right level or move down, or write a comment.');break}
       const row={tag:d.tag||null,fit_team:fit,comment:comment||null,coach_id:S.session.uid};row[k==='t'?'tryout_id':'roster_id']=id;
-      const saved=chk(await sb.from('player_notes').insert(row).select().single());S.notes.push(saved);ui.noteDraft={};tryKeep();toast('Note saved');break;}
+      const saved=chk(await sb.from('player_notes').insert(row).select().single());S.notes.push(saved);ui.noteDraft={};if(ui.notePop){const p=S.tryouts.find(x=>x.id===ui.notePop);ui.notePop=null;ui.noteOpen=null;tryKeep();toast(p?`Note saved for ${p.name}`:'Note saved')}else{tryKeep();toast('Note saved')}break;}
     case 'note-del':{if(!confirm('Delete this note?'))break;chk(await sb.from('player_notes').delete().eq('id',ds.id));S.notes=S.notes.filter(n=>n.id!==ds.id);tryKeep();break;}
     case 'note-go':{const [k,id]=ds.v.split(':');if(k==='r'){ui.sqSec='teams';ui.sqAll=false;ui.team=ds.t}else{const p=S.tryouts.find(x=>x.id===id);ui.sqSec='try';if(p)ui.tryAge=p.age}
       ui.noteOpen=ds.v;ui.noteDraft={};render();setTimeout(()=>{const el=document.querySelector(`[data-act="note-open"][data-v="${ds.v}"]`);if(el)el.scrollIntoView({block:'center'})},50);break;}
@@ -4243,10 +4257,10 @@ async function practiceAct(a,ds){
       try{const t=chk(await sb.from('teams').insert({id,name,code}).select().single());S.teams=[...S.teams,t].sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));render();toast(`${name} added. Join code ${code}`)}
       catch(x){if(e)e.textContent=/permission|policy|row-level/i.test(x.message||'')?'Run step 27 in Supabase first, then try again.':friendly(x)}break;}
     case 'try-open':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;
-      // Jump straight to the player's card with the note box open, wherever they were tapped.
-      ui.tryQ='';ui.tryAge=p.age;ui.tryG='';ui.tryT='';ui.tryC='';ui.noteOpen='t:'+p.id;ui.noteDraft={};render();
-      setTimeout(()=>{const el=document.getElementById('try-'+p.id);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);const f=el.querySelector('.notepanel textarea, textarea');if(f)setTimeout(()=>f.focus({preventScroll:true}),400)}
-        else{const r=[...document.querySelectorAll('.tlrow')].find(x=>x.textContent.includes(p.name));if(r){r.scrollIntoView({block:'center'});r.classList.add('flash')}if(p.status!=='pool')toast(`${p.name} is already ${p.status==='not_selected'?'marked not selected':'accepted'}. Notes are on the tryout report.`)}},60);break;}
+      // Pop the player's notes up over the page; closing drops you back exactly where you were.
+      if(!S.notesReady){toast('Notes are not set up yet.');break}
+      ui.notePop=p.id;ui.noteOpen='t:'+p.id;ui.noteDraft={};tryKeep();break;}
+    case 'note-pop-close':ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
     case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
       setTimeout(()=>{const el=document.getElementById('try-'+p.id)||[...document.querySelectorAll('.tlrow')].find(r=>r.textContent.includes(p.name));if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},60);break;}
     case 'try-place':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;await tryUpdate(p.id,{status:'placed',team:ds.v});
@@ -4443,7 +4457,7 @@ async function act(a,ds){
 // so the browser Back button and the iPad/iPhone swipe back step out one level instead of leaving the site.
 function navLayers(){const L=[];if(!S.session)return L;const v=ui.view;
   if(v==='plans'){if(ui.plan)L.push('plan');if(ui.scan)L.push('scan');if(ui.edit)L.push('edit');if(ui.edit&&ui.dg&&ui.dg.cur!==null&&ui.dg.cur!==undefined)L.push('dg')}
-  else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek')}
+  else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek');if(ui.notePop)L.push('notepop')}
   else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
   else if(v==='gameday'){if(ui.tb)L.push('tb');if(ui.luView)L.push('luView');if(ui.lu)L.push('lu');if(ui.st)L.push('st');if(ui.imp)L.push('imp')}
   return L}
@@ -4461,6 +4475,7 @@ async function navBack(){
     case 'scan':return act('scan-cancel',{});
     case 'plan':return act('back',{});
     case 'peek':ui.peek=null;peekDraw();return;
+    case 'notepop':return act('note-pop-close',{});
     case 'pedit':if(confirm(NAV_LEAVE))await act('practice-cancel',{});return;
     case 'practice':return act('practice-back',{});
     case 'lu':if(confirm(NAV_LEAVE))await act('lu-cancel',{});return;
@@ -4475,7 +4490,7 @@ async function navBack(){
   }}
 addEventListener('popstate',async()=>{if(navSkip){navSkip--;return}
   navDepth=Math.max(0,navDepth-1);try{await navBack()}finally{setTimeout(navSync,0)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&ui.notePop)act('note-pop-close',{})});
 document.addEventListener('click',e=>{const bg=e.target.closest('[data-bg]');if(bg&&e.target!==bg)if(!e.target.closest('.peeksheet [data-act]'))return;
   const el=e.target.closest('[data-act]');if(el){e.preventDefault();if(el.dataset.act.startsWith('dg-'))return dgAct(el.dataset.act,el.dataset);act(el.dataset.act,el.dataset)}});
 document.addEventListener('change',async e=>{const el=e.target;
