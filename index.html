@@ -384,6 +384,28 @@ details.card summary{cursor:pointer}
 .pitlink{background:none;border:0;padding:0;font:inherit;color:var(--brand);font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:rgba(26,127,191,.35);text-underline-offset:3px;cursor:pointer}
 body.peek-open{overflow:hidden}
 .sghead{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:var(--soft);border:0;border-radius:8px;padding:8px 10px;margin:8px 0 2px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.homelogo{background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit}
+.homehi{margin:4px 0 8px;font-size:1.7rem}
+.hometiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (min-width:700px){.hometiles{grid-template-columns:repeat(4,1fr)}}
+.hometile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:116px;padding:16px 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.hometile:active{transform:scale(.98)}.hometile strong{font-size:1.15rem}.hti{font-size:1.9rem;line-height:1;margin-bottom:8px}
+.hometile .mbadge{position:absolute;top:10px;right:10px}
+.homenow{border:2px solid var(--go);margin-bottom:4px}
+.homesess{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:8px;padding:12px;background:var(--go-soft);border:0;border-radius:12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.homecnt{text-align:center;font-size:1.3rem;line-height:1.1;flex:0 0 auto}.homecnt .small{font-size:.75rem}
+.homenext{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.trysub{margin:4px 0 12px}
+.link.quiet{color:var(--muted);font-weight:500;font-size:.9rem}
+.bib.add{background:none;border:1.5px dashed var(--line);color:var(--ink)}
+.sumline{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.peek.bibpop{align-items:flex-start;padding:max(9vh,env(safe-area-inset-top)) 16px 16px;z-index:80}
+.bibsheet{max-width:380px;border-radius:16px!important;padding:18px}
+.bibsheet h2{margin:0 0 2px;font-size:1.25rem}
+#bib-in{font-size:2.6rem;font-weight:700;text-align:center;letter-spacing:.05em;padding:8px;margin:14px 0 4px;width:100%;box-sizing:border-box}
+.bibbtns{display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.bibbtns .btn{flex:1 1 100%;min-height:52px;font-size:1.15rem}
+.popsec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.popsec h3{margin:0 0 6px;font-size:1rem}
 .notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
 .peeksheet{background:var(--paper);width:100%;max-width:980px;max-height:92dvh;max-height:92vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
@@ -534,10 +556,18 @@ body.tb-fs{overflow:hidden;overscroll-behavior:none;position:fixed;left:0;right:
   .bank{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Loading screen: the logo pulses in the middle while the app starts, instead of a blank white page */
+#splash{position:fixed;inset:0;z-index:300;background:#0B1B3A;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
+#splash .tklogo{font-size:4.6rem;--tek:#FFFFFF;--lab:#C6FF3D;--labhl:transparent;animation:tkpulse 1.1s ease-in-out infinite}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes tkpulse{0%,100%{opacity:1;transform:skewX(-6deg) scale(1)}50%{opacity:.4;transform:skewX(-6deg) scale(.93)}}
+@media (prefers-reduced-motion:reduce){#splash .tklogo{animation-duration:2.6s}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tkgrit" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.6" numOctaves="3" seed="2" result="scr"/><feColorMatrix in="scr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.75" result="m1"/><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="7" result="spk"/><feColorMatrix in="spk" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.25" result="m2"/><feComposite in="m1" in2="m2" operator="in" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div id="splash" role="status" aria-label="Loading TekLab"><span class="tklogo" aria-hidden="true"><span class="tek">TEK</span><span class="lab">LAB</span></span></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.remove()},12000)</script>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1875,13 +1905,14 @@ function squadAllView(){const from=addDays(today(),-29),ap=S.session.approver;
   const stat=(n,l)=>`<div class="pstat"><strong>${n}</strong><span>${l}</span></div>`;
   const rate=t=>{let n=0,c=0;rosterOf(t).forEach(r=>{for(const k in S.att){const i=k.indexOf('|');if(k.slice(0,i)!==r.id||k.slice(i+1)<from)continue;const st=S.att[k].status;if(st==='excused')continue;n++;if(st!=='absent')c++}});return n?Math.round(c/n*100)+'%':'No attendance yet'};
   const coachesOf=t=>[...new Set([...S.teamCoaches.filter(a=>a.team_id===t).map(a=>coachName(a.coach_id))])].filter(Boolean);
-  return `<div class="pstats">${stat(S.teams.length,'teams')}${stat(kids.length,'players on rosters')}${stat(kids.filter(r=>r.guest).length,'guest spots')}${stat(S.players.length,'families on the app')}${stat(S.pending.length,'waiting for approval')}</div>
-  ${retentionCard()}${devFlagsCard()}${S.attReady?exportCard(null):''}
+  const kg=kids.filter(r=>r.guest).length;
+  return `<p class="small sumline"><strong>${S.teams.length}</strong> teams \u00B7 <strong>${kids.length}</strong> players on rosters${kg?` \u00B7 <strong>${kg}</strong> guest spots`:''} \u00B7 <strong>${S.players.length}</strong> families on the app${S.pending.length?` \u00B7 <strong class="late">${S.pending.length} waiting for approval</strong>`:''}</p>
   <div class="plist">${favTeams().filter(t=>inScope(t.id)).map(t=>{const rs=rosterOf(t.id),g=rs.filter(r=>r.guest).length,app=S.players.filter(p=>p.team===t.id).length,cs=coachesOf(t.id);
     return `<button class="pcard sqcard" data-act="sq-team" data-v="${t.id}"><span class="row between"><strong>${teamLabel(t)}</strong><span class="pill">${rs.length} player${rs.length===1?'':'s'}</span></span>
     <span class="meta">${g?g+' guest'+(g===1?'':'s')+'. ':''}${app} on the app. Join code ${esc(t.code)}</span>
     <span class="meta">Attendance, last 30 days: ${S.attReady?rate(t.id):'not set up'}</span>
     <span class="small muted">Coaches: ${cs.length?esc(cs.join(', ')):'none assigned'}</span></button>`}).join('')}</div>
+  <div style="margin-top:14px">${retentionCard()}${devFlagsCard()}${S.attReady?(ui.xOpen?exportCard(null)+'<button class="link" data-act="x-open">Hide attendance sheet</button>':'<button class="card homenext" data-act="x-open"><strong>\u{1F4CA} Attendance sheet</strong> <span class="small muted">\u25B8 Tap to open</span></button>'):''}</div>
   ${ap?`<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="nav" data-v="settings">\u2699\uFE0F Coaches and club settings</button></div>`:''}`}
 /* ----- Attendance spreadsheet (.xlsx, built in the browser) ----- */
 function exportCard(t){const f=ui.xFrom||today().slice(0,8)+'01',to=ui.xTo||today();
@@ -2060,7 +2091,7 @@ const tryLiveDot=()=>`<span id="trylive" class="trylive ${S.tryLive?'on':''}">${
 function tryWhen(p){if(!p.arrivedAt)return '';const d=new Date(p.arrivedAt),today=new Date().toDateString()===d.toDateString();
   const t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return today?t:`${d.toLocaleDateString([],{month:'short',day:'numeric'})}, ${t}`}
 function tryStatusTxt(p){if(p.status==='pool'&&p.tryTeam)return `Trying out for ${esc(tryTeamName(p.tryTeam))}`;return p.status==='placed'?`Accepted onto ${esc((team(p.team)||{}).name||'a team')}`:p.status==='not_selected'?'Not selected':p.status==='added'?`Added to ${esc((team(p.team)||{}).name||'roster')}`:'In the pool, not placed yet'}
-function tryBib(p,on){if(!S.tryBib||!on)return '';return p.bib!=null?`<button class="bib" data-act="try-bib" data-id="${p.id}" aria-label="Pinnie number ${p.bib} for ${esc(p.name)}, tap to change">#${p.bib}</button>`:`<button class="link small" data-act="try-bib" data-id="${p.id}">+ Number</button>`}
+function tryBib(p,on){if(!S.tryBib||!on)return '';return p.bib!=null?`<button class="bib" data-act="try-bib" data-id="${p.id}" aria-label="Pinnie number ${p.bib} for ${esc(p.name)}, tap to change">#${p.bib}</button>`:`<button class="bib add" data-act="try-bib" data-id="${p.id}" aria-label="Add a pinnie number for ${esc(p.name)}">+ #</button>`}
 /* Players already checked in alongside p tonight: same session, or same age group when there are no sessions. */
 function bibPeers(p,sid){const t=todayISO(),isToday=x=>{if(!x.arrivedAt)return false;const d=new Date(x.arrivedAt);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`===t};
   return S.tryouts.filter(x=>x.id!==p.id&&x.arrived&&x.bib!=null&&(sid?x.attended.includes(sid):(isToday(x)&&x.age===p.age)))}
@@ -2353,11 +2384,11 @@ function sessCard(){if(!S.trySessReady)return '';const t=todayISO(),L=[...(S.try
 // Players who belong in this session but have not checked in yet: signed up for it, or in one of its age groups.
 function sessWait(x){return S.tryouts.filter(p=>!p.attended.includes(x.id)&&(p.planned.includes(x.id)||(sessFits(x,p.age,p.gender)&&p.status!=='not_selected')))}
 function sessPanel(x){const here=S.tryouts.filter(p=>p.attended.includes(x.id)),wait=sessWait(x);
-  const row=p=>`<div class="tryhit ${p.attended.includes(x.id)?'here':''}"><span><button class="tryname" data-act="try-open" data-id="${p.id}" title="Add a note for ${esc(p.name)}">${esc(p.name)}</button> <span class="small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' · Coach '+esc(p.coach):''}${S.notesReady&&notesFor('t',p.id).length?` · 📝 ${notesFor('t',p.id).length}`:''}</span>
+  const row=p=>`<div class="tryhit ${p.attended.includes(x.id)?'here':''}"><span><button class="tryname" data-act="try-open" data-id="${p.id}" title="Open ${esc(p.name)}">${esc(p.name)}</button> <span class="small muted">${[p.coach?'Coach '+esc(p.coach):'',S.notesReady&&notesFor('t',p.id).length?'📝 '+notesFor('t',p.id).length:''].filter(Boolean).join(' · ')}</span>
     ${p.attended.filter(i=>i!==x.id).length?`<br><span class="small muted">Also came ${p.attended.filter(i=>i!==x.id).map(sessShort).join(', ')}</span>`:''}</span><span class="tryhitb">${tryArrBtn(p,'s',x.id)}</span></div>`;
   const by=a=>[...a].sort((p,q)=>p.name.localeCompare(q.name));
   return `<div class="sesspanel"><h3 style="margin:10px 0 2px">${sessDayLong(x)} · ${sessWhen(x)}</h3><p class="small muted" style="margin:0 0 6px">${esc(sessGroups(x))} · ${esc(x.location||'')}${sessAddr(x)?', '+esc(sessAddr(x)):''} · <strong>${here.length}</strong> of ${here.length+wait.length} checked in</p>
-    ${tpLine(x)}<p class="small muted" style="margin:4px 0 0">Tap a name to add a note.</p>
+    ${tpLine(x)}<p class="small muted" style="margin:4px 0 0">Tap a name for notes and decisions.</p>
     <h4 style="margin:8px 0 2px">Checked in (${here.length})</h4>${here.length?sgList(x,here,row,by,'h'):'<p class="small muted">Nobody checked in yet.</p>'}
     ${wait.length?`<h4 style="margin:14px 0 2px">Tryout list (${wait.length})</h4>${sgList(x,wait,row,by,'w')}`:''}</div>`}
 // Split a session list into its age and gender groups (U7 Boys, U7 Girls, ...) so each coach can find their own kids.
@@ -2532,6 +2563,8 @@ function tryoutsView(){
   if(!S.tryReady)return '<div class="card"><p>Tryouts need one more database step. In Supabase, run lobos-schema-15-tryouts.sql once, then refresh.</p></div>';
   if(ui.tryForm)return tryFormView();if(ui.tryImp)return tryImportView();
   const ages=tryAges();if(!ui.tryAge||!ages.includes(ui.tryAge))ui.tryAge=ages[0]||'U11';const A=ui.tryAge;
+  const sub=['check','decide','plans'].includes(ui.trySub)?ui.trySub:(ui.trySub='check');
+  const subTabs=`<div class="chips trysub" role="group" aria-label="Tryout section">${[['check','\u2705 Check-in',`${S.tryouts.filter(p=>p.arrived).length} here`],['decide','\u2696\uFE0F Decisions',`${S.tryouts.filter(p=>p.status==='pool').length} undecided`],['plans','\u{1F4CB} Plans','']].map(([v,l,n])=>`<button class="chip" data-act="try-sub" data-v="${v}" aria-pressed="${sub===v}">${l}${n?` <span class="small">(${n})</span>`:''}</button>`).join('')}</div>`;
   const pool=S.tryouts.filter(p=>p.age===A&&p.status==='pool').sort((a,b)=>(b.arrived-a.arrived)||a.name.localeCompare(b.name));
   const out=S.tryouts.filter(p=>p.age===A&&p.status==='not_selected');
   const teams=favTeams().filter(t=>teamU(t.id)===A);
@@ -2555,7 +2588,7 @@ function tryoutsView(){
     ${p.dob||p.before||p.notes?`<div class="small muted">${[p.dob?'Born '+dobTxt(p.dob):'',p.before?'Played before: '+esc(p.before):'',esc(p.notes)].filter(Boolean).join('. ')}</div>`:''}
     ${p.parent||p.email||p.phone?`<div class="small muted">${[esc(p.parent),p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'',p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:''].filter(Boolean).join(' · ')}</div>`:''}
     <div class="row wrapbtns trybtns">${p.tryTeam?`<button class="btn small tryacc" data-act="try-accept" data-id="${p.id}" data-v="${p.tryTeam}">✔ Accept</button>`:''}${placeSel(p)}
-      <button class="link" data-act="try-edit" data-id="${p.id}">Edit</button>${noteBtn('t',p.id)}<button class="link danger" data-act="try-no" data-id="${p.id}" data-w="card">Not selected</button></div>${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='card'?tryNoPanel(p):''}${notePanel('t',p.id)}</div>`;
+      <button class="link" data-act="try-edit" data-id="${p.id}">Edit</button>${noteBtn('t',p.id)}<button class="link quiet" data-act="try-no" data-id="${p.id}" data-w="card">Not selected</button></div>${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='card'?tryNoPanel(p):''}${notePanel('t',p.id)}</div>`;
   const tcard=t=>{const sp=teamSpots(t.id),ros=rosterOf(t.id),pl=S.tryouts.filter(p=>p.team===t.id&&p.status==='placed'),ed=canEdit(t.id);
     return `<div class="card trytem"><div class="row between"><h3 style="margin:0">${teamLabel(t)}</h3>
       <label class="small trysize">Spots <input type="number" min="1" max="40" inputmode="numeric" data-trysize="${t.id}" value="${sp.size||''}" placeholder="?" ${ed?'':'disabled'}></label></div>
@@ -2566,14 +2599,15 @@ function tryoutsView(){
       ${(()=>{const tt=S.tryouts.filter(p=>p.tryTeam===t.id&&p.status==='pool').sort((a,b)=>(b.arrived-a.arrived)||a.name.localeCompare(b.name));if(!tt.length)return '';
         return `<div class="tlist"><div class="tlhead"><strong>Trying out for this team (${tt.length})</strong> <span class="small muted">· ${tt.filter(p=>p.arrived).length} checked in</span></div>
         ${tt.map(p=>`<div class="tlrow tryt"><span class="tlname" style="cursor:default"><span><button class="tryname" data-act="try-open" data-id="${p.id}">${esc(p.name)}</button> ${noteFlag('t',p.id)}<br><span class="small ${p.arrived?'okt':'muted'}">${p.arrived?'✅ Checked in':'Not checked in'}</span></span>
-          ${ed?`<span class="trytb"><button class="btn small tryacc" data-act="try-accept" data-id="${p.id}" data-v="${t.id}">✔ Accept</button><button class="link danger" data-act="try-no" data-id="${p.id}" data-w="team">Not selected</button></span>`:''}</span>
+          ${ed?`<span class="trytb"><button class="btn small tryacc" data-act="try-accept" data-id="${p.id}" data-v="${t.id}">✔ Accept</button><button class="link quiet" data-act="try-no" data-id="${p.id}" data-w="team">Not selected</button></span>`:''}</span>
           ${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='team'?`<div class="tlopts">${tryNoPanel(p)}</div>`:''}</div>`).join('')}</div>`})()}</div>`};
   return `<div class="row between"><h3 style="margin:0">Tryouts</h3><div class="row wrapbtns"><button class="btn small" data-act="try-new">Add player</button><button class="btn small ghost" data-act="try-imp">Import list (.xlsx or Sheet)</button><button class="btn small ghost" data-act="try-rep">📄 Tryout report</button><button class="btn small ghost" data-act="try-rep" data-v="squad">📄 Squad report</button></div></div>
-  <p class="small muted">Place tryout players into open spots. Nothing is sent to families from here; you tell them yourselves.</p>
-  <div class="card trysearch"><div class="row between" style="margin-bottom:6px"><strong>Check-in</strong>${tryLiveDot()}</div>
+  ${subTabs}
+  ${sub==='check'?`<div class="card trysearch"><div class="row between" style="margin-bottom:6px"><strong>Check-in</strong>${tryLiveDot()}</div>
     <p class="small" style="margin:0 0 8px"><strong>${S.tryouts.filter(p=>p.arrived).length}</strong> of ${S.tryouts.filter(p=>p.status!=='not_selected').length} tryout players checked in, all age groups</p>
     <input id="try-q" type="search" placeholder="Search a name, pinnie #, parent or phone" value="${esc(ui.tryQ||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search tryout players"></div>
-  <div id="try-res">${tryResults()}</div>${sessCard()}${tryPlansCard()}${retentionCard()}${devFlagsCard()}
+  <div id="try-res">${tryResults()}</div>${sessCard()}`:sub==='plans'?(tryPlansCard()||'<div class="card"><p class="muted" style="margin:0">Tryout plans need one more database step.</p></div>'):`
+  <p class="small muted">Place tryout players into open spots. Nothing is sent to families from here; you tell them yourselves.</p>${devFlagsCard()}
   <div class="chips" role="group" aria-label="Age group">${ages.map(a=>`<button class="chip" data-act="try-age" data-v="${a}" aria-pressed="${a===A}">${a}${cnt(a)?` (${cnt(a)})`:''}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Boys or girls">${[['','Everyone'],['Boys','Boys'],['Girls','Girls']].map(([v,l])=>`<button class="chip" data-act="try-g" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>
   ${tteams.length?`<div class="chips" role="group" aria-label="Trying out for">${[['','All teams'],...tteams.map(t=>[t.id,t.name]),...(pool.some(p=>!p.tryTeam)?[['none','No team picked']]:[])].map(([v,l])=>`<button class="chip" data-act="try-tf" data-v="${v}" aria-pressed="${tf===v}">${esc(l)}</button>`).join('')}</div>`:''}
@@ -2581,7 +2615,7 @@ function tryoutsView(){
   <div class="split"><section><h3>${A} tryout pool (${poolG.length})</h3><p class="small muted" style="margin:0 0 8px">${pool.filter(p=>p.arrived).length} checked in</p>
     ${poolG.length?poolG.map(card).join(''):`<div class="card"><p class="muted" style="margin:0">No ${A} players waiting. Add them or import the Google Form responses.</p></div>`}
     ${out.length?`<details class="card"><summary>Not selected (${out.length})</summary>${out.map(p=>`<div class="row between attmine"><span>${esc(p.name)}${p.tryTeam?` <span class="small muted">for ${esc(tryTeamName(p.tryTeam))}</span>`:''}<br><span class="small ${p.decision?'muted':'late'}">${p.decision?esc(p.decision):'No reason given yet'}</span></span><span><button class="link" data-act="try-no" data-id="${p.id}" data-w="out">${p.decision?'Edit reason':'Add reason'}</button><button class="link" data-act="try-status" data-id="${p.id}" data-v="pool">Back to pool</button></span></div>${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='out'?tryNoPanel(p):''}`).join('')}</details>`:''}</section>
-  <section><h3>${A}${g?' '+g:''} team${shownTeams.length===1?'':'s'}</h3>${shownTeams.length?shownTeams.map(tcard).join(''):`<div class="card"><p class="muted" style="margin:0">No ${A}${g?' '+g:''} team on the site yet.</p></div>`}</section></div>`}
+  <section><h3>${A}${g?' '+g:''} team${shownTeams.length===1?'':'s'}</h3>${shownTeams.length?shownTeams.map(tcard).join(''):`<div class="card"><p class="muted" style="margin:0">No ${A}${g?' '+g:''} team on the site yet.</p></div>`}</section></div>`}`}
 /* Session choices for the age group and boys/girls picked in the form: each night on its own, or all of them. */
 function tfSessOpts(age,g,planned){const fit=(S.trySess||[]).filter(x=>sessFits(x,age,g)),cur=[...(planned||[])].sort().join(',');
   const lab=x=>`${sessDay(x)} \u00B7 ${sessWhen(x)}${x.location?' \u00B7 '+x.location:''}`;
@@ -2798,15 +2832,30 @@ Please use exactly ${i.email}. Any other address signs you in as a parent instea
 Coach Jason`}
 function inviteMailto(i){return 'mailto:'+i.email+'?subject='+encodeURIComponent('Your TekLab coach login (Bayou City Lobos)')+'&body='+encodeURIComponent(inviteText(i))}
 
+/* ----- Home: big buttons to the main parts of the app, plus today's tryout if there is one ----- */
+function homeView(){const name=(S.session.name||'Coach').split(' ')[0],t=todayISO();
+  const ss=S.trySessReady?[...(S.trySess||[])].sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts)):[];
+  const tonight=ss.filter(x=>x.day===t),next=tonight.length?null:ss.find(x=>x.day>t);
+  const sline=x=>{const here=S.tryouts.filter(p=>p.attended.includes(x.id)).length;return {here,all:here+sessWait(x).length}};
+  const tryCard=tonight.length?`<div class="card homenow"><div class="row between"><strong>\u{1F3AF} Tryouts today</strong>${tryLiveDot()}</div>
+      ${tonight.map(x=>{const c=sline(x);return `<button class="homesess" data-act="home-sess" data-v="${x.id}"><span><strong>${sessTime(x.starts)}</strong> · ${esc(sessGroups(x))}<br><span class="small muted">${esc(x.location||'')}</span></span><span class="homecnt"><strong>${c.here}</strong>/${c.all}<br><span class="small">checked in</span></span></button>`}).join('')}</div>`
+    :next?`<button class="card homenext" data-act="home-sess" data-v="${next.id}"><span class="small muted">Next tryout</span><br><strong>${sessDay(next)} · ${sessTime(next.starts)}</strong> · ${esc(sessGroups(next))}</button>`:'';
+  const pool=(S.tryouts||[]).filter(p=>p.status==='pool').length;
+  const tiles=[['try','\u{1F3AF}','Tryouts',pool?pool+' undecided':'Check-in and decisions'],['gameday','\u{1F3DF}️','Game day','Lineups and the board'],
+    ['roster','\u{1F465}','Roster',S.pending.length?S.pending.length+' waiting for approval':'Teams and players',S.pending.length],['plans','\u{1F4CB}','Plans','Session library'],
+    ['practices','⚽','Practices','Schedule and attendance'],['homework','\u{1F501}','Reps','Daily training reps'],['board','\u{1F3C6}','Leaderboard','Top players'],
+    ...(S.session.approver?[['settings','⚙️','Settings','Coaches and teams']]:[])].filter(x=>x[0]!=='try'||S.tryReady);
+  return `<h2 class="homehi">Hi ${esc(name)}</h2><p class="small muted" style="margin:-6px 0 12px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
+  ${tryCard}<div class="hometiles">${tiles.map(([v,ic,l,sub,n])=>`<button class="hometile" data-act="home-go" data-v="${v}"><span class="hti" aria-hidden="true">${ic}</span><strong>${l}</strong><span class="small muted">${esc(sub)}</span>${n?`<span class="mbadge">${n}</span>`:''}</button>`).join('')}</div>`}
 function header(){
   const s=S.session;let sub='',sw='';
   if(s.role==='coach')sub='Coach '+esc(s.name);
   else{const c=S.children.find(c=>c.id===ui.child);sub=c?esc(c.name)+', '+esc((team(c.status==='active'?c.team:c.req)||{}).name||''):esc(s.email);
     if(S.children.length>1)sw=`<div class="chips kids" role="group" aria-label="Player">${S.children.map(c=>`<button class="chip" data-act="child" data-v="${c.id}" aria-pressed="${c.id===ui.child}">${esc(c.name)}</button>`).join('')}</div>`}
-  return `<header class="top"><div class="wrap"><div class="ttl"><h1>${TKLOGO}</h1><p class="sub">${sub}</p></div>${nav()}</div>${sw?`<div class="wrap kidsrow">${sw}</div>`:''}</header>`;
+  return `<header class="top"><div class="wrap"><div class="ttl"><h1>${s.role==='coach'?`<button class="homelogo" data-act="nav" data-v="home" aria-label="TekLab home">${TKLOGO}</button>`:TKLOGO}</h1><p class="sub">${sub}</p></div>${nav()}</div>${sw?`<div class="wrap kidsrow">${sw}</div>`:''}</header>`;
 }
 /* Main menu: one dropdown button in the header, the same on phone, iPad and computer. */
-function navTabs(){return S.session.role==='coach'?[['plans','Plans','\u{1F4CB}'],['practices','Practices','\u26BD'],['gameday','Game day','\u{1F3DF}\uFE0F'],['homework','Reps','\u{1F501}'],['squad','Squad','\u{1F465}',S.pending.length],['board','Leaderboard','\u{1F3C6}'],...(S.session.approver?[['settings','Settings','\u2699\uFE0F']]:[])]
+function navTabs(){return S.session.role==='coach'?[['home','Home','\u{1F3E0}'],['plans','Plans','\u{1F4CB}'],['practices','Practices','\u26BD'],['gameday','Game day','\u{1F3DF}\uFE0F'],['homework','Reps','\u{1F501}'],['squad','Squad','\u{1F465}',S.pending.length],['board','Leaderboard','\u{1F3C6}'],...(S.session.approver?[['settings','Settings','\u2699\uFE0F']]:[])]
   :[['today','Today','\u2600\uFE0F'],['games','Games','\u{1F3DF}\uFE0F'],['board','Leaderboard','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']]}
 function nav(){const tabs=navTabs(),cur=tabs.find(t=>t[0]===ui.view)||tabs[0],badge=tabs.reduce((n,t)=>n+(t[3]||0),0);
   return `<nav class="menu" aria-label="Sections"><button class="menubtn" data-act="menu" aria-haspopup="true" aria-expanded="false"><span class="mico" aria-hidden="true">${cur[2]}</span><span class="mcur">${cur[1]}</span>${badge?`<span class="mbadge" aria-label="${badge} waiting">${badge}</span>`:''}<span class="mcaret" aria-hidden="true">\u25BE</span></button>
@@ -2821,15 +2870,18 @@ let lastRenderView=null;
 function restoreChips(root,keep){const rows=[...root.querySelectorAll('.chips')],used={};
   rows.forEach(el=>{const lab=el.getAttribute('aria-label')||'',k=used[lab]=(used[lab]||0);used[lab]++;const m=keep.filter(x=>x[0]===lab)[k];if(m&&m[1])el.scrollLeft=m[1];
     const on=el.querySelector('[aria-pressed="true"]');if(on&&el.scrollWidth>el.clientWidth){const a=on.offsetLeft-el.offsetLeft,b=a+on.offsetWidth;if(a<el.scrollLeft||b>el.scrollLeft+el.clientWidth)el.scrollLeft=Math.max(0,a-24)}})}
-function render(){setTimeout(dgEditing,0);if(ui.notePop&&ui.view!=='squad'){ui.notePop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
-  const app=document.getElementById('app');
+const T0=Date.now();
+function splashOff(){const s=document.getElementById('splash');if(!s||s.dataset.going)return;s.dataset.going='1';
+  setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),400)},Math.max(0,700-(Date.now()-T0)))}
+function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if(ui.notePop&&ui.view!=='squad'){ui.notePop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
+  const app=document.getElementById('app');if(BOOT.state!=='loading'||PUB_TRY)setTimeout(splashOff,0);
   if(PUB_TRY){app.innerHTML=pubTryView();return}
   if(BOOT.state==='loading'){app.innerHTML=`<div class="login">${WORDMARK}<p class="muted">Loading\u2026</p></div>`;return}
   if(BOOT.state==='error'){app.innerHTML=`<div class="login">${WORDMARK}<p class="err">${esc(BOOT.msg)}</p><button class="btn" data-act="retry">Try again</button> <button class="link" data-act="logout">Sign out</button></div>`;return}
   if(!S.session){app.innerHTML=loginView();return}
   const coach=S.session.role==='coach';
   if(!coach){if(!S.guardian){app.innerHTML=consentView();return}if(!S.children.length){app.innerHTML=firstChildView();return}}
-  const views=coach?{plans:plansView,practices:practicesView,gameday:gamedayView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsView}:{today:todayView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
+  const views=coach?{home:homeView,plans:plansView,practices:practicesView,gameday:gamedayView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsView}:{today:todayView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
   if(!views[ui.view])ui.view=Object.keys(views)[0];
   let body=null;
   if(coach&&ui.view==='plans'&&!S.plans.length&&!ui.edit)body=starterView();
@@ -4015,13 +4067,36 @@ function peekHTML(){const p=ui.peek&&S.plans.find(x=>x.id===ui.peek);if(!p)retur
     <div class="peekbody detail">${planBody(p)}</div>
     <div class="peekfoot">${n?`<span class="small muted">Already in this practice${n>1?' ('+n+'x)':''}</span>`:''}<button class="btn ghost" data-act="pi-peek-close">Close</button><button class="btn" data-act="pi-peek-add" data-id="${p.id}">${n?'Add again':'Add to practice'}</button></div>
   </div></div>`}
+function popDecide(p){
+  if(p.status==='placed')return `<p style="margin:0 0 6px">✅ Accepted onto <strong>${esc(team(p.team)?team(p.team).name:'a team')}</strong></p><button class="link" data-act="try-status" data-id="${p.id}" data-v="pool">Back to tryout pool</button>`;
+  if(p.status==='not_selected')return `<p style="margin:0 0 6px">Not selected${p.decision?': '+esc(p.decision):''}</p><button class="link" data-act="try-status" data-id="${p.id}" data-v="pool">Back to tryout pool</button>`;
+  const A=p.age,teams=favTeams().filter(t=>teamU(t.id)===A),mine=teams.filter(t=>!p.gender||!teamG(t.id)||teamG(t.id)===p.gender),others=favTeams().filter(t=>!mine.includes(t));
+  return `<div class="row wrapbtns">${p.tryTeam?`<button class="btn small tryacc" data-act="try-accept" data-id="${p.id}" data-v="${p.tryTeam}">✔ Accept onto ${esc(tryTeamName(p.tryTeam))}</button>`:''}
+    <select class="tryplace" data-trymove="${p.id}" aria-label="Accept ${esc(p.name)} onto a team"><option value="">${p.tryTeam?'Another team…':'Accept onto a team…'}</option>
+      ${mine.length?`<optgroup label="${A}${p.gender?' '+esc(p.gender):''}">${mine.map(t=>{const sp=teamSpots(t.id);return `<option value="${t.id}">${esc(t.name)}${sp.open!=null?` (${sp.open} open)`:''}</option>`}).join('')}</optgroup>`:''}
+      <optgroup label="Other teams">${others.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup></select>
+    <button class="link quiet" data-act="try-no" data-id="${p.id}" data-w="pop">Not selected</button></div>${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='pop'?tryNoPanel(p):''}`}
 function notePopHTML(){const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
   const sid=ui.trySess&&(S.trySess||[]).some(x=>x.id===ui.trySess&&(p.attended.includes(x.id)||p.planned.includes(x.id)||sessFits(x,p.age,p.gender)))?ui.trySess:null;
   const st=p.status==='pool'?'':` · ${p.status==='not_selected'?'Not selected':'Accepted'}`;
   return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="Notes for ${esc(p.name)}">
     <div class="peekhead"><div><h2>${esc(p.name)}</h2><p class="meta small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' · Coach '+esc(p.coach):''}${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
-    <div class="peekbody"><div class="row" style="margin:8px 0 4px">${tryArrBtn(p,'s',sid)}</div>${notePanel('t',p.id,true)}</div>
+    <div class="peekbody"><div class="row" style="margin:8px 0 4px">${tryArrBtn(p,'s',sid)}</div>
+      ${p.dob||p.parent||p.phone||p.tryTeam?`<p class="small muted" style="margin:6px 0 0">${[p.tryTeam?'Trying out for '+esc(tryTeamName(p.tryTeam)):'',p.dob?'Born '+dobTxt(p.dob):'',esc(p.parent),p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:''].filter(Boolean).join(' \u00B7 ')}</p>`:''}
+      <div class="popsec"><h3>Notes</h3>${notePanel('t',p.id,true)}</div>
+      <div class="popsec"><h3>Decision</h3>${popDecide(p)}</div></div>
     <div class="peekfoot"><button class="btn ghost small" data-act="note-pop-close">Close</button></div></div></div>`}
+/* Pinnie number box: opens right after Check in (and when the number is tapped) with the phone's number keypad. */
+function bibPopHTML(){const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);if(!p)return '';
+  return `<div class="peek bibpop" data-act="bib-cancel" data-bg="1"><div class="peeksheet bibsheet" role="dialog" aria-modal="true" aria-label="Pinnie number for ${esc(p.name)}">
+    <div class="row between" style="align-items:flex-start"><div><h2>${b.chk?'✅ '+esc(p.name)+' is checked in':esc(p.name)}</h2><p class="small muted" style="margin:0">Type the number on ${esc(p.name.split(' ')[0])}’s pinnie.</p></div><button class="peekx" data-act="bib-cancel" aria-label="Close">×</button></div>
+    <input id="bib-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="Pinnie number" value="${b.v!=null?b.v:''}">
+    <p class="small late" id="bib-warn" style="margin:0;min-height:1.2em"></p>
+    <div class="bibbtns"><button class="btn" data-act="bib-save">Done</button><button class="link quiet" data-act="bib-none">No number</button>${b.chk?'':'<button class="link" data-act="bib-cancel">Cancel</button>'}</div></div></div>`}
+function bibPopDraw(){let root=document.getElementById('bib-root');if(!root){root=document.createElement('div');root.id='bib-root';document.body.appendChild(root)}
+  const key=ui.bibPop?ui.bibPop.id+':'+ui.bibPop.chk:'';if(root.dataset.key===key)return;root.dataset.key=key;
+  root.innerHTML=bibPopHTML();const i=document.getElementById('bib-in');if(i){i.focus();i.select()}navSync()}
+function bibConflict(p,n){const b=ui.bibPop||{};return n==null?null:bibPeers(p,b.sid||'').find(x=>x.bib===n&&x.id!==p.id)||null}
 function notePopDraw(){let root=document.getElementById('note-root');if(!root){root=document.createElement('div');root.id='note-root';document.body.appendChild(root)}
   const had=!!root.innerHTML,h=notePopHTML();
   // Keep what the coach is typing if the popup redraws (e.g. after tapping Check in).
@@ -4178,7 +4253,7 @@ async function practiceAct(a,ds){
       const row={tag:d.tag||null,fit_team:fit,comment:comment||null,coach_id:S.session.uid};row[k==='t'?'tryout_id':'roster_id']=id;
       const saved=chk(await sb.from('player_notes').insert(row).select().single());S.notes.push(saved);ui.noteDraft={};if(ui.notePop){const p=S.tryouts.find(x=>x.id===ui.notePop);ui.notePop=null;ui.noteOpen=null;tryKeep();toast(p?`Note saved for ${p.name}`:'Note saved')}else{tryKeep();toast('Note saved')}break;}
     case 'note-del':{if(!confirm('Delete this note?'))break;chk(await sb.from('player_notes').delete().eq('id',ds.id));S.notes=S.notes.filter(n=>n.id!==ds.id);tryKeep();break;}
-    case 'note-go':{const [k,id]=ds.v.split(':');if(k==='r'){ui.sqSec='teams';ui.sqAll=false;ui.team=ds.t}else{const p=S.tryouts.find(x=>x.id===id);ui.sqSec='try';if(p)ui.tryAge=p.age}
+    case 'note-go':{const [k,id]=ds.v.split(':');if(k==='r'){ui.sqSec='teams';ui.sqAll=false;ui.team=ds.t}else{const p=S.tryouts.find(x=>x.id===id);ui.sqSec='try';ui.trySub='decide';if(p)ui.tryAge=p.age}
       ui.noteOpen=ds.v;ui.noteDraft={};render();setTimeout(()=>{const el=document.querySelector(`[data-act="note-open"][data-v="${ds.v}"]`);if(el)el.scrollIntoView({block:'center'})},50);break;}
     case 'sq-sec':ui.sqSec=ds.v;ui.tryForm=null;ui.tryImp=null;ui.tryRep=null;ui.tpView=null;if(ui.draft&&ui.draft.kind==='tryout'){ui.pedit=null;ui.draft=null}render();break;
     case 'try-age':ui.tryAge=ds.v;tryKeep();break;
@@ -4190,15 +4265,20 @@ async function practiceAct(a,ds){
       if(S.trySessReady){let att=[...(p.attended||[])];if(was){att=ds.sid?att.filter(i=>i!==ds.sid):att.filter(i=>(sessOf(i)||{}).day!==todayISO())}else if(sid&&!att.includes(sid))att.push(sid);
         patch.attended=att;patch.arrived=ds.sid?(att.length>0||(!was&&true)):!was}else patch.arrived=!was;
       if(S.tryBib)patch.bib=was?(patch.arrived?p.bib:null):bibNext(p,sid);
-      await tryUpdate(p.id,patch);
-      if(!was)toast(S.tryBib?`${p.name} checked in as #${patch.bib}. Tap the number to change it.`:`${p.name} checked in`);
-      if(ds.from==='q'&&!was){ui.tryQ='';tryKeep();const q=document.getElementById('try-q');if(q)q.focus({preventScroll:true})}else tryKeep();break;}
+      if(!was&&S.tryBib){ui.bibPop={id:p.id,sid,chk:1,v:patch.bib};bibPopDraw()}
+      const upd=tryUpdate(p.id,patch);if(ui.bibPop&&ui.bibPop.id===p.id)ui.bibPop.wait=upd;await upd;
+      if(!was&&!S.tryBib)toast(`${p.name} checked in`);
+      if(ds.from==='q'&&!was){ui.tryQ='';tryKeep();const q=document.getElementById('try-q');if(q&&!ui.bibPop)q.focus({preventScroll:true})}else tryKeep();break;}
     case 'try-bib':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p||!S.tryBib)break;
       const sid=S.trySessReady?((ui.trySess&&p.attended.includes(ui.trySess)?ui.trySess:'')||(p.attended.find(i=>(sessOf(i)||{}).day===todayISO())||'')):'';
-      const a=prompt(`Pinnie number for ${p.name}. Leave empty to remove it.`,p.bib!=null?String(p.bib):String(bibNext(p,sid)));if(a===null)break;
-      const t=a.replace(/[^0-9]/g,'');if(a.trim()&&!t){toast('Numbers only, like 12.');break}const n=t?Math.min(+t,999):null;
-      if(n!=null){const o=bibPeers(p,sid).find(x=>x.bib===n);if(o&&!confirm(`#${n} is already ${o.name} tonight. Give it to ${p.name} anyway?`))break}
-      await tryUpdate(p.id,{bib:n});toast(n!=null?`${p.name} is #${n}`:`Number removed for ${p.name}`);tryKeep();break;}
+      ui.bibPop={id:p.id,sid,chk:0,v:p.bib!=null?p.bib:bibNext(p,sid)};bibPopDraw();break;}
+    case 'bib-save':case 'bib-none':{const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);if(!p)break;
+      let n=null;if(a==='bib-save'){const raw=val('bib-in'),t=raw.replace(/[^0-9]/g,'');if(raw&&!t){document.getElementById('bib-warn').textContent='Numbers only, like 12.';break}n=t?Math.min(+t,999):null}
+      const o=bibConflict(p,n);if(o&&b.warn!==n){b.warn=n;document.getElementById('bib-warn').textContent=`#${n} is already ${o.name} tonight. Tap Done again to give it to ${p.name} too.`;break}
+      ui.bibPop=null;bibPopDraw();if(b.wait)try{await b.wait}catch(e){}
+      if(n!==p.bib){await tryUpdate(p.id,{bib:n});tryKeep()}
+      toast(n!=null?`${p.name} is #${n}`:`No number for ${p.name}`);break;}
+    case 'bib-cancel':{const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);ui.bibPop=null;bibPopDraw();if(p&&b.chk)toast(`${p.name} checked in${p.bib!=null?' as #'+p.bib:''}`);break;}
     case 'try-accept':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;await tryUpdate(p.id,{status:'placed',team:ds.v});ui.tryNo=null;toast(`${p.name} accepted onto ${tryTeamName(ds.v)}`);tryKeep();break;}
     case 'try-no':{const p=S.tryouts.find(x=>x.id===ds.id);ui.tryNo=ui.tryNo&&ui.tryNo.id===ds.id&&ui.tryNo.w===ds.w?null:{id:ds.id,w:ds.w};tryKeep();setTimeout(()=>{const t=document.getElementById('tn-reason');if(t)t.focus({preventScroll:true})},30);break;}
     case 'try-no-chip':{const t=document.getElementById('tn-reason');if(t){t.value=t.value.trim()?t.value.trim().replace(/\.?$/,'. ')+ds.v:ds.v;t.focus()}break;}
@@ -4270,7 +4350,9 @@ async function practiceAct(a,ds){
       ui.notePop=p.id;ui.noteOpen='t:'+p.id;ui.noteDraft={};tryKeep();break;}
     case 'sg-tog':{const m=ui.sgShut=ui.sgShut||{};m[ds.v]=!m[ds.v];tryKeep();break;}
     case 'note-pop-close':ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
-    case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
+    case 'x-open':ui.xOpen=!ui.xOpen;tryKeep();break;
+    case 'try-sub':ui.trySub=ds.v;render();window.scrollTo(0,0);break;
+    case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.trySub='decide';ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
       setTimeout(()=>{const el=document.getElementById('try-'+p.id)||[...document.querySelectorAll('.tlrow')].find(r=>r.textContent.includes(p.name));if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},60);break;}
     case 'try-place':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;await tryUpdate(p.id,{status:'placed',team:ds.v});
       if(teamU(ds.v)!==p.age){/* moved to another age group's team */}tryKeep();toast(`${p.name} placed on ${team(ds.v).name}`);break;}
@@ -4330,8 +4412,8 @@ async function practiceAct(a,ds){
       const y=window.scrollY;render();window.scrollTo(0,y);toast(coachName(c)+' added to '+team(ds.t).name);break;}
     case 'set-tc-del':{if(!confirm(`Remove ${coachName(ds.id)} from ${team(ds.t).name}?`))break;chk(await sb.from('team_coaches').delete().match({team_id:ds.t,coach_id:ds.id}));S.teamCoaches=S.teamCoaches.filter(x=>!(x.team_id===ds.t&&x.coach_id===ds.id));const y=window.scrollY;render();window.scrollTo(0,y);break;}
     case 'set-jump':{const el=document.getElementById(ds.v);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break;}
-    case 'set-go-try':ui.view='squad';ui.sqSec='try';ui.tryRep=null;render();window.scrollTo(0,0);break;
-    case 'set-go-dates':ui.view='squad';ui.sqSec='try';ui.tryRep=null;ui.sessEdit=true;render();setTimeout(()=>{const el=document.querySelector('.trysesscard');if(el)el.scrollIntoView({block:'start'})},60);break;
+    case 'set-go-try':ui.view='squad';ui.sqSec='try';ui.trySub='check';ui.tryRep=null;render();window.scrollTo(0,0);break;
+    case 'set-go-dates':ui.view='squad';ui.sqSec='try';ui.trySub='check';ui.tryRep=null;ui.sessEdit=true;render();setTimeout(()=>{const el=document.querySelector('.trysesscard');if(el)el.scrollIntoView({block:'start'})},60);break;
     case 'assign-coach':{const c=val('tc-add');if(!c)return;chk(await sb.from('team_coaches').insert({team_id:ui.team,coach_id:c}));S.teamCoaches.push({team_id:ui.team,coach_id:c});render();toast(coachName(c)+' assigned to '+team(ui.team).name);break;}
     case 'unassign-coach':{chk(await sb.from('team_coaches').delete().match({team_id:ui.team,coach_id:ds.id}));S.teamCoaches=S.teamCoaches.filter(x=>!(x.team_id===ui.team&&x.coach_id===ds.id));render();break;}
   }
@@ -4351,6 +4433,9 @@ async function act(a,ds){
     case 'oauth':{const {error}=await sb.auth.signInWithOAuth({provider:ds.v,options:{redirectTo:location.origin+location.pathname}});if(error)err(friendly(error));break;}
     case 'logout':await sb.auth.signOut();resetState();BOOT.state='ready';render();break;
     case 'menu':{const m=document.querySelector('.menu');if(m){const o=!m.classList.contains('open');menuClose();if(o){m.classList.add('open');m.querySelector('.menubtn').setAttribute('aria-expanded','true');const f=m.querySelector('.menulist [aria-current]')||m.querySelector('.menulist button');if(f)f.focus({preventScroll:true})}}break;}
+    case 'home-go':{const v=ds.v;ui.plan=null;ui.edit=null;ui.scan=null;ui.practice=null;ui.pedit=null;ui.draft=null;ui.tryRep=null;ui.tryForm=null;ui.tryImp=null;
+      if(v==='try'){ui.view='squad';ui.sqSec='try';ui.trySub='check'}else if(v==='roster'){ui.view='squad';ui.sqSec='teams';ui.sqAll=true}else ui.view=v;render();window.scrollTo(0,0);break;}
+    case 'home-sess':ui.view='squad';ui.sqSec='try';ui.trySub='check';ui.tryRep=null;ui.tryForm=null;ui.tryImp=null;ui.trySess=ds.v;render();window.scrollTo(0,0);break;
     case 'nav':ui.view=ds.v;ui.plan=null;ui.edit=null;ui.scan=null;ui.prefill=null;ui.dg=null;ui.practice=null;ui.pedit=null;ui.draft=null;render();window.scrollTo(0,0);break;
     case 'board-scope':ui.boardScope=ds.v;render();break;
     case 'theme':ui.theme=ds.v;render();break;
@@ -4466,7 +4551,7 @@ async function act(a,ds){
 // so the browser Back button and the iPad/iPhone swipe back step out one level instead of leaving the site.
 function navLayers(){const L=[];if(!S.session)return L;const v=ui.view;
   if(v==='plans'){if(ui.plan)L.push('plan');if(ui.scan)L.push('scan');if(ui.edit)L.push('edit');if(ui.edit&&ui.dg&&ui.dg.cur!==null&&ui.dg.cur!==undefined)L.push('dg')}
-  else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek');if(ui.notePop)L.push('notepop')}
+  else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek');if(ui.notePop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
   else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
   else if(v==='gameday'){if(ui.tb)L.push('tb');if(ui.luView)L.push('luView');if(ui.lu)L.push('lu');if(ui.st)L.push('st');if(ui.imp)L.push('imp')}
   return L}
@@ -4485,6 +4570,7 @@ async function navBack(){
     case 'plan':return act('back',{});
     case 'peek':ui.peek=null;peekDraw();return;
     case 'notepop':return act('note-pop-close',{});
+    case 'bibpop':return act('bib-cancel',{});
     case 'pedit':if(confirm(NAV_LEAVE))await act('practice-cancel',{});return;
     case 'practice':return act('practice-back',{});
     case 'lu':if(confirm(NAV_LEAVE))await act('lu-cancel',{});return;
@@ -4499,7 +4585,7 @@ async function navBack(){
   }}
 addEventListener('popstate',async()=>{if(navSkip){navSkip--;return}
   navDepth=Math.max(0,navDepth-1);try{await navBack()}finally{setTimeout(navSync,0)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&ui.notePop)act('note-pop-close',{})});
+document.addEventListener('keydown',e=>{if(ui.bibPop&&e.key==='Enter'&&e.target.id==='bib-in'){e.preventDefault();act('bib-save',{});return}if(ui.bibPop&&e.key==='Escape'){act('bib-cancel',{});return}if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&ui.notePop)act('note-pop-close',{})});
 document.addEventListener('click',e=>{const bg=e.target.closest('[data-bg]');if(bg&&e.target!==bg)if(!e.target.closest('.peeksheet [data-act]'))return;
   const el=e.target.closest('[data-act]');if(el){e.preventDefault();if(el.dataset.act.startsWith('dg-'))return dgAct(el.dataset.act,el.dataset);act(el.dataset.act,el.dataset)}});
 document.addEventListener('change',async e=>{const el=e.target;
