@@ -410,6 +410,7 @@ body.peek-open{overflow:hidden}
 .retpick{flex-direction:column;align-items:flex-start}.retseg{display:flex;flex-wrap:wrap;gap:6px}
 .segb{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);cursor:pointer;min-height:40px}.segb[aria-pressed="true"].ret{background:#1E7B34;color:#fff}.segb[aria-pressed="true"].wait{background:#1F4E8C;color:#fff}.segb[aria-pressed="true"].out{background:#5A6474;color:#fff}
 .squad.gone{opacity:.8}
+.repname{font-weight:700;text-align:left}@media print{.repname{text-decoration:none;border:0}}
 .movesel{min-width:150px;max-width:220px;font-size:.9rem;padding:6px}
 .notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -1994,7 +1995,7 @@ function noteFlag(k,id){const ns=notesFor(k,id);if(!ns.length)return '';const c=
   return `${top?`<span class="nflag ${top}">${top==='up'?'⬆ Move up':'⬇ Move down'}${c[top]>1?' ('+c[top]+')':''}</span>`:''}`}
 function noteBtn(k,id){if(!S.notesReady)return '';const n=notesFor(k,id).length,open=ui.noteOpen===k+':'+id;
   return `<button class="link notebtn" data-act="note-open" data-v="${k}:${id}" aria-expanded="${open}">${open?'Hide notes':n?`Notes (${n})`:'Add note'}</button>`}
-function notePanel(k,id,inPop){if(!S.notesReady||ui.noteOpen!==k+':'+id||(ui.notePop&&!inPop))return '';const ns=notesFor(k,id),d=ui.noteDraft||{};
+function notePanel(k,id,inPop){if(!S.notesReady||ui.noteOpen!==k+':'+id||((ui.notePop||ui.rosPop)&&!inPop))return '';const ns=notesFor(k,id),d=ui.noteDraft||{};
   const c={up:0,stay:0,down:0};ns.forEach(n=>{if(n.tag)c[n.tag]++});
   return `<div class="notepanel">${ns.length?`<p class="small muted" style="margin:0 0 6px">${NOTE_TAGS.filter(([t])=>c[t]).map(([t,l])=>`${c[t]} ${l.replace(/^\S+ /,'').toLowerCase()}`).join(', ')||'Comments only'}</p>
     ${ns.map(n=>`<div class="noteitem"><div class="row between"><span><strong>${esc(coachName(n.coach_id)||'Coach')}</strong> ${n.created_at?`<span class="small muted">${esc(fmtDay(String(n.created_at).slice(0,10)))}</span>`:''}</span>
@@ -2181,9 +2182,9 @@ function repPlan(x,o){const {cur,pros,st,n,acc}=planRows(x),C=o.contact;
   return `<section class="repteam"><div class="rephead"><div><h2>${esc(planTitle(x))}</h2><p class="repmeta">Bayou City Lobos · Team planning · Teams now: ${x.teams.length?x.teams.map(t=>esc(t.name)).join(', '):'none yet'} · ${new Date().toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'})}</p></div></div>
     <div class="repstats"><span><b>${n.ret}</b> returning</span>${n.wait?`<span><b>${n.wait}</b> awaiting</span>`:''}<span><b>${n.acc}</b> accepted from tryouts</span><span><b>${n.und}</b> still deciding</span><span><b>${n.ret+n.wait+n.acc+n.und}</b> possible players</span>${n.no?`<span><b>${n.no}</b> not selected</span>`:''}</div>
     <h3>Players we have (${cur.length})</h3>${cur.length?`<table class="reptab"><thead><tr><th>#</th><th>Player</th><th>Team now</th><th>Status</th><th>Notes</th><th class="noprint">Move</th></tr></thead><tbody>
-      ${cur.map((r,i)=>`<tr class="${r.awaiting?'wait':''}"><td>${i+1}</td><td><strong>${esc(r.name)}</strong>${r.number?` <span class="repmuted">#${esc(r.number)}</span>`:''}</td><td>${esc((team(r.team)||{}).name||'')}</td><td>${r.awaiting?'Awaiting':'Returning'}</td><td>${repNotes('r',r.id)}</td><td class="noprint">${canEdit(r.team)?teamPick('data-rosmove',r.id,x.age,r.team,'Move '+r.name+' to another team','Move to…'):''}</td></tr>`).join('')}</tbody></table>`:'<p class="repmuted">No players on a roster yet.</p>'}
+      ${cur.map((r,i)=>`<tr class="${r.awaiting?'wait':''}"><td>${i+1}</td><td><button class="tryname repname" data-act="reg-open" data-id="${r.id}">${esc(r.name)}</button>${r.number?` <span class="repmuted">#${esc(r.number)}</span>`:''}</td><td>${esc((team(r.team)||{}).name||'')}</td><td>${r.awaiting?'Awaiting':'Returning'}</td><td>${repNotes('r',r.id)}</td><td class="noprint">${canEdit(r.team)?teamPick('data-rosmove',r.id,x.age,r.team,'Move '+r.name+' to another team','Move to…'):''}</td></tr>`).join('')}</tbody></table>`:'<p class="repmuted">No players on a roster yet.</p>'}
     <h3>Tryout prospects (${pros.length})</h3>${pros.length?`<table class="reptab"><thead><tr><th>Player</th><th>Decision</th><th>Checked in</th><th>Coaches say</th><th>Coach notes</th>${C?'<th>Parent contact</th>':''}<th class="noprint">Accept or move</th></tr></thead><tbody>
-      ${pros.map(p=>`<tr class="${acc(p)?'acc':p.status==='not_selected'?'no':'tbd'}"><td><strong>${esc(p.name)}</strong>${p.tryTeam?`<br><span class="repmuted">Tried out for ${esc(tryTeamName(p.tryTeam))}</span>`:''}</td><td class="repdec">${esc(st(p))}</td><td>${esc(repAtt(p))}</td><td>${esc(planTags(p))}</td><td>${repNotes('t',p.id,[p.decision?`<strong>Decision:</strong> ${esc(p.decision)}`:''])}</td>${C?`<td>${repContact(p)}</td>`:''}<td class="noprint">${teamPick('data-trymove',p.id,x.age,acc(p)?p.team:'',(acc(p)?'Move ':'Accept ')+p.name,acc(p)?'Move to…':'Accept onto…')}${p.status!=='pool'?`<br><button class="link small" data-act="try-status" data-id="${p.id}" data-v="pool">Back to undecided</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="repmuted">No tryout players in this age group.</p>'}</section>`}
+      ${pros.map(p=>`<tr class="${acc(p)?'acc':p.status==='not_selected'?'no':'tbd'}"><td><button class="tryname repname" data-act="try-open" data-id="${p.id}">${esc(p.name)}</button>${p.tryTeam?`<br><span class="repmuted">Tried out for ${esc(tryTeamName(p.tryTeam))}</span>`:''}</td><td class="repdec">${esc(st(p))}</td><td>${esc(repAtt(p))}</td><td>${esc(planTags(p))}</td><td>${repNotes('t',p.id,[p.decision?`<strong>Decision:</strong> ${esc(p.decision)}`:''])}</td>${C?`<td>${repContact(p)}</td>`:''}<td class="noprint">${teamPick('data-trymove',p.id,x.age,acc(p)?p.team:'',(acc(p)?'Move ':'Accept ')+p.name,acc(p)?'Move to…':'Accept onto…')}${p.status!=='pool'?`<br><button class="link small" data-act="try-status" data-id="${p.id}" data-v="pool">Back to undecided</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="repmuted">No tryout players in this age group.</p>'}</section>`}
 function teamPick(attr,id,age,cur,label,first){const ed=S.teams.filter(t=>canEdit(t.id)&&t.id!==cur),same=ed.filter(t=>teamU(t.id)===age),oth=ed.filter(t=>teamU(t.id)!==age);
   if(!ed.length)return '';
   return `<select class="movesel" ${attr}="${id}" aria-label="${esc(label)}"><option value="">${esc(first)}</option>${same.length?`<optgroup label="${esc(age)}">${same.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`:''}${oth.length?`<optgroup label="Other teams">${oth.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`:''}</select>`}
@@ -2323,7 +2324,7 @@ function retPick(r){if(!canEdit(r.team))return '';const cur=!r.active?'out':r.aw
   const opts=[['ret','\u2714 Returning'],...(S.awaitReady?[['wait','\u23F3 Awaiting']]:[]),['out','Not returning']];
   const mv=teamPick('data-rosmove',r.id,teamU(r.team),r.team,'Move '+r.name+' to another team','Move to another team…');
   return `${mv?`<div class="retpick"><span class="small muted">Team</span>${mv}</div>`:''}<div class="retpick"><span class="small muted">Spring 2027</span><div class="retseg" role="group" aria-label="${esc(r.name)} spring status">${opts.map(([v,l])=>`<button class="segb ${v}" data-act="ret-set" data-id="${r.id}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div></div>`}
-function regPanel(r){if(ui.pOpen!==r.id)return '';const i=(S.pinfo||{})[r.id],p=(S.ppriv||{})[r.id];
+function regPanel(r,force){if(!force&&ui.pOpen!==r.id)return '';const i=(S.pinfo||{})[r.id],p=(S.ppriv||{})[r.id];
   if(!i&&!p)return `<div class="regpanel">${retPick(r)}<p class="small muted" style="margin:0">${canEdit(r.team)?'No registration details yet. Import the club sign-up sheet from Squad to fill them in.':'Registration details are only shown to this team\u2019s coaches.'}</p></div>`;
   const line=(k,v)=>v?`<div class="regl"><span>${k}</span><span>${v}</span></div>`:'';
   const tel=v=>v?`${esc(v)} <button class="link small" data-act="copy" data-v="${esc(v)}">Copy</button>`:'';
@@ -2919,7 +2920,7 @@ function restoreChips(root,keep){const rows=[...root.querySelectorAll('.chips')]
 const T0=Date.now();
 function splashOff(){const s=document.getElementById('splash');if(!s||s.dataset.going)return;s.dataset.going='1';
   setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),400)},Math.max(0,700-(Date.now()-T0)))}
-function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if(ui.notePop&&ui.view!=='squad'){ui.notePop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
+function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePop||ui.rosPop)&&ui.view!=='squad'){ui.notePop=null;ui.rosPop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
   const app=document.getElementById('app');if(BOOT.state!=='loading'||PUB_TRY)setTimeout(splashOff,0);
   if(PUB_TRY){app.innerHTML=pubTryView();return}
   if(BOOT.state==='loading'){app.innerHTML=`<div class="login">${WORDMARK}<p class="muted">Loading\u2026</p></div>`;return}
@@ -4126,15 +4127,26 @@ function popDecide(p){
       ${mine.length?`<optgroup label="${A}${p.gender?' '+esc(p.gender):''}">${mine.map(t=>{const sp=teamSpots(t.id);return `<option value="${t.id}">${esc(t.name)}${sp.open!=null?` (${sp.open} open)`:''}</option>`}).join('')}</optgroup>`:''}
       <optgroup label="Other teams">${others.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup></select>
     <button class="link quiet" data-act="try-no" data-id="${p.id}" data-w="pop">Not selected</button></div>${ui.tryNo&&ui.tryNo.id===p.id&&ui.tryNo.w==='pop'?tryNoPanel(p):''}`}
-function notePopHTML(){const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
+function rosPopHTML(){const r=S.roster.find(x=>x.id===ui.rosPop);if(!r)return '';const t=team(r.team);
+  const st=!r.active?'Not returning':r.awaiting?'Awaiting':'Returning';
+  return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="${esc(r.name)}">
+    <div class="peekhead"><div><h2>${esc(r.name)}${r.number?` <span class="muted">#${esc(r.number)}</span>`:''}</h2><p class="meta small muted">${esc(t?t.name:'')} · ${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
+    <div class="peekbody">${regPanel(r,true)}${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('r',r.id,true)}</div>`:''}</div>
+    <div class="peekfoot"><button class="btn ghost small" data-act="note-pop-close">Close</button></div></div></div>`}
+function notePopHTML(){if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
   const sid=ui.trySess&&(S.trySess||[]).some(x=>x.id===ui.trySess&&(p.attended.includes(x.id)||p.planned.includes(x.id)||sessFits(x,p.age,p.gender)))?ui.trySess:null;
   const st=p.status==='pool'?'':` · ${p.status==='not_selected'?'Not selected':'Accepted'}`;
   return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="Notes for ${esc(p.name)}">
     <div class="peekhead"><div><h2>${esc(p.name)}</h2><p class="meta small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' · Coach '+esc(p.coach):''}${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
     <div class="peekbody"><div class="row" style="margin:8px 0 4px">${tryArrBtn(p,'s',sid)}</div>
-      ${p.dob||p.parent||p.phone||p.tryTeam?`<p class="small muted" style="margin:6px 0 0">${[p.tryTeam?'Trying out for '+esc(tryTeamName(p.tryTeam)):'',p.dob?'Born '+dobTxt(p.dob):'',esc(p.parent),p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:''].filter(Boolean).join(' \u00B7 ')}</p>`:''}
       <div class="popsec"><h3>Notes</h3>${notePanel('t',p.id,true)}</div>
-      <div class="popsec"><h3>Decision</h3>${popDecide(p)}</div></div>
+      <div class="popsec"><h3>Decision</h3>${popDecide(p)}</div>
+      <div class="popsec"><h3>From the sign-up</h3>${(()=>{const line=(k,v)=>v?`<div class="regl"><span>${k}</span><span>${v}</span></div>`:'';
+        const out=line('Trying out for',p.tryTeam?esc(tryTeamName(p.tryTeam)):'')+line('Born',p.dob?`${dobTxt(p.dob)}${ageFromDob(p.dob)?' ('+ageFromDob(p.dob)+')':''}`:'')+line('Position',esc(p.position))+line('Played before',esc(p.before))
+          +line('Sessions picked',p.planned.length?p.planned.map(sessShort).join(', '):'')+line('Came to',p.attended.length?p.attended.map(sessShort).join(', '):'')
+          +line('Parent',esc(p.parent))+line('Phone',p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:'')+line('Email',p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'')+line('Notes',esc(p.notes))
+          +line('Signed up',p.source==='parent'?'By the parent, online':'Added by a coach');
+        return out||'<p class="small muted" style="margin:0">No sign-up details.</p>'})()}</div></div>
     <div class="peekfoot"><button class="btn ghost small" data-act="note-pop-close">Close</button></div></div></div>`}
 /* Pinnie number box: opens right after Check in (and when the number is tapped) with the phone's number keypad. */
 function bibPopHTML(){const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);if(!p)return '';
@@ -4154,7 +4166,7 @@ function notePopDraw(){let root=document.getElementById('note-root');if(!root){r
   root.innerHTML=h;document.body.classList.toggle('peek-open',!!h||!!ui.peek);
   if(h){const t=document.getElementById('nt-comment');if(t&&keep!==null&&!t.value)t.value=keep;if(!had&&t&&matchMedia('(min-width:700px)').matches)t.focus({preventScroll:true})}}
 function peekDraw(){let root=document.getElementById('peek-root');if(!root){root=document.createElement('div');root.id='peek-root';document.body.appendChild(root)}
-  root.innerHTML=peekHTML();document.body.classList.toggle('peek-open',!!root.innerHTML||!!ui.notePop);const b=root.querySelector('.peekbody');if(b)b.scrollTop=0;navSync()}
+  root.innerHTML=peekHTML();document.body.classList.toggle('peek-open',!!root.innerHTML||!!ui.notePop||!!ui.rosPop);const b=root.querySelector('.peekbody');if(b)b.scrollTop=0;navSync()}
 function pickChips(){const B=ui.pband||'All',R=ui.psrc||'All',T=ui.ptheme||'All';
   return `<div class="chips wrapdesk" role="group" aria-label="Filter by age">${['All',...BANDS].map(b=>`<button class="chip" data-act="pf-band" data-v="${b}" aria-pressed="${B===b}">${b==='All'?'All ages':'Ages '+bandLabel(b)}</button>`).join('')}</div>
     <div class="chips wrapdesk" role="group" aria-label="Filter by source">${['All',...SOURCES].map(v=>`<button class="chip" data-act="pf-src" data-v="${esc(v)}" aria-pressed="${R===v}">${v==='All'?'All sources':esc(v)}</button>`).join('')}</div>
@@ -4307,7 +4319,7 @@ async function practiceAct(a,ds){
     case 'note-save':{const [k,id]=ds.v.split(':'),d=ui.noteDraft||{},comment=val('nt-comment').trim(),fit=val('nt-team')||null;
       if(!d.tag&&!comment&&!fit){toast('Pick move up, right level or move down, or write a comment.');break}
       const row={tag:d.tag||null,fit_team:fit,comment:comment||null,coach_id:S.session.uid};row[k==='t'?'tryout_id':'roster_id']=id;
-      const saved=chk(await sb.from('player_notes').insert(row).select().single());S.notes.push(saved);ui.noteDraft={};if(ui.notePop){const p=S.tryouts.find(x=>x.id===ui.notePop);ui.notePop=null;ui.noteOpen=null;tryKeep();toast(p?`Note saved for ${p.name}`:'Note saved')}else{tryKeep();toast('Note saved')}break;}
+      const saved=chk(await sb.from('player_notes').insert(row).select().single());S.notes.push(saved);ui.noteDraft={};if(ui.notePop&&!ui.rosPop){const p=S.tryouts.find(x=>x.id===ui.notePop);ui.notePop=null;ui.noteOpen=null;tryKeep();toast(p?`Note saved for ${p.name}`:'Note saved')}else{tryKeep();toast('Note saved')}break;}
     case 'note-del':{if(!confirm('Delete this note?'))break;chk(await sb.from('player_notes').delete().eq('id',ds.id));S.notes=S.notes.filter(n=>n.id!==ds.id);tryKeep();break;}
     case 'note-go':{const [k,id]=ds.v.split(':');if(k==='r'){ui.sqSec='teams';ui.sqAll=false;ui.team=ds.t}else{const p=S.tryouts.find(x=>x.id===id);ui.sqSec='try';ui.trySub='decide';if(p)ui.tryAge=p.age}
       ui.noteOpen=ds.v;ui.noteDraft={};render();setTimeout(()=>{const el=document.querySelector(`[data-act="note-open"][data-v="${ds.v}"]`);if(el)el.scrollIntoView({block:'center'})},50);break;}
@@ -4390,7 +4402,7 @@ async function practiceAct(a,ds){
     case 'reg-cancel':ui.regImp=null;render();window.scrollTo(0,0);break;
     case 'reg-back':ui.regImp={markAwait:ui.regImp.markAwait};render();break;
     case 'reg-save':await regSave();break;
-    case 'reg-open':ui.pOpen=ui.pOpen===ds.id?null:ds.id;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
+    case 'reg-open':ui.pOpen=null;ui.notePop=null;ui.rosPop=ds.id;ui.noteOpen=S.notesReady?'r:'+ds.id:null;ui.noteDraft={};tryKeep();break;
     case 'copy':{const v=ds.v||'';try{await navigator.clipboard.writeText(v);toast('Copied '+v)}catch(e){toast(v)}break;}
     case 'team-add':{const raw=val('nt-name').trim().replace(/\s+/g,' '),m=raw.match(/^U\s?(\d{1,2})\s+(boys|girls)(?:\s+([A-Z]))?$/i),e=document.getElementById('err-nt');
       if(!m){if(e)e.textContent='Use the age, then Boys or Girls, like U11 Girls or U10 Boys B.';break}
@@ -4402,10 +4414,9 @@ async function practiceAct(a,ds){
       catch(x){if(e)e.textContent=/permission|policy|row-level/i.test(x.message||'')?'Run step 27 in Supabase first, then try again.':friendly(x)}break;}
     case 'try-open':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;
       // Pop the player's notes up over the page; closing drops you back exactly where you were.
-      if(!S.notesReady){toast('Notes are not set up yet.');break}
-      ui.notePop=p.id;ui.noteOpen='t:'+p.id;ui.noteDraft={};tryKeep();break;}
+      ui.rosPop=null;ui.notePop=p.id;ui.noteOpen=S.notesReady?'t:'+p.id:null;ui.noteDraft={};tryKeep();break;}
     case 'sg-tog':{const m=ui.sgShut=ui.sgShut||{};m[ds.v]=!m[ds.v];tryKeep();break;}
-    case 'note-pop-close':ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
+    case 'note-pop-close':ui.rosPop=null;ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
     case 'x-open':ui.xOpen=!ui.xOpen;tryKeep();break;
     case 'try-sub':ui.trySub=ds.v;render();window.scrollTo(0,0);break;
     case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.trySub='decide';ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
@@ -4607,7 +4618,7 @@ async function act(a,ds){
 // so the browser Back button and the iPad/iPhone swipe back step out one level instead of leaving the site.
 function navLayers(){const L=[];if(!S.session)return L;const v=ui.view;
   if(v==='plans'){if(ui.plan)L.push('plan');if(ui.scan)L.push('scan');if(ui.edit)L.push('edit');if(ui.edit&&ui.dg&&ui.dg.cur!==null&&ui.dg.cur!==undefined)L.push('dg')}
-  else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek');if(ui.notePop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
+  else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek');if(ui.notePop||ui.rosPop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
   else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
   else if(v==='gameday'){if(ui.tb)L.push('tb');if(ui.luView)L.push('luView');if(ui.lu)L.push('lu');if(ui.st)L.push('st');if(ui.imp)L.push('imp')}
   return L}
@@ -4641,7 +4652,7 @@ async function navBack(){
   }}
 addEventListener('popstate',async()=>{if(navSkip){navSkip--;return}
   navDepth=Math.max(0,navDepth-1);try{await navBack()}finally{setTimeout(navSync,0)}});
-document.addEventListener('keydown',e=>{if(ui.bibPop&&e.key==='Enter'&&e.target.id==='bib-in'){e.preventDefault();act('bib-save',{});return}if(ui.bibPop&&e.key==='Escape'){act('bib-cancel',{});return}if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&ui.notePop)act('note-pop-close',{})});
+document.addEventListener('keydown',e=>{if(ui.bibPop&&e.key==='Enter'&&e.target.id==='bib-in'){e.preventDefault();act('bib-save',{});return}if(ui.bibPop&&e.key==='Escape'){act('bib-cancel',{});return}if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&(ui.notePop||ui.rosPop))act('note-pop-close',{})});
 document.addEventListener('click',e=>{const bg=e.target.closest('[data-bg]');if(bg&&e.target!==bg)if(!e.target.closest('.peeksheet [data-act]'))return;
   const el=e.target.closest('[data-act]');if(el){e.preventDefault();if(el.dataset.act.startsWith('dg-'))return dgAct(el.dataset.act,el.dataset);act(el.dataset.act,el.dataset)}});
 document.addEventListener('change',async e=>{const el=e.target;
