@@ -411,6 +411,8 @@ body.peek-open{overflow:hidden}
 .segb{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);cursor:pointer;min-height:40px}.segb[aria-pressed="true"].ret{background:#1E7B34;color:#fff}.segb[aria-pressed="true"].wait{background:#1F4E8C;color:#fff}.segb[aria-pressed="true"].out{background:#5A6474;color:#fff}
 .squad.gone{opacity:.8}
 .repname{font-weight:700;text-align:left}@media print{.repname{text-decoration:none;border:0}}
+.addpick{width:100%;max-width:420px}
+.rtag.dup{background:#FFF1D6;color:#8A5A00}.dupnote{background:#FFF6E0;border:1px solid #F0D49A;color:#5C4300;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.92rem}
 .movesel{min-width:150px;max-width:220px;font-size:.9rem;padding:6px}
 .notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -1877,6 +1879,25 @@ function attSheet(t,day,where){const ed=canEdit(t),rs=rosterOf(t);
     return `<div class="attrow"><span class="attname">${r.number?`<span class="jn">${esc(r.number)}</span>`:''}${esc(r.name)}${r.guest?' <span class="gtag">Guest</span>':''}</span>
     <span class="attbtns" role="group" aria-label="${esc(r.name)}">${ATT.map(([k,l])=>`<button class="attb ${k}" ${ed?`data-act="att-set" data-id="${r.id}" data-t="${t}" data-day="${day}" data-v="${k}"`:'disabled'} aria-pressed="${st===k}">${l}</button>`).join('')}</span></div>`}).join('')}</div>
   ${ed?'':'<p class="small muted">View only. Only this team\u2019s coaches can take attendance.</p>'}`}
+/* Pick players for this team from its age group: tryout players, and kids on the other teams of the same age and gender (for A/B splits). */
+const dupKey=n=>{const w=String(n||'').toLowerCase().replace(/[^a-z\s]/g,' ').trim().split(/\s+/);return w[0]+'|'+((w[1]||'')[0]||'')};
+const rosDups=r=>S.roster.filter(x=>x.id!==r.id&&x.active&&dupKey(x.name)===dupKey(r.name));
+const tryDups=p=>(S.tryouts||[]).filter(x=>x.id!==p.id&&dupKey(x.name)===dupKey(p.name)&&(!p.age||!x.age||x.age===p.age));
+function addPick(t){const A=teamU(t),G=teamG(t),acad=isAcad(t),fitG=g=>!G||!g||g===G;
+  const onRos=new Set(S.roster.filter(r=>r.team===t&&r.active).map(r=>r.name.toLowerCase()));
+  const tr=(S.tryouts||[]).filter(p=>(acad||p.age===A)&&fitG(p.gender)&&p.team!==t&&p.status!=='added'&&!onRos.has(p.name.toLowerCase())).sort((a,b)=>(a.status==='pool'?0:1)-(b.status==='pool'?0:1)||a.name.localeCompare(b.name));
+  const oth=S.roster.filter(r=>r.active&&r.team!==t&&!isAcad(r.team)&&(acad||(teamU(r.team)===A&&fitG(teamG(r.team))))).sort((a,b)=>(team(a.team)||{name:''}).name.localeCompare((team(b.team)||{name:''}).name)||a.name.localeCompare(b.name));
+  const byTeam={};oth.forEach(r=>(byTeam[r.team]=byTeam[r.team]||[]).push(r));
+  if(!tr.length&&!oth.length)return '';
+  const lab=p=>p.status==='placed'?` (accepted onto ${tryTeamName(p.team)})`:p.status==='not_selected'?' (not selected)':'';
+  return `<h3 style="margin-top:14px">Add from ${acad?'any age group':esc(A+(G?' '+G:''))}</h3><p class="small muted">Pick a player and they go straight onto this roster.</p>
+    <select class="addpick" data-addpick="${t}" aria-label="Add a player to ${esc(tryTeamName(t))}"><option value="">Choose a player…</option>
+      ${tr.length?`<optgroup label="Tryout players (${tr.length})">${tr.map(p=>`<option value="t:${p.id}">${esc(p.name)}${acad?' · '+esc(p.age+(p.gender?' '+p.gender:'')):''}${esc(lab(p))}</option>`).join('')}</optgroup>`:''}
+      ${Object.keys(byTeam).map(k=>`<optgroup label="Now on ${esc(tryTeamName(k))} (move here)">${byTeam[k].map(r=>`<option value="r:${r.id}">${esc(r.name)}</option>`).join('')}</optgroup>`).join('')}</select>`}
+async function addTryToRoster(p,t){const dup=S.roster.find(r=>r.team===t&&r.name.toLowerCase()===p.name.toLowerCase());
+  if(dup){if(!dup.active){chk(await sb.from('roster').update({active:true}).eq('id',dup.id));dup.active=true}}
+  else{const sv=chk(await sb.from('roster').insert({team_id:t,name:p.name}).select().single());S.roster.push({id:sv.id,team:sv.team_id,name:sv.name,number:sv.number||'',active:sv.active!==false,guest:!!sv.guest,awaiting:!!sv.awaiting})}
+  try{await tryUpdate(p.id,{status:'added',team:t})}catch(e){}}
 function rosterCard(t){const ed=canEdit(t),rs=rosterOf(t),days=attDays(t).slice(0,20);
   if(!S.attReady)return `<div class="card"><h3>Roster and attendance</h3><p>Attendance needs one more database step. In Supabase, open the SQL Editor, start a new query, paste in the step 5 file (lobos-schema-5-attendance.sql) and click Run once. Then refresh this page.</p></div>`;
   const day=ui.attDay||today(),pr=S.practices.find(p=>p.team===t&&p.day===day);
@@ -1884,12 +1905,13 @@ function rosterCard(t){const ed=canEdit(t),rs=rosterOf(t),days=attDays(t).slice(
     <p class="small muted" style="margin:4px 0 8px">${esc(fmtDay(day))}${pr?`. Practice: ${esc(pr.title||'planned')}`:''}</p>
     ${attSheet(t,day,'squad')}</div>
   <div class="card"><div class="row between"><h3 style="margin:0">Roster (${rs.length})</h3>${days.length?`<span class="small muted">Last ${days.length} session${days.length===1?'':'s'}</span>`:''}</div>
-    ${regTeamSummary(t)}${rs.map(r=>{const {n,c}=attRate(r,days);return `<div class="squad"><span>${r.number?`<span class="jn">${esc(r.number)}</span>`:''}<button class="tryname" data-act="reg-open" data-id="${r.id}" aria-expanded="${ui.pOpen===r.id}">${esc(r.name)}</button> ${S.awaitReady?(r.awaiting?'<span class="rtag wait">\u23F3 Awaiting</span>':'<span class="rtag ret">Returning</span>'):''}${regBadges(r)}${r.guest?' <span class="gtag">Guest</span>':''}${S.players.some(p=>p.roster===r.id)?' <span class="inpr">Parent linked</span>':''} ${noteFlag('r',r.id)}<br><span class="small muted">${n?`Came to ${c} of ${n}`:'No attendance yet'}</span> ${noteBtn('r',r.id)}</span>
+    ${regTeamSummary(t)}${rs.map(r=>{const {n,c}=attRate(r,days);return `<div class="squad"><span>${r.number?`<span class="jn">${esc(r.number)}</span>`:''}<button class="tryname" data-act="reg-open" data-id="${r.id}" aria-expanded="${ui.pOpen===r.id}">${esc(r.name)}</button> ${rosDups(r).length?`<span class="rtag dup" title="Same first name and last initial as ${esc(rosDups(r).map(x=>x.name+' on '+tryTeamName(x.team)).join(', '))}">Possible duplicate</span> `:''}${S.awaitReady?(r.awaiting?'<span class="rtag wait">\u23F3 Awaiting</span>':'<span class="rtag ret">Returning</span>'):''}${regBadges(r)}${r.guest?' <span class="gtag">Guest</span>':''}${S.players.some(p=>p.roster===r.id)?' <span class="inpr">Parent linked</span>':''} ${noteFlag('r',r.id)}<br><span class="small muted">${n?`Came to ${c} of ${n}`:'No attendance yet'}</span> ${noteBtn('r',r.id)}</span>
       <span class="attpts"><strong>${attPoints(r.id).pts}</strong> pts<br><span class="small ${n&&c/n<.6?'late':'muted'}">${n?Math.round(c/n*100)+'%':''}</span></span>
       ${ed?`<button class="link" data-act="roster-remove" data-id="${r.id}">Remove</button>`:'<span></span>'}</div>${regPanel(r)}${notePanel('r',r.id)}`}).join('')||'<p class="muted small">No players on this roster yet.</p>'}
     ${(()=>{const onRos=new Set(S.roster.filter(r=>r.team===t).map(r=>r.name.toLowerCase())),nw=(S.tryouts||[]).filter(p=>(p.status==='placed'||p.status==='added')&&p.team===t&&!(p.status==='added'&&onRos.has(p.name.toLowerCase()))).sort((a,b)=>a.name.localeCompare(b.name));
       return nw.length?`<h4 style="margin:14px 0 4px">Accepted from tryouts (${nw.length})</h4><p class="small muted" style="margin:0 0 4px">Tap Add to roster once the family says yes, so they show up for attendance.</p>${nw.map(p=>`<div class="squad"><span><button class="tryname" data-act="try-open" data-id="${p.id}">${esc(p.name)}</button> <span class="rtag wait">New</span></span><span></span>${ed?`<button class="link" data-act="try-addros" data-id="${p.id}">Add to roster</button>`:'<span></span>'}</div>`).join('')}`:''})()}
-    ${(()=>{const gone=S.roster.filter(r=>r.team===t&&!r.active).sort((a,b)=>a.name.localeCompare(b.name));return gone.length?`<h4 style="margin:14px 0 4px">Not returning (${gone.length})</h4>${gone.map(r=>`<div class="squad gone"><span><button class="tryname" data-act="reg-open" data-id="${r.id}" aria-expanded="${ui.pOpen===r.id}">${esc(r.name)}</button> <span class="rtag out">Not returning</span></span><span></span>${ed?`<button class="link" data-act="ret-set" data-id="${r.id}" data-v="ret">Returning</button>`:'<span></span>'}</div>${regPanel(r)}`).join('')}`:''})()}
+    ${(()=>{const gone=S.roster.filter(r=>r.team===t&&!r.active).sort((a,b)=>a.name.localeCompare(b.name));return gone.length?`<h4 style="margin:14px 0 4px">Not returning (${gone.length})</h4>${gone.map(r=>`<div class="squad gone"><span><button class="tryname" data-act="reg-open" data-id="${r.id}" aria-expanded="${ui.pOpen===r.id}">${esc(r.name)}</button> <span class="rtag out">Not returning</span></span><span></span>${ed?`<span><button class="link" data-act="ret-set" data-id="${r.id}" data-v="ret">Returning</button> <button class="link danger" data-act="ros-del" data-id="${r.id}">Delete</button></span>`:'<span></span>'}</div>${regPanel(r)}`).join('')}`:''})()}
+    ${ed?addPick(t):''}
     ${ed?`<h3 style="margin-top:14px">Add a player</h3><p class="small muted">First name and last initial only, like the rest of the site. A full name is shortened for you.</p>
     <div class="row"><input id="ros-name" placeholder="Albert M." style="flex:1 1 160px"><input id="ros-num" placeholder="No." inputmode="numeric" style="width:80px"><button class="btn small" data-act="roster-add" data-t="${t}">Add</button></div><p class="err" id="err-ros"></p>`:''}</div>`}
 async function attAct(a,ds){const keep=()=>{const y=window.scrollY;ui.attOpen=!!document.querySelector('.attcard[open]');render();window.scrollTo(0,y)};
@@ -3967,6 +3989,11 @@ async function gamedayAct(a,ds){
 }
 // Live updates inside the lineup editor without losing what's been typed.
 document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset&&el.dataset.addpick!==undefined&&el.value){const t=el.dataset.addpick,[k,id]=el.value.split(':');
+    if(k==='t'){const p=S.tryouts.find(x=>x.id===id);if(p)addTryToRoster(p,t).then(()=>{toast(`${p.name} added to ${tryTeamName(t)}`);tryKeep()}).catch(x=>{toast('Could not add '+p.name+'. '+x.message);tryKeep()})}
+    else{const r=S.roster.find(x=>x.id===id);if(r){const from=r.team;sb.from('roster').update({team_id:t}).eq('id',r.id).then(res=>{if(res.error){toast('Could not move '+r.name+'. '+res.error.message);tryKeep();return}
+      r.team=t;S.players.filter(p=>p.roster===r.id).forEach(p=>{p.team=t;sb.from('players').update({team_id:t}).eq('id',p.id).then(()=>{})});toast(`${r.name} moved from ${tryTeamName(from)} to ${tryTeamName(t)}`);tryKeep()})}}
+    return}
   if(el.dataset&&el.dataset.rosmove!==undefined&&el.value){const r=S.roster.find(x=>x.id===el.dataset.rosmove),to=el.value;if(r){const from=r.team;
       sb.from('roster').update({team_id:to}).eq('id',r.id).then(res=>{if(res.error){toast('Could not move '+r.name+'. '+res.error.message);tryKeep();return}
         r.team=to;S.players.filter(p=>p.roster===r.id).forEach(p=>{p.team=to;sb.from('players').update({team_id:to}).eq('id',p.id).then(()=>{})});
@@ -4139,14 +4166,14 @@ function rosPopHTML(){const r=S.roster.find(x=>x.id===ui.rosPop);if(!r)return ''
   const st=!r.active?'Not returning':r.awaiting?'Awaiting':'Returning';
   return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="${esc(r.name)}">
     <div class="peekhead"><div><h2>${esc(r.name)}${r.number?` <span class="muted">#${esc(r.number)}</span>`:''}</h2><p class="meta small muted">${esc(t?t.name:'')} · ${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
-    <div class="peekbody">${regPanel(r,true)}${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('r',r.id,true)}</div>`:''}</div>
-    <div class="peekfoot"><button class="btn ghost small" data-act="note-pop-close">Close</button></div></div></div>`}
+    <div class="peekbody">${rosDups(r).length?`<p class="dupnote">⚠️ Possible duplicate: ${rosDups(r).map(x=>`<button class="tryname" data-act="reg-open" data-id="${x.id}">${esc(x.name)}</button> on ${esc(tryTeamName(x.team))}`).join(', ')}. If it’s the same child, delete the extra profile.</p>`:''}${regPanel(r,true)}${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('r',r.id,true)}</div>`:''}</div>
+    <div class="peekfoot row between"><button class="btn ghost small" data-act="note-pop-close">Close</button>${canEdit(r.team)?`<button class="link danger" data-act="ros-del" data-id="${r.id}">Delete this player</button>`:''}</div></div></div>`}
 function notePopHTML(){if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
   const sid=ui.trySess&&(S.trySess||[]).some(x=>x.id===ui.trySess&&(p.attended.includes(x.id)||p.planned.includes(x.id)||sessFits(x,p.age,p.gender)))?ui.trySess:null;
   const st=p.status==='pool'?'':` · ${p.status==='not_selected'?'Not selected':'Accepted'}`;
   return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="Notes for ${esc(p.name)}">
     <div class="peekhead"><div><h2>${esc(p.name)}</h2><p class="meta small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' · Coach '+esc(p.coach):''}${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
-    <div class="peekbody"><div class="row" style="margin:8px 0 4px">${tryArrBtn(p,'s',sid)}</div>
+    <div class="peekbody">${tryDups(p).length?`<p class="dupnote">⚠️ Possible duplicate: ${tryDups(p).map(x=>`<button class="tryname" data-act="try-open" data-id="${x.id}">${esc(x.name)}</button> (${esc(x.age)}${x.arrived?', checked in':''})`).join(', ')}. If it’s the same child, delete the extra one.</p>`:''}<div class="row" style="margin:8px 0 4px">${tryArrBtn(p,'s',sid)}</div>
       <div class="popsec"><h3>Notes</h3>${notePanel('t',p.id,true)}</div>
       <div class="popsec"><h3>Decision</h3>${popDecide(p)}</div>
       <div class="popsec"><h3>From the sign-up</h3>${(()=>{const line=(k,v)=>v?`<div class="regl"><span>${k}</span><span>${v}</span></div>`:'';
@@ -4155,7 +4182,7 @@ function notePopHTML(){if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tr
           +line('Parent',esc(p.parent))+line('Phone',p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:'')+line('Email',p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'')+line('Notes',esc(p.notes))
           +line('Signed up',p.source==='parent'?'By the parent, online':'Added by a coach');
         return out||'<p class="small muted" style="margin:0">No sign-up details.</p>'})()}</div></div>
-    <div class="peekfoot"><button class="btn ghost small" data-act="note-pop-close">Close</button></div></div></div>`}
+    <div class="peekfoot row between"><button class="btn ghost small" data-act="note-pop-close">Close</button><span><button class="link" data-act="pop-try-edit" data-id="${p.id}">Edit details</button> <button class="link danger" data-act="pop-try-del" data-id="${p.id}">Delete</button></span></div></div></div>`}
 /* Pinnie number box: opens right after Check in (and when the number is tapped) with the phone's number keypad. */
 function bibPopHTML(){const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);if(!p)return '';
   return `<div class="peek bibpop" data-act="bib-cancel" data-bg="1"><div class="peeksheet bibsheet" role="dialog" aria-modal="true" aria-label="Pinnie number for ${esc(p.name)}">
@@ -4430,11 +4457,18 @@ async function practiceAct(a,ds){
     case 'sg-tog':{const m=ui.sgShut=ui.sgShut||{};m[ds.v]=!m[ds.v];tryKeep();break;}
     case 'note-pop-close':ui.rosPop=null;ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
     case 'try-addros':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p||!p.team||!canEdit(p.team))break;
-      const dup=S.roster.find(r=>r.team===p.team&&r.name.toLowerCase()===p.name.toLowerCase());
-      if(dup){if(!dup.active){chk(await sb.from('roster').update({active:true}).eq('id',dup.id));dup.active=true}}
-      else{const sv=chk(await sb.from('roster').insert({team_id:p.team,name:p.name}).select().single());S.roster.push({id:sv.id,team:sv.team_id,name:sv.name,number:sv.number||'',active:sv.active!==false,guest:!!sv.guest,awaiting:!!sv.awaiting})}
-      try{await tryUpdate(p.id,{status:'added',team:p.team})}catch(e){}
+      await addTryToRoster(p,p.team);
       toast(`${p.name} added to the ${team(p.team).name} roster`);tryKeep();break;}
+    case 'ros-del':{const r=S.roster.find(x=>x.id===ds.id);if(!r||!canEdit(r.team))break;
+      if(S.players.some(p=>p.roster===r.id)){toast(`${r.name} is linked to a family account. Unlink them under Family first, or use Not returning.`);break}
+      if(!confirm(`Delete ${r.name} from ${tryTeamName(r.team)} for good?\n\nUse this for duplicates or mistakes. Their attendance, registration info and notes go too. This can't be undone.`))break;
+      try{try{await sb.from('attendance').delete().eq('roster_id',r.id)}catch(e){}
+        chk(await sb.from('roster').delete().eq('id',r.id));S.roster=S.roster.filter(x=>x.id!==r.id);Object.keys(S.att||{}).forEach(k=>{if(k.startsWith(r.id+'|'))delete S.att[k]});
+        if(ui.rosPop===r.id){ui.rosPop=null;ui.noteOpen=null}toast(`${r.name} deleted`);tryKeep()}catch(x){toast('Could not delete '+r.name+'. '+x.message)}break;}
+    case 'pop-try-edit':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.notePop=null;ui.noteOpen=null;ui.tryRep=null;ui.view='squad';ui.sqSec='try';ui.tryForm={...p};render();window.scrollTo(0,0);break;}
+    case 'pop-try-del':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;
+      if(!confirm(`Delete ${p.name} from tryouts for good?\n\nUse this for duplicates or mistakes. Their check-ins, notes and decision go too. This can't be undone.`))break;
+      try{chk(await sb.from('tryouts').delete().eq('id',p.id));S.tryouts=S.tryouts.filter(x=>x.id!==p.id);ui.notePop=null;ui.noteOpen=null;toast(`${p.name} deleted from tryouts`);tryKeep()}catch(x){toast('Could not delete '+p.name+'. '+x.message)}break;}
     case 'x-open':ui.xOpen=!ui.xOpen;tryKeep();break;
     case 'try-sub':ui.trySub=ds.v;render();window.scrollTo(0,0);break;
     case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.trySub='decide';ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
