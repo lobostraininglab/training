@@ -413,6 +413,10 @@ body.peek-open{overflow:hidden}
 .repname{font-weight:700;text-align:left}@media print{.repname{text-decoration:none;border:0}}
 .addpick{width:100%;max-width:420px}
 .rtag.dup{background:#FFF1D6;color:#8A5A00}.dupnote{background:#FFF6E0;border:1px solid #F0D49A;color:#5C4300;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.92rem}
+.findcard{padding:10px 12px}.findcard #ros-q{width:100%;box-sizing:border-box;font-size:1.05rem;padding:10px 12px}
+.findres{display:flex;flex-direction:column;margin-top:6px}
+.findrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;font:inherit;color:var(--ink);cursor:pointer}
+.findrow .small{flex-basis:100%}.findrow:hover{background:var(--soft)}
 .movesel{min-width:150px;max-width:220px;font-size:.9rem;padding:6px}
 .notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -1714,6 +1718,8 @@ async function loadCoachData(){
     if(data&&data.length)S.tryArr=Object.prototype.hasOwnProperty.call(data[0],'arrived_at');else{try{const r=await sb.from('tryouts').select('arrived_at').limit(1);S.tryArr=!r.error}catch(e){S.tryArr=false}}
     // Step 26 adds the date of birth.
     if(data&&data.length)S.tryDob=Object.prototype.hasOwnProperty.call(data[0],'birth_date');else{try{const r=await sb.from('tryouts').select('birth_date').limit(1);S.tryDob=!r.error}catch(e){S.tryDob=false}}
+    // Step 30 adds a make-up tryout time for players who missed their tryout.
+    if(data&&data.length)S.tryMakeup=Object.prototype.hasOwnProperty.call(data[0],'makeup_at');else{try{const r=await sb.from('tryouts').select('makeup_at').limit(1);S.tryMakeup=!r.error}catch(e){S.tryMakeup=false}}
     // Step 25 adds a pinnie number per check-in.
     if(data&&data.length)S.tryBib=Object.prototype.hasOwnProperty.call(data[0],'bib');else{try{const r=await sb.from('tryouts').select('bib').limit(1);S.tryBib=!r.error}catch(e){S.tryBib=false}}
     // Step 19 adds the team each kid is trying out for, and decision reasons.
@@ -1937,7 +1943,7 @@ function squadAllView(){const from=addDays(today(),-29),ap=S.session.approver;
   const rate=t=>{let n=0,c=0;rosterOf(t).forEach(r=>{for(const k in S.att){const i=k.indexOf('|');if(k.slice(0,i)!==r.id||k.slice(i+1)<from)continue;const st=S.att[k].status;if(st==='excused')continue;n++;if(st!=='absent')c++}});return n?Math.round(c/n*100)+'%':'No attendance yet'};
   const coachesOf=t=>[...new Set([...S.teamCoaches.filter(a=>a.team_id===t).map(a=>coachName(a.coach_id))])].filter(Boolean);
   const kg=kids.filter(r=>r.guest).length;
-  return `<p class="small sumline"><strong>${S.teams.length}</strong> teams \u00B7 <strong>${kids.length}</strong> players on rosters${kg?` \u00B7 <strong>${kg}</strong> guest spots`:''} \u00B7 <strong>${S.players.length}</strong> families on the app${S.pending.length?` \u00B7 <strong class="late">${S.pending.length} waiting for approval</strong>`:''}</p>
+  return `${findCard()}<p class="small sumline"><strong>${S.teams.length}</strong> teams \u00B7 <strong>${kids.length}</strong> players on rosters${kg?` \u00B7 <strong>${kg}</strong> guest spots`:''} \u00B7 <strong>${S.players.length}</strong> families on the app${S.pending.length?` \u00B7 <strong class="late">${S.pending.length} waiting for approval</strong>`:''}</p>
   <div class="plist">${favTeams().filter(t=>inScope(t.id)).map(t=>{const rs=rosterOf(t.id),g=rs.filter(r=>r.guest).length,app=S.players.filter(p=>p.team===t.id).length,cs=coachesOf(t.id);
     return `<button class="pcard sqcard" data-act="sq-team" data-v="${t.id}"><span class="row between"><strong>${teamLabel(t)}</strong><span class="pill">${rs.length} player${rs.length===1?'':'s'}</span></span>
     <span class="meta">${g?g+' guest'+(g===1?'':'s')+'. ':''}${app} on the app. Join code ${esc(t.code)}</span>
@@ -2080,7 +2086,7 @@ function retList(t,ros,ed,pl,sp){const sel=(ui.retSel||{})[t.id]||[],selMode=ui.
     ${gr.length?`<div class="tlgone"><div class="small muted" style="margin:10px 0 4px">Not returning (${gr.length})</div>${gr.join('')}</div>`:''}</div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ret){ui.retOpen=ui.retOpen||{};ui.retOpen[d.dataset.ret]=d.open}},true);
 /* ----- Tryouts: pool of tryout players, check-in, and placing them into open roster spots ----- */
-const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null,bib:r.bib==null?null:+r.bib,dob:r.birth_date||''});
+const mapTry=r=>({id:r.id,name:r.name,age:r.age_group,gender:r.gender||'',position:r.position||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',before:r.played_before||'',notes:r.notes||'',arrived:!!r.arrived,arrivedAt:r.arrived_at||null,arrivedBy:r.arrived_by||null,status:r.status||'pool',team:r.team_id||null,source:r.source||'coach',tryTeam:r.try_team||null,coach:'',planned:r.planned_sessions||[],attended:r.attended_sessions||[],decision:r.decision_note||'',decidedBy:r.decided_by||null,decidedAt:r.decided_at||null,bib:r.bib==null?null:+r.bib,dob:r.birth_date||'',makeup:r.makeup_at||null,makeupNote:r.makeup_note||''});
 const teamU=t=>{const m=String((team(t)||{}).name||t).match(/U\s*(\d+)/i);return m?'U'+m[1]:''};
 const teamG=t=>{const n=String((team(t)||{}).name||'');return /girl/i.test(n)?'Girls':/boy/i.test(n)?'Boys':''};
 // Age group from what the family typed: "U11", "11U", "under 11", or a birth year (soccer season ends the next summer).
@@ -2203,12 +2209,12 @@ function planRows(x){const acc=p=>p.status==='placed'||p.status==='added',rank=p
   const added=new Set(x.pros.filter(p=>p.status==='added').map(p=>p.name.toLowerCase()));
   const pros=[...x.pros].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
   const accL=(x.acc||[]).filter(p=>!(p.status==='added'&&x.cur.some(r=>r.team===p.team&&r.name.toLowerCase()===p.name.toLowerCase()))).sort((a,b)=>(team(a.team)||{name:''}).name.localeCompare((team(b.team)||{name:''}).name)||a.name.localeCompare(b.name));
-  const st=p=>acc(p)?'Accepted onto '+tryTeamName(p.team):p.status==='not_selected'?'Not selected':'Still deciding';
-  const n={ret:cur.filter(r=>!r.awaiting).length,wait:cur.filter(r=>r.awaiting).length,acc:accL.length,und:pros.filter(p=>p.status==='pool').length,no:pros.filter(p=>p.status==='not_selected').length};
+  const st=p=>acc(p)?'Accepted onto '+tryTeamName(p.team):p.status==='not_selected'?'Not selected':isNoShow(p)?(p.makeup?'No-show, make-up '+mkTxt(p.makeup):'No-show'):'Still deciding';
+  const n={ret:cur.filter(r=>!r.awaiting).length,wait:cur.filter(r=>r.awaiting).length,acc:accL.length,und:pros.filter(p=>p.status==='pool'&&!isNoShow(p)).length,ns:pros.filter(isNoShow).length,no:pros.filter(p=>p.status==='not_selected').length};
   return {cur,pros,st,n,acc,accL}}
 function repPlan(x,o){const {cur,pros,st,n,acc,accL}=planRows(x),C=o.contact;
   return `<section class="repteam"><div class="rephead"><div><h2>${esc(planTitle(x))}</h2><p class="repmeta">Bayou City Lobos · Team planning · Teams now: ${x.teams.length?x.teams.map(t=>esc(t.name)).join(', '):'none yet'} · ${new Date().toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'})}</p></div></div>
-    <div class="repstats"><span><b>${n.ret}</b> returning</span>${n.wait?`<span><b>${n.wait}</b> awaiting</span>`:''}<span><b>${n.acc}</b> accepted from tryouts</span><span><b>${n.und}</b> still deciding</span>${x.age==='Academy'?'':`<span><b>${n.ret+n.wait+n.acc+n.und}</b> possible players</span>`}${n.no?`<span><b>${n.no}</b> not selected</span>`:''}</div>
+    <div class="repstats"><span><b>${n.ret}</b> returning</span>${n.wait?`<span><b>${n.wait}</b> awaiting</span>`:''}<span><b>${n.acc}</b> accepted from tryouts</span><span><b>${n.und}</b> still deciding</span>${x.age==='Academy'?'':`<span><b>${n.ret+n.wait+n.acc+n.und}</b> possible players</span>`}${n.ns?`<span><b>${n.ns}</b> no-show${n.ns===1?'':'s'}</span>`:''}${n.no?`<span><b>${n.no}</b> not selected</span>`:''}</div>
     <h3>Players we have (${cur.length+accL.length})</h3>${cur.length+accL.length?`<table class="reptab"><thead><tr><th>#</th><th>Player</th><th>Team now</th><th>Status</th><th>Notes</th><th class="noprint">Move</th></tr></thead><tbody>
       ${cur.map((r,i)=>`<tr class="${r.awaiting?'wait':''}"><td>${i+1}</td><td><button class="tryname repname" data-act="reg-open" data-id="${r.id}">${esc(r.name)}</button>${r.number?` <span class="repmuted">#${esc(r.number)}</span>`:''}</td><td>${esc((team(r.team)||{}).name||'')}</td><td>${r.awaiting?'Awaiting':'Returning'}</td><td>${repNotes('r',r.id)}</td><td class="noprint">${canEdit(r.team)?teamPick('data-rosmove',r.id,x.age,r.team,'Move '+r.name+' to another team','Move to…'):''}</td></tr>`).join('')}
       ${accL.map((p,i)=>`<tr class="acc"><td>${cur.length+i+1}</td><td><button class="tryname repname" data-act="try-open" data-id="${p.id}">${esc(p.name)}</button>${x.age==='Academy'?` <span class="repmuted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}</span>`:''}</td><td>${esc((team(p.team)||{}).name||'')}</td><td class="repdec">Accepted from tryouts</td><td>${repNotes('t',p.id,[p.decision?`<strong>Decision:</strong> ${esc(p.decision)}`:''])}</td><td class="noprint">${teamPick('data-trymove',p.id,x.age,p.team,'Move '+p.name,'Move to…')}<br><button class="link small" data-act="try-status" data-id="${p.id}" data-v="pool">Back to undecided</button></td></tr>`).join('')}</tbody></table>`:'<p class="repmuted">No players on a roster yet.</p>'}
@@ -2573,7 +2579,7 @@ function repPdf(o){const d=PDFDoc(),M=d.M,C=o.contact,ages=tryAges(),inAge=t=>o.
     if(gone.length&&K!=='try'){d.para(`Not returning (${gone.length})`,{size:13,bold:true,gap:4});d.para(gone.map(r=>r.name).join(', '),{size:10})}});
   if(K==='plan')planGroups(o).forEach(x=>{const {cur,pros,st,n,acc,accL}=planRows(x);
     head(planTitle(x),`Teams now: ${x.teams.length?x.teams.map(t=>t.name).join(', '):'none yet'} \u00B7 ${date}`);
-    d.para([`${n.ret} returning`,n.wait?`${n.wait} awaiting`:'',`${n.acc} accepted from tryouts`,`${n.und} still deciding`,`${n.ret+n.wait+n.acc+n.und} possible players`,n.no?`${n.no} not selected`:''].filter(Boolean).join('   \u00B7   '),{size:10,bold:true,gap:6});
+    d.para([`${n.ret} returning`,n.wait?`${n.wait} awaiting`:'',`${n.acc} accepted from tryouts`,`${n.und} still deciding`,`${n.ret+n.wait+n.acc+n.und} possible players`,n.ns?`${n.ns} no-show${n.ns===1?'':'s'}`:'',n.no?`${n.no} not selected`:''].filter(Boolean).join('   \u00B7   '),{size:10,bold:true,gap:6});
     d.para(`Players we have (${cur.length+accL.length})`,{size:13,bold:true,gap:4});
     if(cur.length+accL.length)d.table([{t:'#',w:.05},{t:'Player',w:.22,bold:true},{t:'Team now',w:.2},{t:'Status',w:.14},{t:'Notes',w:.39}],
       [...cur.map((r,i)=>({cells:[String(i+1),r.name+(r.number?' #'+r.number:''),(team(r.team)||{}).name||'',r.awaiting?'Awaiting':'Returning',repNotesTxt('r',r.id)],colors:[null,null,null,r.awaiting?AMBER:null]})),
@@ -2640,8 +2646,8 @@ function tryoutsView(){
   if(!S.tryReady)return '<div class="card"><p>Tryouts need one more database step. In Supabase, run lobos-schema-15-tryouts.sql once, then refresh.</p></div>';
   if(ui.tryForm)return tryFormView();if(ui.tryImp)return tryImportView();
   const ages=tryAges();if(!ui.tryAge||!ages.includes(ui.tryAge))ui.tryAge=ages[0]||'U11';const A=ui.tryAge;
-  const sub=['check','decide','plans'].includes(ui.trySub)?ui.trySub:(ui.trySub='check');
-  const subTabs=`<div class="chips trysub" role="group" aria-label="Tryout section">${[['check','\u2705 Check-in',`${S.tryouts.filter(p=>p.arrived).length} here`],['decide','\u2696\uFE0F Decisions',`${S.tryouts.filter(p=>p.status==='pool').length} undecided`],['plans','\u{1F4CB} Plans','']].map(([v,l,n])=>`<button class="chip" data-act="try-sub" data-v="${v}" aria-pressed="${sub===v}">${l}${n?` <span class="small">(${n})</span>`:''}</button>`).join('')}</div>`;
+  const sub=['check','decide','noshow','plans'].includes(ui.trySub)?ui.trySub:(ui.trySub='check');
+  const subTabs=`<div class="chips trysub" role="group" aria-label="Tryout section">${[['check','\u2705 Check-in',`${S.tryouts.filter(p=>p.arrived).length} here`],['decide','\u2696\uFE0F Decisions',`${S.tryouts.filter(p=>p.status==='pool').length} undecided`],['noshow','\u{1F6AB} No-shows',`${S.tryouts.filter(isNoShow).length}`],['plans','\u{1F4CB} Plans','']].map(([v,l,n])=>`<button class="chip" data-act="try-sub" data-v="${v}" aria-pressed="${sub===v}">${l}${n?` <span class="small">(${n})</span>`:''}</button>`).join('')}</div>`;
   const pool=S.tryouts.filter(p=>p.age===A&&p.status==='pool').sort((a,b)=>(b.arrived-a.arrived)||a.name.localeCompare(b.name));
   const out=S.tryouts.filter(p=>p.age===A&&p.status==='not_selected');
   const teams=favTeams().filter(t=>teamU(t.id)===A);
@@ -2683,7 +2689,7 @@ function tryoutsView(){
   ${sub==='check'?`<div class="card trysearch"><div class="row between" style="margin-bottom:6px"><strong>Check-in</strong>${tryLiveDot()}</div>
     <p class="small" style="margin:0 0 8px"><strong>${S.tryouts.filter(p=>p.arrived).length}</strong> of ${S.tryouts.filter(p=>p.status!=='not_selected').length} tryout players checked in, all age groups</p>
     <input id="try-q" type="search" placeholder="Search a name, pinnie #, parent or phone" value="${esc(ui.tryQ||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search tryout players"></div>
-  <div id="try-res">${tryResults()}</div>${sessCard()}`:sub==='plans'?(tryPlansCard()||'<div class="card"><p class="muted" style="margin:0">Tryout plans need one more database step.</p></div>'):`
+  <div id="try-res">${tryResults()}</div>${sessCard()}`:sub==='noshow'?noShowView():sub==='plans'?(tryPlansCard()||'<div class="card"><p class="muted" style="margin:0">Tryout plans need one more database step.</p></div>'):`
   <p class="small muted">Place tryout players into open spots. Nothing is sent to families from here; you tell them yourselves.</p>${devFlagsCard()}
   <div class="chips" role="group" aria-label="Age group">${ages.map(a=>`<button class="chip" data-act="try-age" data-v="${a}" aria-pressed="${a===A}">${a}${cnt(a)?` (${cnt(a)})`:''}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Boys or girls">${[['','Everyone'],['Boys','Boys'],['Girls','Girls']].map(([v,l])=>`<button class="chip" data-act="try-g" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>
@@ -2830,8 +2836,22 @@ function tryImportBuild(d){const body=d.rows.slice(1),f=k=>d.map.indexOf(k);
       if(n>1)o.name=`${firsts} ${last.slice(0,n).replace(/^./,c=>c.toUpperCase())}${n<last.length?'.':''}`});
     const seen={};g.forEach(o=>{const k=o.name.toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)o.name+=` (${seen[k]})`})});
   return list}
+/* No-show: signed up, still undecided, never checked in, and none of their sessions is still to come. */
+function isNoShow(p){return p.status==='pool'&&!p.arrived&&!(p.attended||[]).length&&!(p.planned||[]).some(i=>{const x=sessOf(i);return x&&x.day>=todayISO()})}
+const mkTxt=iso=>iso?new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const mkLocal=iso=>{if(!iso)return '';const d=new Date(iso),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+function noShowView(){const L=S.tryouts.filter(isNoShow),G={};L.forEach(p=>{const k=`${p.age||'Other'}${p.gender?' '+p.gender:''}`;(G[k]=G[k]||[]).push(p)});
+  const ks=Object.keys(G).sort((a,b)=>ageN(a.split(' ')[0])-ageN(b.split(' ')[0])||a.localeCompare(b));
+  const mails=L.map(p=>p.email).filter(Boolean),set=L.filter(p=>p.makeup).length;
+  if(!L.length)return `<div class="card"><p class="muted" style="margin:0">No no-shows. Everyone who signed up either checked in or still has a session coming up.</p></div>`;
+  return `<div class="card"><p style="margin:0 0 6px"><strong>${L.length}</strong> signed up but never checked in${set?` · <strong>${set}</strong> with a make-up set`:''}.</p>
+    <p class="small muted" style="margin:0 0 8px">Families can ask for a make-up tryout. Tap a name to set the day and time. Once they check in, they leave this list and go into Decisions like everyone else.</p>
+    ${mails.length?`<button class="btn small ghost" data-act="copy" data-v="${esc([...new Set(mails)].join(', '))}">✉️ Copy all ${new Set(mails).size} parent emails</button>`:''}</div>
+  ${ks.map(k=>`<div class="card"><h3 style="margin:0 0 6px">${esc(k)} <span class="small muted">(${G[k].length})</span></h3>${[...G[k]].sort((a,b)=>(a.makeup?0:1)-(b.makeup?0:1)||a.name.localeCompare(b.name)).map(p=>`<div class="tryhit"><span><button class="tryname" data-act="try-open" data-id="${p.id}">${esc(p.name)}</button>
+      ${p.makeup?` <span class="rtag ret">\u{1F4C5} Make-up ${esc(mkTxt(p.makeup))}</span>`:''}<br><span class="small muted">${[p.planned.length?'Picked '+p.planned.map(sessShort).join(', '):'',esc(p.parent),p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:'',p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:''].filter(Boolean).join(' · ')}</span></span>
+      <span class="tryhitb"><button class="btn small ghost" data-act="try-open" data-id="${p.id}">${p.makeup?'Change':'Set make-up'}</button></span></div>`).join('')}</div>`).join('')}`}
 async function tryUpdate(id,patch){const p=S.tryouts.find(x=>x.id===id);if(!p)return;
-  const db={};if('arrived' in patch){db.arrived=patch.arrived;if(S.tryArr){db.arrived_at=patch.arrived?new Date().toISOString():null;db.arrived_by=patch.arrived?S.session.uid:null;patch.arrivedAt=db.arrived_at;patch.arrivedBy=db.arrived_by}}if('status' in patch)db.status=patch.status;if('team' in patch)db.team_id=patch.team;if(S.tryBib&&'bib' in patch)db.bib=patch.bib;
+  const db={};if('arrived' in patch){db.arrived=patch.arrived;if(S.tryArr){db.arrived_at=patch.arrived?new Date().toISOString():null;db.arrived_by=patch.arrived?S.session.uid:null;patch.arrivedAt=db.arrived_at;patch.arrivedBy=db.arrived_by}}if('status' in patch)db.status=patch.status;if('team' in patch)db.team_id=patch.team;if(S.tryBib&&'bib' in patch)db.bib=patch.bib;if(S.tryMakeup){if('makeup' in patch)db.makeup_at=patch.makeup;if('makeupNote' in patch)db.makeup_note=patch.makeupNote||null}
   if(S.trySessReady){if('attended' in patch)db.attended_sessions=patch.attended;if('planned' in patch)db.planned_sessions=patch.planned}
   if(S.tryTeamCol){if('tryTeam' in patch)db.try_team=patch.tryTeam||null;if('decision' in patch)db.decision_note=patch.decision||null;
     if(patch.status==='placed'||patch.status==='not_selected'){db.decided_by=S.session.uid;db.decided_at=new Date().toISOString();patch.decidedBy=db.decided_by;patch.decidedAt=db.decided_at}}
@@ -2910,6 +2930,19 @@ Coach Jason`}
 function inviteMailto(i){return 'mailto:'+i.email+'?subject='+encodeURIComponent('Your TekLab coach login (Bayou City Lobos)')+'&body='+encodeURIComponent(inviteText(i))}
 
 /* ----- Home: big buttons to the main parts of the app, plus today's tryout if there is one ----- */
+/* Find any player by name (or jersey number) across every roster, plus tryout players. */
+function findCard(){return `<div class="card findcard"><input id="ros-q" type="search" placeholder="\u{1F50D} Find a player by name" value="${esc(ui.rosQ||'')}" autocomplete="off" aria-label="Find a player by name"><div id="ros-res">${findResults()}</div></div>`}
+function findResults(){const raw=String(ui.rosQ||'').trim();if(raw.length<2&&!/^\d+$/.test(raw))return '';const q=raw.toLowerCase().replace(/^#/,''),dig=/^\d+$/.test(q)?q:'';
+  const hit=n=>{const x=String(n||'').toLowerCase();return x.includes(q)||x.split(/[\s.]+/).some(w=>w&&q.split(/\s+/).every(t=>x.includes(t)))};
+  const ros=(S.roster||[]).filter(r=>dig?String(r.number||'')===dig:hit(r.name)).sort((a,b)=>(b.active?1:0)-(a.active?1:0)||a.name.localeCompare(b.name));
+  const rn=new Set(ros.map(r=>r.name.toLowerCase()));
+  const tr=dig?[]:(S.tryouts||[]).filter(p=>hit(p.name)&&!(p.status==='added'&&rn.has(p.name.toLowerCase())));
+  const all=ros.length+tr.length;if(!all)return `<p class="small muted" style="margin:8px 0 0">No player matches “${esc(raw)}”.</p>`;
+  const rst=r=>!r.active?'Not returning':r.awaiting?'Awaiting':'Returning';
+  const tst=p=>p.status==='placed'?'Accepted onto '+tryTeamName(p.team):p.status==='not_selected'?'Not selected':isNoShow(p)?'No-show':'Undecided';
+  return `<div class="findres">${ros.slice(0,25).map(r=>`<button class="findrow" data-act="reg-open" data-id="${r.id}"><strong>${esc(r.name)}</strong>${r.number?` <span class="muted">#${esc(r.number)}</span>`:''}<span class="small muted">${esc(tryTeamName(r.team))} · ${rst(r)}</span></button>`).join('')}
+    ${tr.slice(0,15).map(p=>`<button class="findrow" data-act="try-open" data-id="${p.id}"><strong>${esc(p.name)}</strong><span class="small muted">Tryout · ${esc(p.age)}${p.gender?' '+esc(p.gender):''} · ${esc(tst(p))}</span></button>`).join('')}
+    ${all>40?`<p class="small muted" style="margin:6px 0 0">Showing the first 40. Type more of the name.</p>`:''}</div>`}
 function homeView(){const name=(S.session.name||'Coach').split(' ')[0],t=todayISO();
   const ss=S.trySessReady?[...(S.trySess||[])].sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts)):[];
   const tonight=ss.filter(x=>x.day===t),next=tonight.length?null:ss.find(x=>x.day>t);
@@ -2923,7 +2956,7 @@ function homeView(){const name=(S.session.name||'Coach').split(' ')[0],t=todayIS
     ['practices','⚽','Practices','Schedule and attendance'],['homework','\u{1F501}','Reps','Daily training reps'],['board','\u{1F3C6}','Leaderboard','Top players'],
     ...(S.session.approver?[['settings','⚙️','Settings','Coaches and teams']]:[])].filter(x=>x[0]!=='try'||S.tryReady);
   return `<h2 class="homehi">Hi ${esc(name)}</h2><p class="small muted" style="margin:-6px 0 12px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
-  ${tryCard}<div class="hometiles">${tiles.map(([v,ic,l,sub,n])=>`<button class="hometile" data-act="home-go" data-v="${v}"><span class="hti" aria-hidden="true">${ic}</span><strong>${l}</strong><span class="small muted">${esc(sub)}</span>${n?`<span class="mbadge">${n}</span>`:''}</button>`).join('')}</div>`}
+  ${findCard()}${tryCard}<div class="hometiles">${tiles.map(([v,ic,l,sub,n])=>`<button class="hometile" data-act="home-go" data-v="${v}"><span class="hti" aria-hidden="true">${ic}</span><strong>${l}</strong><span class="small muted">${esc(sub)}</span>${n?`<span class="mbadge">${n}</span>`:''}</button>`).join('')}</div>`}
 function header(){
   const s=S.session;let sub='',sw='';
   if(s.role==='coach')sub='Coach '+esc(s.name);
@@ -2950,7 +2983,7 @@ function restoreChips(root,keep){const rows=[...root.querySelectorAll('.chips')]
 const T0=Date.now();
 function splashOff(){const s=document.getElementById('splash');if(!s||s.dataset.going)return;s.dataset.going='1';
   setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),400)},Math.max(0,700-(Date.now()-T0)))}
-function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePop||ui.rosPop)&&ui.view!=='squad'){ui.notePop=null;ui.rosPop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
+function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePop||ui.rosPop)&&ui.view!=='squad'&&ui.view!=='home'){ui.notePop=null;ui.rosPop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
   const app=document.getElementById('app');if(BOOT.state!=='loading'||PUB_TRY)setTimeout(splashOff,0);
   if(PUB_TRY){app.innerHTML=pubTryView();return}
   if(BOOT.state==='loading'){app.innerHTML=`<div class="login">${WORDMARK}<p class="muted">Loading\u2026</p></div>`;return}
@@ -4175,6 +4208,9 @@ function notePopHTML(){if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tr
     <div class="peekhead"><div><h2>${esc(p.name)}</h2><p class="meta small muted">${esc(p.age)}${p.gender?' '+esc(p.gender):''}${p.coach?' · Coach '+esc(p.coach):''}${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
     <div class="peekbody">${tryDups(p).length?`<p class="dupnote">⚠️ Possible duplicate: ${tryDups(p).map(x=>`<button class="tryname" data-act="try-open" data-id="${x.id}">${esc(x.name)}</button> (${esc(x.age)}${x.arrived?', checked in':''})`).join(', ')}. If it’s the same child, delete the extra one.</p>`:''}<div class="row" style="margin:8px 0 4px">${tryArrBtn(p,'s',sid)}</div>
       <div class="popsec"><h3>Notes</h3>${notePanel('t',p.id,true)}</div>
+      ${isNoShow(p)||p.makeup?`<div class="popsec"><h3>\u{1F6AB} Missed tryout · make-up</h3>${S.tryMakeup?`${p.makeup?`<p style="margin:0 0 6px">\u{1F4C5} Make-up set for <strong>${esc(mkTxt(p.makeup))}</strong>${p.makeupNote?` · ${esc(p.makeupNote)}`:''}</p>`:'<p class="small muted" style="margin:0 0 6px">Never checked in. If the family asks for a make-up tryout, set it here.</p>'}
+        <div class="row wrapbtns"><input id="mk-at" type="datetime-local" value="${mkLocal(p.makeup)}" aria-label="Make-up day and time" style="flex:1 1 200px"><input id="mk-note" placeholder="Where or with whom (optional)" value="${esc(p.makeupNote||'')}" style="flex:2 1 200px"></div>
+        <div class="row" style="margin-top:6px"><button class="btn small" data-act="mk-save" data-id="${p.id}">Save make-up</button>${p.makeup?`<button class="link" data-act="mk-clear" data-id="${p.id}">Clear</button>`:''}</div>`:'<p class="small muted" style="margin:0">Run step 30 in Supabase to save make-up times.</p>'}<p class="small muted" style="margin:6px 0 0">At the make-up, tap Check in above so their evaluation counts.</p></div>`:''}
       <div class="popsec"><h3>Decision</h3>${popDecide(p)}</div>
       <div class="popsec"><h3>From the sign-up</h3>${(()=>{const line=(k,v)=>v?`<div class="regl"><span>${k}</span><span>${v}</span></div>`:'';
         const out=line('Trying out for',p.tryTeam?esc(tryTeamName(p.tryTeam)):'')+line('Born',p.dob?`${dobTxt(p.dob)}${ageFromDob(p.dob)?' ('+ageFromDob(p.dob)+')':''}`:'')+line('Position',esc(p.position))+line('Played before',esc(p.before))
@@ -4469,6 +4505,9 @@ async function practiceAct(a,ds){
     case 'pop-try-del':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;
       if(!confirm(`Delete ${p.name} from tryouts for good?\n\nUse this for duplicates or mistakes. Their check-ins, notes and decision go too. This can't be undone.`))break;
       try{chk(await sb.from('tryouts').delete().eq('id',p.id));S.tryouts=S.tryouts.filter(x=>x.id!==p.id);ui.notePop=null;ui.noteOpen=null;toast(`${p.name} deleted from tryouts`);tryKeep()}catch(x){toast('Could not delete '+p.name+'. '+x.message)}break;}
+    case 'mk-save':case 'mk-clear':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;
+      let at=null,note='';if(a==='mk-save'){const v=val('mk-at');if(!v){toast('Pick a day and time first.');break}at=new Date(v).toISOString();note=val('mk-note').trim()}
+      try{await tryUpdate(p.id,{makeup:at,makeupNote:note});toast(at?`Make-up for ${p.name}: ${mkTxt(at)}`:`Make-up cleared for ${p.name}`);tryKeep()}catch(x){toast('Could not save. '+x.message)}break;}
     case 'x-open':ui.xOpen=!ui.xOpen;tryKeep();break;
     case 'try-sub':ui.trySub=ds.v;render();window.scrollTo(0,0);break;
     case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.trySub='decide';ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
@@ -4713,7 +4752,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(el.id==='scan-file'){const file=el.files&&el.files[0];if(file)runScan(file);return}
   if(el.dataset.change==='hw-target'){const h=S.homework[ui.team][+el.dataset.i];const v=el.value.trim();
     try{chk(await sb.from('homework').update({target:v}).match({team_id:ui.team,drill_id:h.d}));h.target=v;toast('Target updated')}catch(x){toast(friendly(x))}}});
-document.addEventListener('input',e=>{if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(e.target.id==='try-q'){ui.tryQ=e.target.value;const r=document.getElementById('try-res');if(r)r.innerHTML=tryResults();return}if(e.target.id==='dg-cap'){const d=dgCur();if(d)d.cap=e.target.value;return}if(e.target.id==='pq'){ui.pq=e.target.value;pickRefresh();return}if(e.target.id==='q'){ui.q=e.target.value;document.getElementById('planlist').innerHTML=planList(filterPlans())}});
+document.addEventListener('input',e=>{if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(e.target.id==='try-q'){ui.tryQ=e.target.value;const r=document.getElementById('try-res');if(r)r.innerHTML=tryResults();return}if(e.target.id==='ros-q'){ui.rosQ=e.target.value;const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}if(e.target.id==='dg-cap'){const d=dgCur();if(d)d.cap=e.target.value;return}if(e.target.id==='pq'){ui.pq=e.target.value;pickRefresh();return}if(e.target.id==='q'){ui.q=e.target.value;document.getElementById('planlist').innerHTML=planList(filterPlans())}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lemail')act('send-link',{})});
 render();boot();
 
