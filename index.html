@@ -3675,11 +3675,11 @@ function tbDay(v){v=String(v||'').trim();if(/^\d{5}(\.\d+)?$/.test(v)){const d=n
   const m=v.match(TB_DATE);if(m){const y=m[3].length===2?2000+(+m[3]):+m[3];return `${y}-${String(+m[1]).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`}return gsDay(v)}
 function tbKick(v){v=String(v||'').trim();if(/^0?\.\d+$/.test(v)){let mins=Math.round(+v*1440),h=Math.floor(mins/60),mm=mins%60;const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(mm).padStart(2,'0')} ${ap}`}
   const m=v.match(/(\d{1,2}):(\d{2})\s*([AP])\.?\s*M/i);return m?`${+m[1]}:${m[2]} ${m[3].toUpperCase()}M`:''}
-const TB_COLS={day:/^date$/i,dow:/^day$/i,coach:/coach/i,kickoff:/kick|^time|start/i,league:/league|comp/i,team:/lobos|our team|^team$|club team/i,opponent:/opponent|^vs|versus|against/i,home:/home|h\/a/i,location:/location|field|venue|park|where/i};
+const TB_COLS={address:/address/i,day:/^date$/i,dow:/^day$/i,coach:/coach/i,kickoff:/kick|^time|start/i,league:/league|comp/i,team:/lobos|our team|^team$|club team/i,opponent:/opponent|^vs|versus|against/i,home:/home|h\/a/i,location:/location|field|venue|park|where/i};
 function tbRow(o){const day=tbDay(o.day);if(!day)return null;const ha=String(o.home||'').trim();
   const forfeit=/^forf/i.test(String(o.coach||'').trim())||/forf/i.test(o.status||'');
   return {day,kickoff:tbKick(o.kickoff),opponent:gsClean(o.opponent),home:/^home/i.test(ha)?true:/^away/i.test(ha)?false:null,location:gsClean(o.location),result:'',
-    status:forfeit?'Forfeit':'',teamText:gsClean(o.team),coach:forfeit?'':gsClean(o.coach),league:gsClean(o.league),check:!o.opponent||!/^(home|away)/i.test(ha)}}
+    status:forfeit?'Forfeit':'',address:gsClean(o.address||''),teamText:gsClean(o.team),coach:forfeit?'':gsClean(o.coach),league:gsClean(o.league),check:!o.opponent||!/^(home|away)/i.test(ha)}}
 // Cells separated by tabs (copied from Excel, Numbers or Google Sheets) with a header row.
 function tbParseCells(lines){let hi=-1,map=null;
   for(let i=0;i<lines.length&&i<15;i++){const c=lines[i];const m={};c.forEach((h,j)=>{const t=String(h).trim();for(const k in TB_COLS)if(m[k]==null&&TB_COLS[k].test(t)&&!(k==='home'&&/location/i.test(t))){m[k]=j;break}});
@@ -3766,6 +3766,7 @@ function impSetRows(rows){const d=ui.imp;d.map=d.map||{};d.sure=d.sure||{};
   rows.forEach(r=>{if(r.teamText==null&&d.team==='all')r.teamText=gsClean(r.ourName)||'Bayou City Lobos'});const seen=new Set(d.rows.map(r=>(r.teamText||'')+'|'+r.day+'|'+r.opponent.toLowerCase()));
   rows.forEach(r=>{if(r.teamText!=null&&d.map[r.teamText]==null){const g=impGuessTeam(r.teamText);d.map[r.teamText]=g.id;d.sure[r.teamText]=g.sure}});
   rows.forEach(r=>{const k=(r.teamText||'')+'|'+r.day+'|'+r.opponent.toLowerCase();if(seen.has(k))return;seen.add(k);const t=impTeamOf(d,r);r.dup=!!(t&&impDup(t,r));r.on=!r.dup&&r.status!=='Forfeit';d.rows.push(r)});
+  d.addr=d.addr||{};rows.forEach(r=>{const k=vkey(r.location);if(r.address&&k&&!d.addr[k])d.addr[k]=r.address});
   d.multi=d.rows.some(r=>r.teamText!=null);
   const km=k=>{const m=String(k||'').match(/(\d{1,2}):(\d{2})\s*([AP])/i);return m?String((+m[1]%12+(/p/i.test(m[3])?12:0))*60+(+m[2])).padStart(4,'0'):'9999'};
   d.rows.sort((a,b)=>(a.day+km(a.kickoff)).localeCompare(b.day+km(b.kickoff)));d.src=d.src||{};(d.rows).forEach(r=>{const k=vkey(r.location);if(!k||d.addr[k])return;const saved=venueAddr(r.location);if(saved){d.addr[k]=saved;d.src[k]='saved';return}const dir=fieldDir(r.location);if(dir){d.addr[k]=dir;d.src[k]='dir'}else d.addr[k]=''});
