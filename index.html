@@ -426,6 +426,53 @@ body.peek-open{overflow:hidden}
 .tscore{width:3.2em;text-align:center;font-size:1.1rem;padding:6px}.tdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
 .tstand{width:100%;border-collapse:collapse;font-size:.92rem}.tstand th,.tstand td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}.tstand td:nth-child(2),.tstand th:nth-child(2){text-align:left}
 .tchamp{background:#FFF6D6;color:#5C4300;border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:1.05rem}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0B1B3A;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(3,10,25,.22)}
+.tabbar .in{display:flex;max-width:640px;margin:0 auto}
+.tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#AEB9CC;font-size:.7rem;font-weight:700;padding:4px 0 2px;min-height:54px;position:relative;letter-spacing:.02em}
+.tab .ti{font-size:1.3rem;line-height:1;width:48px;height:30px;display:grid;place-items:center;border-radius:999px;transition:background .18s,transform .12s}
+.tab[aria-current="page"]{color:#C6FF3D}.tab[aria-current="page"] .ti{background:rgba(198,255,61,.18)}
+.tab:active .ti{transform:scale(.86)}
+.tab .tb{position:absolute;top:0;left:calc(50% + 6px);background:#E5484D;color:#fff;border-radius:999px;font-size:.65rem;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+body.hastabs main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.hastabs .toast,body.hastabs .pdfbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.moreopen{overflow:hidden}
+.hsignout{font-size:.9rem}
+.moresheet{position:fixed;inset:0;z-index:39;background:linear-gradient(160deg,#0B1B3A 0%,#13325F 100%);color:#fff;overflow:auto;animation:sheetin .22s ease}
+.morein{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+.morelogo .tklogo{font-size:1.9rem;--tek:#fff;--lab:#C6FF3D;--labhl:transparent}.morehi{color:#AEB9CC;margin:2px 0 14px}
+.morex{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:1.5rem;line-height:1}
+.moregrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (min-width:600px){.moregrid{grid-template-columns:repeat(3,1fr)}}
+.mtile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:16px 14px;color:#fff;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:122px;transition:transform .12s,background .15s}
+.mtile:hover{background:rgba(255,255,255,.12)}.mtile strong{font-size:1.15rem}
+.mtile .mi{width:44px;height:44px;border-radius:13px;background:#C6FF3D;color:#0B1B3A;display:grid;place-items:center;font-size:1.4rem;margin-bottom:8px}
+.mtile .mc{color:#C6FF3D;font-size:.84rem;font-weight:600;line-height:1.25}
+.morefoot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px}.morefoot a,.morefoot .link{color:#C9D3E3}
+@keyframes sheetin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tkhero{display:block;background:linear-gradient(135deg,#0B1B3A 0%,#17407A 100%);color:#fff;border-radius:20px;padding:18px 18px 16px;margin:2px 0 14px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(11,27,58,.25)}
+.tkhero::after{content:'';position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(198,255,61,.28),rgba(198,255,61,0) 70%)}
+.tkhero h2{color:#fff;font-size:1.95rem;position:relative;margin:0}.tkhero .hd{color:#C6FF3D;font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 2px;position:relative}
+.hstats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;position:relative}.hstat{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:12px;padding:6px 10px;font-size:.86rem}.hstat b{color:#C6FF3D;font-size:1.05rem;margin-right:2px}
+.hpend{background:rgba(229,72,77,.3)}
+.todaycard{padding-bottom:6px}
+.trow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;text-align:left;color:var(--ink);transition:transform .12s,background .15s;border-radius:6px}
+.trow:first-of-type{margin-top:8px}.trow:hover{background:var(--soft)}
+.trow .tic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:1.3rem;background:#0B1B3A;flex:0 0 auto}
+.trow .tt{flex:1;min-width:0;display:flex;flex-direction:column}.trow .tm{font-size:.78rem;font-weight:700;color:var(--go);text-transform:uppercase;letter-spacing:.04em}.trow strong{font-size:1.02rem}
+.chev{color:var(--muted);font-size:1.6rem;line-height:1}
+.hometile{background:#0B1B3A!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(11,27,58,.18)!important;border-radius:18px!important;min-height:124px!important;transition:transform .12s}
+.hometile .hti{width:44px;height:44px;border-radius:13px;background:#C6FF3D;display:grid;place-items:center;font-size:1.35rem;margin-bottom:8px}
+.hometile .hcnt{color:#C6FF3D;font-size:.84rem;font-weight:600;line-height:1.25}
+.evcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:0 2px 8px rgba(11,27,58,.06)}
+.evhead{display:flex;align-items:center;gap:12px}.evhead h3{margin:0}.evhead p{margin:0;color:var(--muted);font-size:.92rem}
+.evic{width:52px;height:52px;border-radius:15px;background:#0B1B3A;display:grid;place-items:center;font-size:1.6rem;flex:0 0 auto}
+.evbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.evbtn{background:var(--soft);border:0;border-radius:12px;padding:12px 8px;font-weight:700;color:var(--ink);transition:transform .12s}
+.btn,.chip,.hometile,.mtile,.trow,.campcard,.evbtn,.findrow,.tryarr{transition:transform .12s ease,background-color .15s ease}
+.btn:active,.chip:active,.hometile:active,.mtile:active,.trow:active,.campcard:active,.evbtn:active,.tryarr:active{transform:scale(.97)}
+main.viewin{animation:viewin .24s ease}
+@keyframes viewin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){main.viewin,.moresheet{animation:none}.btn:active,.chip:active,.hometile:active,.mtile:active,.trow:active,.campcard:active,.evbtn:active{transform:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hometile{background:#16305A!important}:root:not([data-theme="light"]) .trow .tic,:root:not([data-theme="light"]) .evic{background:#16305A}}
 .movesel{min-width:150px;max-width:220px;font-size:.9rem;padding:6px}
 .notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -3190,26 +3237,75 @@ function findResults(){const raw=String(ui.rosQ||'').trim();if(raw.length<2&&!/^
   return `<div class="findres">${ros.slice(0,25).map(r=>`<button class="findrow" data-act="reg-open" data-id="${r.id}"><strong>${esc(r.name)}</strong>${r.number?` <span class="muted">#${esc(r.number)}</span>`:''}<span class="small muted">${esc(tryTeamName(r.team))} · ${rst(r)}</span></button>`).join('')}
     ${tr.slice(0,15).map(p=>`<button class="findrow" data-act="try-open" data-id="${p.id}"><strong>${esc(p.name)}</strong><span class="small muted">Tryout · ${esc(p.age)}${p.gender?' '+esc(p.gender):''} · ${esc(tst(p))}</span></button>`).join('')}
     ${all>40?`<p class="small muted" style="margin:6px 0 0">Showing the first 40. Type more of the name.</p>`:''}</div>`}
-function homeView(){const name=(S.session.name||'Coach').split(' ')[0],t=todayISO();
-  const ss=S.trySessReady?[...(S.trySess||[])].sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts)):[];
-  const tonight=ss.filter(x=>x.day===t),next=tonight.length?null:ss.find(x=>x.day>t);
-  const sline=x=>{const here=S.tryouts.filter(p=>p.attended.includes(x.id)).length;return {here,all:here+sessWait(x).length}};
-  const tryCard=tonight.length?`<div class="card homenow"><div class="row between"><strong>\u{1F3AF} Tryouts today</strong>${tryLiveDot()}</div>
-      ${tonight.map(x=>{const c=sline(x);return `<button class="homesess" data-act="home-sess" data-v="${x.id}"><span><strong>${sessTime(x.starts)}</strong> · ${esc(sessGroups(x))}<br><span class="small muted">${esc(x.location||'')}</span></span><span class="homecnt"><strong>${c.here}</strong>/${c.all}<br><span class="small">checked in</span></span></button>`}).join('')}</div>`
-    :next?`<button class="card homenext" data-act="home-sess" data-v="${next.id}"><span class="small muted">Next tryout</span><br><strong>${sessDay(next)} · ${sessTime(next.starts)}</strong> · ${esc(sessGroups(next))}</button>`:'';
-  const pool=(S.tryouts||[]).filter(p=>p.status==='pool').length;
-  const tiles=[['try','\u{1F3AF}','Tryouts',pool?pool+' undecided':'Check-in and decisions'],['gameday','\u{1F3DF}️','Game day','Lineups and the board'],['camps','\u26FA','Camps',(()=>{const n=(S.camps||[]).filter(c=>campStatus(c)!=='past').length;return S.campReady?(n?n+' upcoming':'Camps and clinics'):'Not set up'})()],
-    ['roster','\u{1F465}','Roster',S.pending.length?S.pending.length+' waiting for approval':'Teams and players',S.pending.length],['plans','\u{1F4CB}','Plans','Session library'],
-    ['practices','⚽','Practices','Schedule and attendance'],['homework','\u{1F501}','Reps','Daily training reps'],['board','\u{1F3C6}','Leaderboard','Top players'],
-    ...(S.session.approver?[['settings','⚙️','Settings','Coaches and teams']]:[])].filter(x=>x[0]!=='try'||S.tryReady);
-  return `<h2 class="homehi">Hi ${esc(name)}</h2><p class="small muted" style="margin:-6px 0 12px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
-  ${findCard()}${tryCard}<div class="hometiles">${tiles.map(([v,ic,l,sub,n])=>`<button class="hometile" data-act="home-go" data-v="${v}"><span class="hti" aria-hidden="true">${ic}</span><strong>${l}</strong><span class="small muted">${esc(sub)}</span>${n?`<span class="mbadge">${n}</span>`:''}</button>`).join('')}</div>`}
+/* ===================== NEW LOOK: bottom bar, More sheet, Home, Events ===================== */
+function myTeamIds(){const s=S.session,all=S.teams.map(t=>t.id);if(!s||s.approver||s.allTeams)return all;const m=(S.teamCoaches||[]).filter(x=>x.coach_id===s.uid).map(x=>x.team_id);return m.length?m:all}
+const tMin=v=>{const m=String(v||'').match(/(\d{1,2})(?::(\d{2}))?\s*([ap])?/i);if(!m)return 9999;let h=+m[1]%12;if(/p/i.test(m[3]||''))h+=12;else if(!m[3]&&+m[1]<7)h+=12;return h*60+(+m[2]||0)};
+function campHereTxt(c,d){const ps=campersOf(c.id),n=ps.filter(p=>p.days.includes(d)).length;return `${n}/${ps.length} checked in`}
+function todayItems(day){const t=day||todayISO(),mine=new Set(myTeamIds()),out=[];
+  (S.trySessReady?(S.trySess||[]):[]).filter(x=>x.day===t).forEach(x=>{const here=S.tryouts.filter(p=>p.attended.includes(x.id)).length,all=here+sessWait(x).length;
+    out.push({m:tMin(sessTime(x.starts)),ic:'\u{1F3AF}',time:sessTime(x.starts),title:'Tryouts \u00B7 '+sessGroups(x),sub:`${here}/${all} checked in${x.location?' \u00B7 '+x.location:''}`,act:'home-sess',v:x.id})});
+  (S.campReady?S.camps:[]).filter(c=>campDays(c).includes(t)).forEach(c=>out.push({m:tMin(c.starts),ic:'\u26FA',time:c.starts||'All day',title:c.name,sub:campHereTxt(c,t)+(c.location?' \u00B7 '+c.location:''),act:'ev-camp',v:c.id}));
+  (S.lineups||[]).filter(l=>l.day===t&&mine.has(l.team)).forEach(l=>out.push({m:tMin(l.kickoff),ic:'\u{1F3DF}\uFE0F',time:l.kickoff||'Game',title:`${tryTeamName(l.team)} vs ${l.opponent||'TBD'}`,sub:l.location||'Game day',act:'today-game',v:l.id}));
+  (S.practices||[]).filter(p=>p.day===t&&mine.has(p.team)).forEach(p=>out.push({m:5000,ic:'\u26BD',time:'Practice',title:`${tryTeamName(p.team)}${p.title?' \u00B7 '+p.title:''}`,sub:p.status==='done'?'Done':(p.items.length?p.items.length+' activities planned':'No plan yet'),act:'today-prac',v:p.id}));
+  return out.sort((a,b)=>a.m-b.m)}
+function nextUp(){const t=todayISO(),mine=new Set(myTeamIds()),c=[];
+  (S.lineups||[]).filter(l=>l.day>t&&mine.has(l.team)).forEach(l=>c.push({d:l.day,m:tMin(l.kickoff),txt:`${tryTeamName(l.team)} vs ${l.opponent||'TBD'}${l.kickoff?' \u00B7 '+l.kickoff:''}`,ic:'\u{1F3DF}\uFE0F'}));
+  (S.practices||[]).filter(p=>p.day>t&&mine.has(p.team)).forEach(p=>c.push({d:p.day,m:5000,txt:`${tryTeamName(p.team)} practice`,ic:'\u26BD'}));
+  (S.trySessReady?(S.trySess||[]):[]).filter(x=>x.day>t).forEach(x=>c.push({d:x.day,m:tMin(sessTime(x.starts)),txt:`Tryouts \u00B7 ${sessGroups(x)}`,ic:'\u{1F3AF}'}));
+  (S.campReady?S.camps:[]).filter(x=>x.start>t).forEach(x=>c.push({d:x.start,m:tMin(x.starts),txt:x.name,ic:'\u26FA'}));
+  return c.sort((a,b)=>a.d.localeCompare(b.d)||a.m-b.m)[0]||null}
+function nextGameTxt(){const t=todayISO(),mine=new Set(myTeamIds()),g=(S.lineups||[]).filter(l=>l.day>=t&&mine.has(l.team)).sort((a,b)=>a.day.localeCompare(b.day)||tMin(a.kickoff)-tMin(b.kickoff))[0];
+  return g?`${g.day===t?'Today':dayTxt(g.day,{weekday:'short'})}${g.kickoff?' '+g.kickoff:''} \u00B7 ${tryTeamName(g.team)}`:'No games scheduled'}
+function nextPracTxt(){const t=todayISO(),mine=new Set(myTeamIds()),p=(S.practices||[]).filter(x=>x.day>=t&&mine.has(x.team)).sort((a,b)=>a.day.localeCompare(b.day))[0];
+  return p?`${p.day===t?'Today':dayTxt(p.day,{weekday:'short',month:'short',day:'numeric'})} \u00B7 ${tryTeamName(p.team)}`:'Nothing planned yet'}
+function tryTileTxt(){if(!S.tryReady)return 'Not set up';const t=todayISO(),s=(S.trySessReady?(S.trySess||[]):[]).filter(x=>x.day===t);
+  if(s.length)return `Session today ${sessTime(s[0].starts)}`;const u=S.tryouts.filter(p=>p.status==='pool').length;return u?u+' undecided':'Check-in and decisions'}
+function campTileTxt(){if(!S.campReady)return 'Not set up';const t=todayISO(),now=S.camps.find(c=>campDays(c).includes(t));if(now)return `${now.name} \u00B7 ${campHereTxt(now,t)}`;
+  const n=S.camps.filter(c=>c.start>t).length;return n?n+' upcoming':'Camps and clinics'}
+function coachTiles(){const pend=S.pending.length,kids=(S.roster||[]).filter(r=>r.active).length;
+  return [['try','\u{1F3AF}','Tryouts',tryTileTxt()],['camps','\u26FA','Camps',campTileTxt()],['gameday','\u{1F3DF}\uFE0F','Game day',nextGameTxt()],['practices','\u26BD','Practices',nextPracTxt()],
+    ['roster','\u{1F465}','Roster',pend?pend+' waiting for approval':kids+' players',pend],['plans','\u{1F4CB}','Plans',(S.plans||[]).length+' session plans'],['homework','\u{1F501}','Reps','Daily training reps'],['board','\u{1F3C6}','Leaderboard','Top players this week'],
+    ...(S.session.approver?[['settings','\u2699\uFE0F','Settings','Coaches and teams']]:[])].filter(x=>x[0]!=='try'||S.tryReady)}
+function homeView(){const name=(S.session.name||'Coach').split(' ')[0],items=todayItems(),nx=items.length?null:nextUp(),hr=new Date().getHours();
+  const hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',kids=(S.roster||[]).filter(r=>r.active).length,wk=addDays(todayISO(),7),games=(S.lineups||[]).filter(l=>l.day>=todayISO()&&l.day<=wk&&myTeamIds().includes(l.team)).length;
+  return `<section class="tkhero"><p class="hd">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${hi}, ${esc(name)}</h2>
+    <div class="hstats"><span class="hstat"><b>${items.length}</b> today</span><span class="hstat"><b>${games}</b> game${games===1?'':'s'} this week</span><span class="hstat"><b>${kids}</b> players</span>${S.pending.length?`<button class="hstat hpend" data-act="home-go" data-v="roster"><b>${S.pending.length}</b> waiting</button>`:''}</div></section>
+  <div class="card todaycard"><div class="row between"><h3 style="margin:0">Today</h3>${items.length?`<span class="small muted">${items.length} thing${items.length===1?'':'s'}</span>`:''}</div>
+    ${items.length?items.map(it=>`<button class="trow" data-act="${it.act}" data-v="${it.v}" data-id="${it.v}"${it.view?` data-view="${it.view}"`:''}><span class="tic" aria-hidden="true">${it.ic}</span><span class="tt"><span class="tm">${esc(it.time)}</span><strong>${esc(it.title)}</strong><span class="small muted">${esc(it.sub)}</span></span><span class="chev" aria-hidden="true">\u203A</span></button>`).join('')
+      :`<p class="muted" style="margin:8px 0 0">Nothing on the schedule today.${nx?`<br><span class="small">Next up: ${nx.ic} <strong>${esc(dayTxt(nx.d))}</strong> \u00B7 ${esc(nx.txt)}</span>`:''}</p>`}</div>
+  ${findCard()}
+  <div class="hometiles">${coachTiles().map(([v,ic,l,sub,n])=>`<button class="hometile" data-act="home-go" data-v="${v}"><span class="hti" aria-hidden="true">${ic}</span><strong>${l}</strong><span class="hcnt">${esc(sub)}</span>${n?`<span class="mbadge">${n}</span>`:''}</button>`).join('')}</div>`}
+function eventsView(){const t=todayISO(),ss=S.trySessReady?(S.trySess||[]).slice().sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts)):[],todayS=ss.filter(x=>x.day===t),nextS=ss.find(x=>x.day>t);
+  const und=S.tryReady?S.tryouts.filter(p=>p.status==='pool'&&!isNoShow(p)).length:0,ns=S.tryReady?S.tryouts.filter(isNoShow).length:0,acc=S.tryReady?S.tryouts.filter(p=>p.status==='placed').length:0;
+  const camps=S.campReady?S.camps.filter(c=>c.end>=t).sort((a,b)=>a.start.localeCompare(b.start)):[];
+  return `<section class="tkhero"><p class="hd">Tryouts and camps</p><h2>Events</h2><div class="hstats"><span class="hstat"><b>${todayS.length+camps.filter(c=>campDays(c).includes(t)).length}</b> today</span><span class="hstat"><b>${camps.length}</b> camp${camps.length===1?'':'s'} coming</span></div></section>
+  <div class="evcard"><div class="evhead"><span class="evic">\u{1F3AF}</span><div><h3>Tryouts</h3><p>${S.tryReady?`${und} undecided \u00B7 ${acc} accepted${ns?' \u00B7 '+ns+' no-show'+(ns===1?'':'s'):''}`:'Not set up yet'}</p></div></div>
+    ${todayS.map(x=>{const here=S.tryouts.filter(p=>p.attended.includes(x.id)).length,all=here+sessWait(x).length;return `<button class="trow" data-act="home-sess" data-v="${x.id}"><span class="tic">\u2705</span><span class="tt"><span class="tm">Today ${sessTime(x.starts)}</span><strong>${esc(sessGroups(x))}</strong><span class="small muted">${here}/${all} checked in</span></span><span class="chev">\u203A</span></button>`}).join('')}
+    ${!todayS.length&&nextS?`<p class="small muted" style="margin:6px 0">Next session: <strong>${esc(sessDay(nextS))} ${sessTime(nextS.starts)}</strong> \u00B7 ${esc(sessGroups(nextS))}</p>`:''}
+    ${S.tryReady?`<div class="evbtns">${[['check','\u2705 Check-in'],['decide','\u2696\uFE0F Decisions'],['noshow','\u{1F6AB} No-shows'],['plans','\u{1F4CB} Plans']].map(([v,l])=>`<button class="evbtn" data-act="ev-try" data-v="${v}">${l}</button>`).join('')}</div>`:''}</div>
+  <div class="evcard"><div class="evhead"><span class="evic">\u26FA</span><div><h3>Camps & clinics</h3><p>${S.campReady?(camps.length?camps.length+' upcoming or running':'Nothing scheduled'):'Not set up yet'}</p></div></div>
+    ${camps.slice(0,4).map(c=>{const on=campDays(c).includes(t);return `<button class="trow" data-act="ev-camp" data-v="${c.id}" data-id="${c.id}"><span class="tic">${c.kind==='clinic'?'\u{1F3AF}':'\u26FA'}</span><span class="tt"><span class="tm">${on?'Happening now':esc(campWhen(c))}</span><strong>${esc(c.name)}</strong><span class="small muted">${on?campHereTxt(c,t):campersOf(c.id).length+' signed up'}</span></span><span class="chev">\u203A</span></button>`}).join('')}
+    ${S.campReady?`<div class="evbtns"><button class="evbtn" data-act="ev-camp" data-v="">All camps</button><button class="evbtn" data-act="ev-camp" data-v="new">+ New camp or clinic</button></div>`:''}</div>`}
+function coachTabs(){const v=ui.view,ev=v==='events'||v==='camps'||(v==='squad'&&ui.sqSec==='try'),more=['plans','homework','board','settings'].includes(v);
+  return [['home','Home','\u{1F3E0}',0,v==='home'],['squad','Squad','\u{1F465}',S.pending.length,v==='squad'&&!ev],['practices','Practice','\u26BD',0,v==='practices'],['gameday','Games','\u{1F3DF}\uFE0F',0,v==='gameday'],['events','Events','\u{1F3AF}',0,ev],['more','More','\u2630',0,more||ui.more]]}
+function familyTabs(){return [['today','Today','\u2600\uFE0F'],['games','Games','\u{1F3DF}\uFE0F'],['board','Board','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']].map(x=>[...x,0,ui.view===x[0]])}
+function tabbar(){const T=S.session.role==='coach'?coachTabs():familyTabs();
+  return `<nav class="tabbar" aria-label="Main"><div class="in">${T.map(([v,l,ic,n,on])=>`<button class="tab" data-act="tab" data-v="${v}" ${on&&!(ui.more&&v!=='more')?'aria-current="page"':''}><span class="ti" aria-hidden="true">${ic}</span><span>${l}</span>${n?`<span class="tb">${n}</span>`:''}</button>`).join('')}</div></nav>`}
+function moreSheet(){if(!ui.more||S.session.role!=='coach')return '';
+  const items=[['plans','\u{1F4CB}','Plans',(S.plans||[]).length+' session plans'],['homework','\u{1F501}','Reps','Daily training reps'],['board','\u{1F3C6}','Leaderboard','Top players this week'],
+    ['camps','\u26FA','Camps',campTileTxt()],['try','\u{1F3AF}','Tryouts',tryTileTxt()],['roster','\u{1F465}','Roster',S.pending.length?S.pending.length+' waiting for approval':(S.roster||[]).filter(r=>r.active).length+' players'],
+    ...(S.session.approver?[['settings','\u2699\uFE0F','Settings','Coaches and teams']]:[])];
+  return `<div class="moresheet" role="dialog" aria-modal="true" aria-label="More"><div class="morein"><div class="row between"><span class="morelogo">${TKLOGO}</span><button class="morex" data-act="tab" data-v="more" aria-label="Close">\u00D7</button></div>
+    <p class="morehi">Coach ${esc(S.session.name||'')}</p>
+    <div class="moregrid">${items.map(([v,ic,l,sub])=>`<button class="mtile" data-act="home-go" data-v="${v}"><span class="mi" aria-hidden="true">${ic}</span><strong>${l}</strong><span class="mc">${esc(sub)}</span></button>`).join('')}</div>
+    <div class="morefoot"><a href="privacy.html" target="_blank" rel="noopener">Privacy note</a><button class="link" data-act="logout">\u21AA\uFE0F Sign out</button></div></div></div>`}
+
 function header(){
   const s=S.session;let sub='',sw='';
   if(s.role==='coach')sub='Coach '+esc(s.name);
   else{const c=S.children.find(c=>c.id===ui.child);sub=c?esc(c.name)+', '+esc((team(c.status==='active'?c.team:c.req)||{}).name||''):esc(s.email);
     if(S.children.length>1)sw=`<div class="chips kids" role="group" aria-label="Player">${S.children.map(c=>`<button class="chip" data-act="child" data-v="${c.id}" aria-pressed="${c.id===ui.child}">${esc(c.name)}</button>`).join('')}</div>`}
-  return `<header class="top"><div class="wrap"><div class="ttl"><h1>${s.role==='coach'?`<button class="homelogo" data-act="nav" data-v="home" aria-label="TekLab home">${TKLOGO}</button>`:TKLOGO}</h1><p class="sub">${sub}</p></div>${nav()}</div>${sw?`<div class="wrap kidsrow">${sw}</div>`:''}</header>`;
+  return `<header class="top"><div class="wrap"><div class="ttl"><h1>${s.role==='coach'?`<button class="homelogo" data-act="nav" data-v="home" aria-label="TekLab home">${TKLOGO}</button>`:TKLOGO}</h1><p class="sub">${sub}</p></div>${s.role==='coach'?'':'<button class="link small hsignout" data-act="logout">Sign out</button>'}</div>${sw?`<div class="wrap kidsrow">${sw}</div>`:''}</header>`;
 }
 /* Main menu: one dropdown button in the header, the same on phone, iPad and computer. */
 function navTabs(){return S.session.role==='coach'?[['home','Home','\u{1F3E0}'],['plans','Plans','\u{1F4CB}'],['practices','Practices','\u26BD'],['gameday','Game day','\u{1F3DF}\uFE0F'],['camps','Camps','\u26FA'],['homework','Reps','\u{1F501}'],['squad','Squad','\u{1F465}',S.pending.length],['board','Leaderboard','\u{1F3C6}'],...(S.session.approver?[['settings','Settings','\u2699\uFE0F']]:[])]
@@ -3239,13 +3335,13 @@ function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePo
   if(!S.session){app.innerHTML=loginView();return}
   const coach=S.session.role==='coach';
   if(!coach){if(!S.guardian){app.innerHTML=consentView();return}if(!S.children.length){app.innerHTML=firstChildView();return}}
-  const views=coach?{home:homeView,plans:plansView,practices:practicesView,gameday:gamedayView,camps:campsView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsView}:{today:todayView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
-  if(!views[ui.view])ui.view=Object.keys(views)[0];
+  const views=coach?{events:eventsView,home:homeView,plans:plansView,practices:practicesView,gameday:gamedayView,camps:campsView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsView}:{today:todayView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
+  if(!views[ui.view])ui.view=coach?'home':Object.keys(views)[0];
   let body=null;
   if(coach&&ui.view==='plans'&&!S.plans.length&&!ui.edit)body=starterView();
   if(!coach&&ui.view!=='family'){const c=S.children.find(c=>c.id===ui.child);if(!c||c.status!=='active')body=pendingView(c)}
   const keepX=lastRenderView===ui.view?[...app.querySelectorAll('.chips')].map(el=>[el.getAttribute('aria-label')||'',el.scrollLeft]):[];
-  app.innerHTML=header()+`<main>${body||views[ui.view]()}</main>`;lastRenderView=ui.view;restoreChips(app,keepX);
+  const fresh=lastRenderView!==ui.view;app.innerHTML=header()+`<main class="${fresh?'viewin':''}">${body||views[ui.view]()}</main>`+tabbar()+moreSheet();document.body.classList.add('hastabs');document.body.classList.toggle('moreopen',!!ui.more);lastRenderView=ui.view;restoreChips(app,keepX);
 }
 const err=(m,id='err')=>{const e=document.getElementById(id);if(e)e.textContent=m};
 const val=id=>(document.getElementById(id)?.value||'').trim();
@@ -4926,10 +5022,20 @@ async function act(a,ds){
     case 'oauth':{const {error}=await sb.auth.signInWithOAuth({provider:ds.v,options:{redirectTo:location.origin+location.pathname}});if(error)err(friendly(error));break;}
     case 'logout':await sb.auth.signOut();resetState();BOOT.state='ready';render();break;
     case 'menu':{const m=document.querySelector('.menu');if(m){const o=!m.classList.contains('open');menuClose();if(o){m.classList.add('open');m.querySelector('.menubtn').setAttribute('aria-expanded','true');const f=m.querySelector('.menulist [aria-current]')||m.querySelector('.menulist button');if(f)f.focus({preventScroll:true})}}break;}
-    case 'home-go':{const v=ds.v;ui.plan=null;ui.edit=null;ui.scan=null;ui.practice=null;ui.pedit=null;ui.draft=null;ui.tryRep=null;ui.tryForm=null;ui.tryImp=null;
+    case 'home-go':{const v=ds.v;ui.more=false;ui.plan=null;ui.edit=null;ui.scan=null;ui.practice=null;ui.pedit=null;ui.draft=null;ui.tryRep=null;ui.tryForm=null;ui.tryImp=null;
       if(v==='try'){ui.view='squad';ui.sqSec='try';ui.trySub='check'}else if(v==='roster'){ui.view='squad';ui.sqSec='teams';ui.sqAll=true}else ui.view=v;render();window.scrollTo(0,0);break;}
-    case 'home-sess':ui.view='squad';ui.sqSec='try';ui.trySub='check';ui.tryRep=null;ui.tryForm=null;ui.tryImp=null;ui.trySess=ds.v;render();window.scrollTo(0,0);break;
-    case 'nav':ui.view=ds.v;ui.plan=null;ui.edit=null;ui.scan=null;ui.prefill=null;ui.dg=null;ui.practice=null;ui.pedit=null;ui.draft=null;render();window.scrollTo(0,0);break;
+    case 'home-sess':ui.more=false;ui.view='squad';ui.sqSec='try';ui.trySub='check';ui.tryRep=null;ui.tryForm=null;ui.tryImp=null;ui.trySess=ds.v;render();window.scrollTo(0,0);break;
+    case 'tab':{const v=ds.v;if(v==='more'){ui.more=!ui.more;render();break}ui.more=false;
+      if(v==='squad'&&ui.view==='squad'&&ui.sqSec==='try')ui.sqSec='teams';else if(v==='squad'&&ui.sqSec==='try')ui.sqSec='teams';
+      if(v===ui.view&&v==='home'){window.scrollTo({top:0,behavior:'smooth'});break}
+      return act('nav',{v});}
+    case 'ev-try':ui.more=false;ui.view='squad';ui.sqSec='try';ui.trySub=ds.v;ui.tryRep=null;ui.tryForm=null;ui.tryImp=null;render();window.scrollTo(0,0);break;
+    case 'ev-camp':{ui.more=false;ui.view='camps';ui.campForm=null;ui.tour=null;ui.camperForm=null;ui.campImp=null;ui.campQ='';
+      if(ds.v==='new'){ui.camp=null;ui.campForm={kind:'camp',gender:'All',open:true}}else if(ds.v){const c=campOf(ds.v);ui.camp=ds.v;ui.campDay=null;ui.campSub=c&&campDays(c).includes(todayISO())?'checkin':null}else ui.camp=null;
+      render();window.scrollTo(0,0);break;}
+    case 'today-game':ui.more=false;ui.view='gameday';ui.lu=null;ui.luView=ds.v;render();window.scrollTo(0,0);break;
+    case 'today-prac':ui.more=false;ui.view='practices';ui.pedit=null;ui.practice=ds.v;ui.doneOpen=false;render();window.scrollTo(0,0);break;
+    case 'nav':ui.more=false;ui.view=ds.v;ui.plan=null;ui.edit=null;ui.scan=null;ui.prefill=null;ui.dg=null;ui.practice=null;ui.pedit=null;ui.draft=null;render();window.scrollTo(0,0);break;
     case 'board-scope':ui.boardScope=ds.v;render();break;
     case 'theme':ui.theme=ds.v;render();break;
     case 'band':ui.band=ds.v;render();break;
@@ -5046,6 +5152,7 @@ function navLayers(){const L=[];if(!S.session)return L;const v=ui.view;
   if(v==='plans'){if(ui.plan)L.push('plan');if(ui.scan)L.push('scan');if(ui.edit)L.push('edit');if(ui.edit&&ui.dg&&ui.dg.cur!==null&&ui.dg.cur!==undefined)L.push('dg')}
   else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek');if(ui.notePop||ui.rosPop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
   else if(v==='camps'){if(ui.camperPop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
+  if(ui.more)L.push('more');
   else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
   else if(v==='gameday'){if(ui.tb)L.push('tb');if(ui.luView)L.push('luView');if(ui.lu)L.push('lu');if(ui.st)L.push('st');if(ui.imp)L.push('imp')}
   return L}
@@ -5064,6 +5171,7 @@ async function navBack(){
     case 'plan':return act('back',{});
     case 'peek':ui.peek=null;peekDraw();return;
     case 'notepop':return act('note-pop-close',{});
+    case 'more':ui.more=false;render();return;
     case 'bibpop':return act('bib-cancel',{});
     case 'pedit':if(confirm(NAV_LEAVE))await act('practice-cancel',{});return;
     case 'practice':return act('practice-back',{});
@@ -5079,7 +5187,7 @@ async function navBack(){
   }}
 addEventListener('popstate',async()=>{if(navSkip){navSkip--;return}
   navDepth=Math.max(0,navDepth-1);try{await navBack()}finally{setTimeout(navSync,0)}});
-document.addEventListener('keydown',e=>{if(ui.bibPop&&e.key==='Enter'&&e.target.id==='bib-in'){e.preventDefault();act('bib-save',{});return}if(ui.bibPop&&e.key==='Escape'){act('bib-cancel',{});return}if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&(ui.notePop||ui.rosPop||ui.camperPop))act('note-pop-close',{})});
+document.addEventListener('keydown',e=>{if(ui.more&&e.key==='Escape'){ui.more=false;render();return}if(ui.bibPop&&e.key==='Enter'&&e.target.id==='bib-in'){e.preventDefault();act('bib-save',{});return}if(ui.bibPop&&e.key==='Escape'){act('bib-cancel',{});return}if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&(ui.notePop||ui.rosPop||ui.camperPop))act('note-pop-close',{})});
 document.addEventListener('click',e=>{const bg=e.target.closest('[data-bg]');if(bg&&e.target!==bg)if(!e.target.closest('.peeksheet [data-act]'))return;
   const el=e.target.closest('[data-act]');if(el){e.preventDefault();if(el.dataset.act.startsWith('dg-'))return dgAct(el.dataset.act,el.dataset);act(el.dataset.act,el.dataset)}});
 document.addEventListener('change',async e=>{const el=e.target;
