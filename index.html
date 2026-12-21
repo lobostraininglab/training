@@ -417,6 +417,15 @@ body.peek-open{overflow:hidden}
 .findres{display:flex;flex-direction:column;margin-top:6px}
 .findrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;font:inherit;color:var(--ink);cursor:pointer}
 .findrow .small{flex-basis:100%}.findrow:hover{background:var(--soft)}
+.campcard{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.campname{font-size:1.15rem}
+.campcnt{text-align:center;font-size:1.3rem;line-height:1.1}.campcnt .small{font-size:.75rem}.rtag.livetag{background:var(--go-soft);color:var(--ink)}
+.tteam{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0}.tteam .tname{font-weight:700;font-size:1.05rem;border:0;background:transparent;padding:4px 0;max-width:60%}
+.tplayers{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:.9rem}
+.tchip button{border:0;background:none;font-size:1.05rem;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
+.tgame{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.tgame.done{opacity:.85}.tg-t{flex:1 1 90px;font-weight:600}
+.tscore{width:3.2em;text-align:center;font-size:1.1rem;padding:6px}.tdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.tstand{width:100%;border-collapse:collapse;font-size:.92rem}.tstand th,.tstand td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}.tstand td:nth-child(2),.tstand th:nth-child(2){text-align:left}
+.tchamp{background:#FFF6D6;color:#5C4300;border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:1.05rem}
 .movesel{min-width:150px;max-width:220px;font-size:.9rem;padding:6px}
 .notepop .peeksheet{max-width:560px}.notepop .notepanel{margin:6px 0 0}
 .peek{position:fixed;inset:0;z-index:70;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -1622,6 +1631,7 @@ S={teams:[],coaches:[],plans:[],drills:[],homework:{},players:[],pending:[],invi
 let BOOT={state:'loading',msg:''};
 const JOIN_KEY='lobos-join';
 const PUB_TRY=new URLSearchParams(location.search).has('tryout');
+const PUB_CAMP=!PUB_TRY&&new URLSearchParams(location.search).has('camp');
 (function(){const j=new URLSearchParams(location.search).get('join');if(j){try{localStorage.setItem(JOIN_KEY,j.toUpperCase().trim())}catch(e){}}})();
 function joinCode(){try{return localStorage.getItem(JOIN_KEY)||''}catch(e){return ''}}
 function clearJoin(){try{localStorage.removeItem(JOIN_KEY)}catch(e){}}
@@ -1637,6 +1647,7 @@ const PRIVACY_HTML=`<h3>Privacy note for parents and guardians</h3>
 <p><strong>Approval.</strong> A new player only appears on a roster once a club coach approves them.</p>
 <p><strong>Older players.</strong> At the club\u2019s discretion, players 13 and over may get their own login. You keep full access and can turn it off at any time.</p>
 <p><strong>Tryouts.</strong> When you sign up for a tryout we store your child\u2019s first name and last initial, date of birth (used to set the age group under the August 1 cutoff), boys or girls, and the sessions you pick, plus your name, email and phone so the club can reach you. At the tryout, coaches record check-in time, a pinnie number, evaluation notes and the result. Only club coaches and staff see tryout information. It is never shown to other families.</p>
+<p><strong>Camps and clinics.</strong> When you sign your child up for a camp or clinic we store their first name and last initial, date of birth, boys or girls, and any note you add, plus your name, email and phone. Coaches record daily check-ins, groups, notes and tournament teams. Only club coaches see this.</p>
 <p><strong>Your choices.</strong> You can correct your child\u2019s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, or tryout information for a child who does not join the club, contact the club.</p>
 <p><strong>Changes.</strong> We\u2019ll update this note as TekLab grows. If we start collecting new information about your child, or use it in a new way, we\u2019ll tell families before that change takes effect.</p>`;
 
@@ -1659,12 +1670,13 @@ function setHomework(rows){S.homework={};rows.forEach(r=>(S.homework[r.team_id]=
 let loadingUid=null;
 async function boot(){
   if(PUB_TRY&&sb){BOOT.state='loading';render();return pubTryLoad()}
+  if(PUB_CAMP&&sb){BOOT.state='loading';render();return pubCampLoad()}
   if(!sb){BOOT={state:'error',msg:'The sign-in service didn\u2019t load. Check your connection and refresh the page.'};return render()}
   try{const {data}=await sb.auth.getSession();
     if(data&&data.session)await loadForUser(data.session.user);else{BOOT.state='ready';render()}}
   catch(e){BOOT={state:'error',msg:friendly(e)};render()}
 }
-if(sb&&!PUB_TRY)sb.auth.onAuthStateChange((ev,session)=>{
+if(sb&&!PUB_TRY&&!PUB_CAMP)sb.auth.onAuthStateChange((ev,session)=>{
   if(ev==='SIGNED_IN'&&session&&(!S.session||S.session.uid!==session.user.id))setTimeout(()=>loadForUser(session.user),0);
   if(ev==='SIGNED_OUT'){resetState();BOOT.state='ready';render()}
 });
@@ -1712,6 +1724,7 @@ async function loadCoachData(){
   S.venues={};try{const {data,error}=await sb.from('venues').select('name,address');if(!error)S.venueNames={};(data||[]).forEach(v=>{S.venues[vkey(v.name)]=v.address;S.venueNames[vkey(v.name)]=v.name})}catch(e){}
   // Assessments need step 16.
   S.notesReady=false;S.notes=[];try{const {data,error}=await sb.from('player_notes').select('*').order('created_at');if(!error){S.notesReady=true;S.notes=data||[]}}catch(e){}
+  await campLoad();
   // Tryouts need step 15.
   S.tryReady=false;S.tryouts=[];try{const {data,error}=await sb.from('tryouts').select('*').order('created_at');if(!error){S.tryReady=true;S.tryouts=(data||[]).map(mapTry);
     // Step 18 adds who checked in and when, plus live updates.
@@ -2019,13 +2032,13 @@ function rosterMatch(p,t){const claimed=new Set(S.players.filter(x=>x.id!==p.id&
   return S.roster.find(r=>r.team===t&&r.name.toLowerCase()===String(p.name).toLowerCase()&&!claimed.has(r.id))||null}
 /* ----- Coach assessments: several coaches can weigh in on a tryout player or a roster kid ----- */
 const NOTE_TAGS=[['up','⬆ Move up'],['stay','✔ Right level'],['down','⬇ Move down']];
-const notesFor=(k,id)=>(S.notes||[]).filter(n=>k==='t'?n.tryout_id===id:n.roster_id===id);
+const notesFor=(k,id)=>(S.notes||[]).filter(n=>k==='t'?n.tryout_id===id:k==='c'?n.camper_id===id:n.roster_id===id);
 function noteFlag(k,id){const ns=notesFor(k,id);if(!ns.length)return '';const c={up:0,stay:0,down:0};ns.forEach(n=>{if(n.tag)c[n.tag]++});
   const top=c.up>c.down&&c.up>=c.stay?'up':c.down>c.up&&c.down>=c.stay?'down':'';
   return `${top?`<span class="nflag ${top}">${top==='up'?'⬆ Move up':'⬇ Move down'}${c[top]>1?' ('+c[top]+')':''}</span>`:''}`}
 function noteBtn(k,id){if(!S.notesReady)return '';const n=notesFor(k,id).length,open=ui.noteOpen===k+':'+id;
   return `<button class="link notebtn" data-act="note-open" data-v="${k}:${id}" aria-expanded="${open}">${open?'Hide notes':n?`Notes (${n})`:'Add note'}</button>`}
-function notePanel(k,id,inPop){if(!S.notesReady||ui.noteOpen!==k+':'+id||((ui.notePop||ui.rosPop)&&!inPop))return '';const ns=notesFor(k,id),d=ui.noteDraft||{};
+function notePanel(k,id,inPop){if(!S.notesReady||ui.noteOpen!==k+':'+id||((ui.notePop||ui.rosPop||ui.camperPop)&&!inPop))return '';const ns=notesFor(k,id),d=ui.noteDraft||{};
   const c={up:0,stay:0,down:0};ns.forEach(n=>{if(n.tag)c[n.tag]++});
   return `<div class="notepanel">${ns.length?`<p class="small muted" style="margin:0 0 6px">${NOTE_TAGS.filter(([t])=>c[t]).map(([t,l])=>`${c[t]} ${l.replace(/^\S+ /,'').toLowerCase()}`).join(', ')||'Comments only'}</p>
     ${ns.map(n=>`<div class="noteitem"><div class="row between"><span><strong>${esc(coachName(n.coach_id)||'Coach')}</strong> ${n.created_at?`<span class="small muted">${esc(fmtDay(String(n.created_at).slice(0,10)))}</span>`:''}</span>
@@ -2930,6 +2943,240 @@ Coach Jason`}
 function inviteMailto(i){return 'mailto:'+i.email+'?subject='+encodeURIComponent('Your TekLab coach login (Bayou City Lobos)')+'&body='+encodeURIComponent(inviteText(i))}
 
 /* ----- Home: big buttons to the main parts of the app, plus today's tryout if there is one ----- */
+/* ===================== CAMPS & CLINICS (step 31) ===================== */
+const mapCamp=r=>({id:r.id,name:r.name,kind:r.kind||'camp',start:r.start_day,end:r.end_day||r.start_day,starts:r.starts||'',ends:r.ends||'',location:r.location||'',address:r.address||'',amin:r.age_min==null?null:+r.age_min,amax:r.age_max==null?null:+r.age_max,gender:r.gender||'All',cap:r.capacity==null?null:+r.capacity,notes:r.notes||'',open:r.open!==false});
+const mapCamper=r=>({id:r.id,camp:r.camp_id,name:r.name,age:r.age_group||'',gender:r.gender||'',dob:r.birth_date||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',notes:r.notes||'',source:r.source||'coach',group:r.group_id||null,days:Array.isArray(r.days)?r.days:[],bib:r.bib==null?null:+r.bib,created:r.created_at||''});
+const mapCGroup=r=>({id:r.id,camp:r.camp_id,name:r.name,coach:r.coach||'',sort:r.sort||0});
+const mapTour=r=>({id:r.id,camp:r.camp_id,name:r.name,format:r.format||'rr_final',day:r.day||''});
+const mapTTeam=r=>({id:r.id,tour:r.tourney_id,name:r.name,color:r.color||'',players:Array.isArray(r.players)?r.players:[],sort:r.sort||0});
+const mapTGame=r=>({id:r.id,tour:r.tourney_id,stage:r.stage||'group',round:r.round||1,slot:r.slot||0,home:r.home||null,away:r.away||null,hs:r.home_score==null?null:+r.home_score,as:r.away_score==null?null:+r.away_score,winner:r.winner||null});
+async function campLoad(){S.campReady=false;S.camps=[];S.campers=[];S.cgroups=[];S.ctours=[];S.cteams=[];S.cgames=[];
+  try{const r=await sb.from('camps').select('*').order('start_day',{ascending:false});if(r.error)return;S.campReady=true;S.camps=(r.data||[]).map(mapCamp);
+    const safe=async p=>{try{const x=await p;return x&&!x.error?(x.data||[]):[]}catch(e){return []}};
+    const [a,b,c,d,e,f]=await Promise.all([all(()=>sb.from('camp_campers').select('*').order('created_at')).catch(()=>[]),safe(sb.from('camp_groups').select('*').order('sort')),safe(sb.from('camp_tourneys').select('*').order('created_at')),
+      safe(sb.from('camp_tteams').select('*').order('sort')),all(()=>sb.from('camp_tgames').select('*').order('round')).catch(()=>[]),safe(sb.from('camp_notes').select('*').order('created_at'))]);
+    S.campers=a.map(mapCamper);S.cgroups=b.map(mapCGroup);S.ctours=c.map(mapTour);S.cteams=d.map(mapTTeam);S.cgames=e.map(mapTGame);
+    S.notes=(S.notes||[]).filter(n=>n._t!=='camp_notes').concat(f.map(n=>({...n,_t:'camp_notes'})))}catch(e){S.campReady=false}}
+const campOf=id=>(S.camps||[]).find(c=>c.id===id);
+const campersOf=cid=>(S.campers||[]).filter(p=>p.camp===cid);
+const cgroupsOf=cid=>(S.cgroups||[]).filter(g=>g.camp===cid).sort((a,b)=>a.sort-b.sort||a.name.localeCompare(b.name));
+const cgroupName=id=>((S.cgroups||[]).find(g=>g.id===id)||{}).name||'';
+const dayTxt=(iso,o)=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',o||{weekday:'short',month:'short',day:'numeric'}):'';
+function campDays(c){const out=[];if(!c||!c.start)return out;let d=new Date(c.start+'T12:00:00');const e=new Date((c.end||c.start)+'T12:00:00');let n=0;
+  while(d<=e&&n<31){out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);d.setDate(d.getDate()+1);n++}return out}
+function campDay(c){const ds=campDays(c);if(ui.campDay&&ds.includes(ui.campDay))return ui.campDay;const t=todayISO();return ds.includes(t)?t:t<ds[0]?ds[0]:ds[ds.length-1]||t}
+function campWhen(c){const one=!c.end||c.end===c.start,s=new Date(c.start+'T12:00:00'),e=new Date((c.end||c.start)+'T12:00:00');
+  const dates=one?dayTxt(c.start,{weekday:'short',month:'short',day:'numeric'}):s.getMonth()===e.getMonth()?`${dayTxt(c.start,{month:'short',day:'numeric'})}\u2013${e.getDate()}`:`${dayTxt(c.start,{month:'short',day:'numeric'})} \u2013 ${dayTxt(c.end,{month:'short',day:'numeric'})}`;
+  return dates+(c.starts?` \u00B7 ${c.starts}${c.ends?'\u2013'+c.ends:''}`:'')}
+function campAges(c){const a=c.amin,b=c.amax,g=c.gender==='All'?'Boys & Girls':c.gender;const r=a&&b?(a===b?'U'+a:`U${a}\u2013U${b}`):a?'U'+a+' and up':b?'Up to U'+b:'All ages';return `${r} \u00B7 ${g}`}
+const campLink=c=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?camp='+c.id;
+const campStatus=c=>{const t=todayISO();return c.end<t?'past':c.start>t?'soon':'now'};
+async function camperUpdate(id,patch){const p=S.campers.find(x=>x.id===id);if(!p)return;const map={name:'name',age:'age_group',gender:'gender',dob:'birth_date',parent:'parent_name',email:'parent_email',phone:'parent_phone',notes:'notes',group:'group_id',days:'days',bib:'bib'};
+  const db={};for(const k in patch)if(map[k])db[map[k]]=patch[k]===''&&k!=='name'?null:patch[k];chk(await sb.from('camp_campers').update(db).eq('id',id));Object.assign(p,patch)}
+const campBibPeers=p=>campersOf(p.camp).filter(x=>x.bib!=null&&x.id!==p.id);
+const campBibNext=p=>{const used=new Set(campBibPeers(p).map(x=>x.bib));let n=1;while(used.has(n))n++;return n};
+const TCOLORS=[['Red','#D64545'],['Blue','#2F6FD6'],['Green','#2E8B57'],['Yellow','#E0B000'],['Orange','#E07A1F'],['Purple','#7A4BC8'],['Black','#333333'],['White','#BFC6D0']];
+
+/* ----- views ----- */
+function campsView(){
+  if(!S.campReady)return `<h2>Camps & clinics</h2><div class="card"><p style="margin:0">Camps need one more database step. Run <strong>lobos-schema-31-camps.sql</strong> in Supabase, then refresh.</p></div>`;
+  if(ui.campForm)return campFormView();
+  const c=ui.camp&&campOf(ui.camp);if(c)return campHub(c);
+  const L=[...S.camps].sort((a,b)=>a.start.localeCompare(b.start)),cur=L.filter(c=>campStatus(c)!=='past'),past=L.filter(c=>campStatus(c)==='past').reverse();
+  const card=c=>{const n=campersOf(c.id).length,d=campDay(c),here=campersOf(c.id).filter(p=>p.days.includes(d)).length,st=campStatus(c);
+    return `<button class="card campcard" data-act="camp-open" data-id="${c.id}"><span class="row between" style="align-items:flex-start"><span><span class="rtag ${c.kind==='clinic'?'wait':'ret'}">${c.kind==='clinic'?'Clinic':'Camp'}</span>${st==='now'?' <span class="rtag livetag">Happening now</span>':''}<br><strong class="campname">${esc(c.name)}</strong></span><span class="campcnt"><strong>${n}</strong><br><span class="small">camper${n===1?'':'s'}</span></span></span>
+      <span class="small muted">${esc(campWhen(c))}<br>${esc(campAges(c))}${c.location?' \u00B7 '+esc(c.location):''}</span>${st==='now'?`<span class="small"><strong>${here}</strong> checked in ${d===todayISO()?'today':dayTxt(d)}</span>`:''}${c.open&&st!=='past'?'<span class="small" style="color:var(--go)">Sign-up link open</span>':''}</button>`};
+  return `<div class="row between"><h2 style="margin:0">Camps & clinics</h2><button class="btn small" data-act="camp-new">+ New camp or clinic</button></div>
+    <p class="small muted">Every camp or clinic has its own hub: campers, daily check-in, groups and a tournament.</p>
+    ${cur.length?cur.map(card).join(''):'<div class="card"><p class="muted" style="margin:0">No upcoming camps. Tap New camp or clinic to set one up.</p></div>'}
+    ${past.length?`<details class="card"><summary><strong>Past camps (${past.length})</strong></summary>${past.map(card).join('')}</details>`:''}`}
+function campFormView(){const f=ui.campForm,ages=[];for(let i=5;i<=19;i++)ages.push(i);const ao=v=>`<option value="">Any</option>${ages.map(i=>`<option value="${i}" ${+v===i?'selected':''}>U${i}</option>`).join('')}`;
+  return `<button class="link" data-act="camp-cancel">\u2190 Back</button><h2>${f.id?'Edit '+esc(f.name):'New camp or clinic'}</h2><div class="card">
+    <label>Type</label><div class="chips" role="group" aria-label="Camp or clinic">${[['camp','Camp (one or more days)'],['clinic','Clinic (one day)']].map(([v,l])=>`<button class="chip" data-act="cf-kind" data-v="${v}" aria-pressed="${f.kind===v}">${l}</button>`).join('')}</div>
+    <label for="cf-name">Name</label><input id="cf-name" value="${esc(f.name||'')}" placeholder="${f.kind==='clinic'?'e.g. Finishing clinic':'e.g. Winter Break Camp'}">
+    <div class="row wrapbtns"><span style="flex:1 1 150px"><label for="cf-start">${f.kind==='clinic'?'Date':'First day'}</label><input id="cf-start" type="date" value="${esc(f.start||'')}"></span>
+      ${f.kind==='clinic'?'':`<span style="flex:1 1 150px"><label for="cf-end">Last day</label><input id="cf-end" type="date" value="${esc(f.end||'')}"></span>`}</div>
+    <div class="row wrapbtns"><span style="flex:1 1 120px"><label for="cf-starts">Starts</label><input id="cf-starts" value="${esc(f.starts||'')}" placeholder="9:00 AM"></span><span style="flex:1 1 120px"><label for="cf-ends">Ends</label><input id="cf-ends" value="${esc(f.ends||'')}" placeholder="12:00 PM"></span></div>
+    <label for="cf-loc">Location</label><input id="cf-loc" value="${esc(f.location||'')}" placeholder="e.g. Christ the King">
+    <label for="cf-addr">Address (optional)</label><input id="cf-addr" value="${esc(f.address||'')}" placeholder="1201 Silber Rd, Houston, TX 77055">
+    <div class="row wrapbtns"><span style="flex:1 1 90px"><label for="cf-amin">Youngest</label><select id="cf-amin">${ao(f.amin)}</select></span><span style="flex:1 1 90px"><label for="cf-amax">Oldest</label><select id="cf-amax">${ao(f.amax)}</select></span>
+      <span style="flex:1 1 130px"><label for="cf-gender">Who</label><select id="cf-gender">${['All','Boys','Girls'].map(g=>`<option value="${g}" ${f.gender===g?'selected':''}>${g==='All'?'Boys & Girls':g}</option>`).join('')}</select></span></div>
+    <label for="cf-cap">Camper limit (optional)</label><input id="cf-cap" type="number" min="1" inputmode="numeric" value="${f.cap||''}" placeholder="No limit">
+    <label for="cf-notes">Note for families (shown on the sign-up page)</label><textarea id="cf-notes" rows="3" placeholder="What to bring, drop-off, cost or how to pay">${esc(f.notes||'')}</textarea>
+    <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="cf-open" ${f.open!==false?'checked':''} style="width:auto"> Parent sign-up link open</label>
+    <p class="err" id="err-cf"></p><div class="row"><button class="btn" data-act="camp-save">${f.id?'Save changes':'Create'}</button><button class="link" data-act="camp-cancel">Cancel</button>${f.id?`<button class="link danger" data-act="camp-del" data-id="${f.id}" style="margin-left:auto">Delete camp</button>`:''}</div></div>`}
+function campHub(c){const ps=campersOf(c.id),sub=['campers','checkin','groups','tourney'].includes(ui.campSub)?ui.campSub:(ui.campSub=campStatus(c)==='now'?'checkin':'campers'),d=campDay(c),here=ps.filter(p=>p.days.includes(d)).length;
+  const tabs=[['campers','\u{1F465} Campers',ps.length],['checkin','\u2705 Check-in',`${here}/${ps.length}`],['groups','\u{1F3F7}\uFE0F Groups',cgroupsOf(c.id).length],['tourney','\u{1F3C6} Tournament',(S.ctours||[]).filter(t=>t.camp===c.id).length]];
+  const map=c.address||c.location?`https://maps.google.com/?q=${encodeURIComponent(c.address||c.location)}`:'';
+  return `<button class="link" data-act="camp-back">\u2190 All camps</button>
+    <div class="card camphead"><div class="row between" style="align-items:flex-start"><div><span class="rtag ${c.kind==='clinic'?'wait':'ret'}">${c.kind==='clinic'?'Clinic':'Camp'}</span><h2 style="margin:4px 0 2px">${esc(c.name)}</h2>
+      <p class="small muted" style="margin:0">${esc(campWhen(c))}<br>${esc(campAges(c))}${c.location?` \u00B7 ${map?`<a href="${map}" target="_blank" rel="noopener">${esc(c.location)}</a>`:esc(c.location)}`:''}</p></div>
+      <div class="campcnt"><strong>${ps.length}</strong>${c.cap?`/${c.cap}`:''}<br><span class="small">camper${ps.length===1?'':'s'}</span></div></div>
+      <div class="row wrapbtns" style="margin-top:8px">${c.open?`<button class="btn small" data-act="copy" data-v="${esc(campLink(c))}">\u{1F517} Copy sign-up link</button>`:'<span class="small muted">Sign-up link closed</span>'}<button class="btn small ghost" data-act="camp-edit" data-id="${c.id}">Edit</button></div></div>
+    <div class="chips trysub" role="group" aria-label="Camp section">${tabs.map(([v,l,n])=>`<button class="chip" data-act="camp-sub" data-v="${v}" aria-pressed="${sub===v}">${l} <span class="small">(${n})</span></button>`).join('')}</div>
+    ${sub==='campers'?campersTab(c):sub==='checkin'?checkinTab(c):sub==='groups'?groupsTab(c):tourneyTab(c)}`}
+function campSearch(id){return `<input id="${id}" type="search" placeholder="\u{1F50D} Find a camper" value="${esc(ui.campQ||'')}" autocomplete="off" aria-label="Find a camper" style="margin:0 0 8px">`}
+const campHit=p=>{const q=String(ui.campQ||'').trim().toLowerCase().replace(/^#/,'');if(!q)return true;return /^\d+$/.test(q)?String(p.bib)===q:p.name.toLowerCase().includes(q)};
+function camperRow(p,c,d,opt){const here=p.days.includes(d),g=cgroupName(p.group),nN=notesFor('c',p.id).length;
+  return `<div class="tryhit ${here?'here':''}"><span><button class="tryname" data-act="camper-open" data-id="${p.id}">${esc(p.name)}</button> <span class="small muted">${[opt&&opt.noAge?'':esc(p.age+(p.gender?' '+p.gender:'')),opt&&opt.noGroup?'':esc(g),nN?'\u{1F4DD} '+nN:'',p.source==='parent'&&opt&&opt.src?'Signed up online':''].filter(Boolean).join(' \u00B7 ')}</span></span>
+    <span class="tryhitb">${opt&&opt.check?campArrBtn(p,d):`<span class="small muted">${p.days.length?p.days.length+' day'+(p.days.length===1?'':'s'):'Not yet'}</span>`}</span></div>`}
+function campArrBtn(p,d){const on=p.days.includes(d);return `<span class="arrw">${on?(p.bib!=null?`<button class="bib" data-act="cbib" data-id="${p.id}" aria-label="Pinnie number ${p.bib}">#${p.bib}</button>`:`<button class="bib add" data-act="cbib" data-id="${p.id}" aria-label="Add a pinnie number">+ #</button>`):''}<button class="tryarr" data-act="camp-arr" data-id="${p.id}" data-v="${d}" aria-pressed="${on}">${on?'\u2705 Here':'Check in'}</button></span>`}
+function campGroupsOfList(c,L,row){const gs=cgroupsOf(c.id);const by=a=>[...a].sort((p,q)=>p.name.localeCompare(q.name));
+  if(gs.length){const parts=gs.map(g=>[g.name+(g.coach?' \u00B7 '+g.coach:''),L.filter(p=>p.group===g.id)]);const none=L.filter(p=>!p.group||!gs.some(g=>g.id===p.group));if(none.length)parts.push(['No group yet',none]);
+    return parts.filter(x=>x[1].length).map(([k,a])=>`<div class="sgrp"><div class="sghead" style="cursor:default"><span><strong>${esc(k)}</strong> (${a.length})</span></div>${by(a).map(row).join('')}</div>`).join('')}
+  const G={};L.forEach(p=>{const k=`${p.age||'Age not set'}${p.gender?' '+p.gender:''}`;(G[k]=G[k]||[]).push(p)});const ks=Object.keys(G).sort((a,b)=>ageN(a.split(' ')[0])-ageN(b.split(' ')[0])||a.localeCompare(b));
+  if(ks.length<2)return by(L).map(row).join('');return ks.map(k=>`<div class="sgrp"><div class="sghead" style="cursor:default"><span><strong>${esc(k)}</strong> (${G[k].length})</span></div>${by(G[k]).map(row).join('')}</div>`).join('')}
+function campersTab(c){const ps=campersOf(c.id),d=campDay(c),L=ps.filter(campHit);
+  if(ui.camperForm)return camperFormView(c);if(ui.campImp)return campImpView(c);
+  return `<div class="card"><div class="row wrapbtns" style="margin-bottom:8px"><button class="btn small" data-act="camper-new">+ Add a camper</button><label class="btn small ghost" style="cursor:pointer">\u{1F4C4} Import a sheet<input type="file" id="camp-file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>${ps.some(p=>p.email)?`<button class="btn small ghost" data-act="copy" data-v="${esc([...new Set(ps.map(p=>p.email).filter(Boolean))].join(', '))}">\u2709\uFE0F Copy parent emails</button>`:''}</div>
+    ${campSearch('camp-q')}<div id="camp-list">${ps.length?(L.length?campGroupsOfList(c,L,p=>camperRow(p,c,d,{src:1,noGroup:cgroupsOf(c.id).length>0})):'<p class="small muted">No camper matches.</p>'):'<p class="muted" style="margin:0">No campers yet. Share the sign-up link, add campers here, or import a sheet.</p>'}</div></div>`}
+function checkinTab(c){const ps=campersOf(c.id),ds=campDays(c),d=campDay(c),here=ps.filter(p=>p.days.includes(d)),wait=ps.filter(p=>!p.days.includes(d));
+  const row=p=>camperRow(p,c,d,{check:1,noGroup:cgroupsOf(c.id).length>0});
+  return `${ds.length>1?`<div class="chips" role="group" aria-label="Camp day">${ds.map(x=>`<button class="chip" data-act="camp-day" data-v="${x}" aria-pressed="${x===d}">${x===todayISO()?'Today':dayTxt(x)}</button>`).join('')}</div>`:''}
+    <div class="card"><p style="margin:0 0 8px"><strong>${here.length}</strong> of ${ps.length} checked in ${d===todayISO()?'today':'on '+dayTxt(d)}.</p>${campSearch('cin-q')}
+    <div id="cin-list"><h4 style="margin:8px 0 2px">Checked in (${here.length})</h4>${here.filter(campHit).length?campGroupsOfList(c,here.filter(campHit),row):'<p class="small muted">Nobody yet.</p>'}
+    ${wait.length?`<h4 style="margin:14px 0 2px">Not here yet (${wait.length})</h4>${campGroupsOfList(c,wait.filter(campHit),row)}`:''}</div></div>`}
+function groupsTab(c){const gs=cgroupsOf(c.id),ps=campersOf(c.id),coaches=[...new Set((S.coaches||[]).map(x=>x.name).filter(Boolean))];
+  const sel=p=>`<select class="movesel" data-cgroup="${p.id}" aria-label="Group for ${esc(p.name)}"><option value="">No group</option>${gs.map(g=>`<option value="${g.id}" ${p.group===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`;
+  const sorted=[...ps].sort((a,b)=>ageN(a.age)-ageN(b.age)||a.name.localeCompare(b.name));
+  return `<div class="card"><h3 style="margin-top:0">Groups</h3>${gs.length?gs.map(g=>{const n=ps.filter(p=>p.group===g.id).length;return `<div class="tryhit"><span><strong>${esc(g.name)}</strong> <span class="small muted">${g.coach?'Coach '+esc(g.coach)+' \u00B7 ':''}${n} camper${n===1?'':'s'}</span></span><span class="tryhitb"><button class="link danger" data-act="cgroup-del" data-id="${g.id}">Delete</button></span></div>`}).join(''):'<p class="small muted">No groups yet. Add one for each field or coach.</p>'}
+    <div class="row wrapbtns" style="margin-top:10px"><input id="cg-name" placeholder="Group name, e.g. U8\u2013U9 or Red group" style="flex:2 1 180px"><input id="cg-coach" list="cg-coaches" placeholder="Coach" style="flex:1 1 120px"><datalist id="cg-coaches">${coaches.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn small" data-act="cgroup-add" data-id="${c.id}">Add group</button></div></div>
+    ${gs.length&&ps.length?`<div class="card"><h3 style="margin-top:0">Put campers in groups</h3>${sorted.map(p=>`<div class="tryhit"><span><button class="tryname" data-act="camper-open" data-id="${p.id}">${esc(p.name)}</button> <span class="small muted">${esc(p.age+(p.gender?' '+p.gender:''))}</span></span><span class="tryhitb">${sel(p)}</span></div>`).join('')}</div>`:''}`}
+function camperFormView(c){const f=ui.camperForm,gs=cgroupsOf(c.id);
+  return `<div class="card"><h3 style="margin-top:0">${f.id?'Edit '+esc(f.name):'Add a camper'}</h3>
+    <div class="row wrapbtns"><span style="flex:1 1 140px"><label for="cp-first">First name</label><input id="cp-first" value="${esc(f.first||'')}"></span><span style="flex:1 1 140px"><label for="cp-last">Last name</label><input id="cp-last" value="${esc(f.last||'')}"></span></div>
+    <p class="small muted" style="margin:2px 0 6px">We keep the first name and last initial only.</p>
+    <div class="row wrapbtns"><span style="flex:1 1 150px"><label for="cp-dob">Date of birth (optional)</label><input id="cp-dob" type="date" value="${esc(f.dob||'')}"></span>
+      <span style="flex:1 1 90px"><label for="cp-age">Age group</label><select id="cp-age"><option value="">\u2014</option>${Array.from({length:15},(_,i)=>'U'+(i+5)).map(a=>`<option ${f.age===a?'selected':''}>${a}</option>`).join('')}</select></span>
+      <span style="flex:1 1 100px"><label for="cp-gender">Boys or girls</label><select id="cp-gender"><option value="">\u2014</option>${['Boys','Girls'].map(g=>`<option ${f.gender===g?'selected':''}>${g}</option>`).join('')}</select></span></div>
+    <label for="cp-parent">Parent name</label><input id="cp-parent" value="${esc(f.parent||'')}">
+    <div class="row wrapbtns"><span style="flex:1 1 160px"><label for="cp-email">Parent email</label><input id="cp-email" type="email" value="${esc(f.email||'')}"></span><span style="flex:1 1 140px"><label for="cp-phone">Parent phone</label><input id="cp-phone" type="tel" value="${esc(f.phone||'')}"></span></div>
+    ${gs.length?`<label for="cp-group">Group</label><select id="cp-group"><option value="">No group</option>${gs.map(g=>`<option value="${g.id}" ${f.group===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`:''}
+    <label for="cp-notes">Notes</label><textarea id="cp-notes" rows="2">${esc(f.notes||'')}</textarea>
+    <p class="err" id="err-cp"></p><div class="row"><button class="btn" data-act="camper-save" data-id="${c.id}">${f.id?'Save':'Add camper'}</button><button class="link" data-act="camper-cancel">Cancel</button></div></div>`}
+function campImpView(c){const d=ui.campImp,ok=d.rows.filter(r=>!r.dup);
+  return `<div class="card"><h3 style="margin-top:0">Import campers</h3><p style="margin:0 0 6px"><strong>${ok.length}</strong> new camper${ok.length===1?'':'s'} found in ${esc(d.file)}.${d.rows.length-ok.length?` ${d.rows.length-ok.length} already in this camp and will be skipped.`:''}</p>
+    ${d.miss?`<p class="small late">${esc(d.miss)}</p>`:''}<div class="findres">${ok.slice(0,12).map(r=>`<div class="findrow" style="cursor:default"><strong>${esc(r.name)}</strong><span class="small muted">${esc([r.age+(r.gender?' '+r.gender:''),r.parent,r.email||r.phone].filter(Boolean).join(' \u00B7 '))}</span></div>`).join('')}${ok.length>12?`<p class="small muted">\u2026and ${ok.length-12} more</p>`:''}</div>
+    <div class="row" style="margin-top:10px">${ok.length?`<button class="btn" data-act="camp-imp-save" data-id="${c.id}">Add ${ok.length} camper${ok.length===1?'':'s'}</button>`:''}<button class="link" data-act="camp-imp-cancel">Cancel</button></div></div>`}
+function camperPopHTML(){const p=(S.campers||[]).find(x=>x.id===ui.camperPop);if(!p)return '';const c=campOf(p.camp),d=campDay(c),gs=cgroupsOf(p.camp);
+  const line=(k,v)=>v?`<div class="regl"><span>${k}</span><span>${v}</span></div>`:'';
+  return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="${esc(p.name)}">
+    <div class="peekhead"><div><h2>${esc(p.name)}${p.bib!=null?` <span class="muted">#${p.bib}</span>`:''}</h2><p class="meta small muted">${esc([p.age+(p.gender?' '+p.gender:''),c?c.name:''].filter(Boolean).join(' \u00B7 '))}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">\u00D7</button></div>
+    <div class="peekbody"><div class="row wrapbtns" style="margin:8px 0 4px">${campArrBtn(p,d)}<span class="small muted">${d===todayISO()?'Today':dayTxt(d)} \u00B7 ${p.days.length} day${p.days.length===1?'':'s'} so far</span></div>
+      ${gs.length?`<div class="retpick"><span class="small muted">Group</span><select class="movesel" data-cgroup="${p.id}" aria-label="Group"><option value="">No group</option>${gs.map(g=>`<option value="${g.id}" ${p.group===g.id?'selected':''}>${esc(g.name)}${g.coach?' ('+esc(g.coach)+')':''}</option>`).join('')}</select></div>`:''}
+      ${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('c',p.id,true)}</div>`:''}
+      <div class="popsec"><h3>Details</h3>${line('Born',p.dob?dobTxt(p.dob):'')+line('Parent',esc(p.parent))+line('Phone',p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:'')+line('Email',p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'')+line('Notes',esc(p.notes))+line('Came',p.days.length?[...p.days].sort().map(x=>dayTxt(x)).join(', '):'')+line('Signed up',p.source==='parent'?'By the parent, online':p.source==='import'?'Imported from a sheet':'Added by a coach')||'<p class="small muted" style="margin:0">No details yet.</p>'}</div></div>
+    <div class="peekfoot row between"><button class="btn ghost small" data-act="note-pop-close">Close</button><span><button class="link" data-act="camper-edit" data-id="${p.id}">Edit details</button> <button class="link danger" data-act="camper-del" data-id="${p.id}">Delete</button></span></div></div></div>`}
+
+/* ----- tournament ----- */
+const toursOf=cid=>(S.ctours||[]).filter(t=>t.camp===cid);
+const tteamsOf=tid=>(S.cteams||[]).filter(t=>t.tour===tid).sort((a,b)=>a.sort-b.sort);
+const tgamesOf=tid=>(S.cgames||[]).filter(g=>g.tour===tid).sort((a,b)=>(a.stage==='final')-(b.stage==='final')||a.round-b.round||a.slot-b.slot);
+const tteam=id=>(S.cteams||[]).find(t=>t.id===id);
+const FMT={rr_final:'Round robin, then a final',rr:'Round robin',ko:'Knockout bracket'};
+const gPlayed=g=>g.hs!=null&&g.as!=null;
+const gWinner=g=>g.winner||(gPlayed(g)?(g.hs>g.as?g.home:g.as>g.hs?g.away:null):null);
+function tStandings(tid){const T=tteamsOf(tid),R={};T.forEach(t=>R[t.id]={t,P:0,W:0,D:0,L:0,GF:0,GA:0,Pts:0});
+  tgamesOf(tid).filter(g=>g.stage==='group'&&gPlayed(g)&&R[g.home]&&R[g.away]).forEach(g=>{const h=R[g.home],a=R[g.away];h.P++;a.P++;h.GF+=g.hs;h.GA+=g.as;a.GF+=g.as;a.GA+=g.hs;
+    if(g.hs>g.as){h.W++;a.L++;h.Pts+=3}else if(g.hs<g.as){a.W++;h.L++;a.Pts+=3}else{h.D++;a.D++;h.Pts++;a.Pts++}});
+  return Object.values(R).sort((x,y)=>y.Pts-x.Pts||(y.GF-y.GA)-(x.GF-x.GA)||y.GF-x.GF||x.t.sort-y.t.sort)}
+function tChamp(tr){const G=tgamesOf(tr.id);if(!G.length)return null;
+  if(tr.format==='rr'){const gg=G.filter(g=>g.stage==='group');return gg.length&&gg.every(gPlayed)?(tStandings(tr.id)[0]||{}).t:null}
+  if(tr.format==='rr_final'){const f=G.find(g=>g.stage==='final');return f&&gWinner(f)?tteam(gWinner(f)):null}
+  const mx=Math.max(...G.map(g=>g.round)),last=G.filter(g=>g.round===mx);return last.length===1&&gWinner(last[0])&&G.filter(g=>g.round===1).length>1?tteam(gWinner(last[0])):null}
+function tourneyTab(c){const T=toursOf(c.id),tr=ui.tour&&T.find(t=>t.id===ui.tour);if(tr)return tourView(c,tr);
+  const f=ui.tourForm;
+  return `${T.length?T.map(t=>{const ch=tChamp(t),n=tteamsOf(t.id).length;return `<button class="card campcard" data-act="tour-open" data-id="${t.id}"><strong class="campname">${esc(t.name)}</strong><span class="small muted">${esc(FMT[t.format])} \u00B7 ${n} team${n===1?'':'s'}${t.day?' \u00B7 '+dayTxt(t.day):''}</span>${ch?`<span class="small">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong></span>`:''}</button>`}).join(''):''}
+    ${f?`<div class="card"><h3 style="margin-top:0">New tournament</h3><label for="tf-name">Name</label><input id="tf-name" value="${esc(f.name||'')}" placeholder="e.g. Friday World Cup">
+      <label>Format</label><div class="chips" role="group" aria-label="Format">${Object.entries(FMT).map(([v,l])=>`<button class="chip" data-act="tf-fmt" data-v="${v}" aria-pressed="${f.format===v}">${l}</button>`).join('')}</div>
+      <div class="row wrapbtns"><span style="flex:1 1 120px"><label for="tf-n">Number of teams</label><select id="tf-n">${[2,3,4,5,6,7,8].map(n=>`<option ${+f.n===n?'selected':''}>${n}</option>`).join('')}</select></span>
+      ${campDays(c).length>1?`<span style="flex:1 1 140px"><label for="tf-day">Day</label><select id="tf-day">${campDays(c).map(x=>`<option value="${x}" ${x===(f.day||campDay(c))?'selected':''}>${dayTxt(x)}</option>`).join('')}</select></span>`:''}</div>
+      <p class="small muted">Teams start as Red, Blue, Green and so on. You pick the players for each team next.</p><div class="row"><button class="btn" data-act="tour-save" data-id="${c.id}">Create tournament</button><button class="link" data-act="tour-cancel">Cancel</button></div></div>`
+    :`<button class="btn" data-act="tour-new">+ New tournament</button>`}
+    ${!T.length&&!f?'<p class="small muted">Run a small tournament with the campers: pick the format, build the teams by hand, then enter scores as games finish.</p>':''}`}
+function tourView(c,tr){const T=tteamsOf(tr.id),G=tgamesOf(tr.id),ps=campersOf(c.id),d=tr.day||campDay(c),taken=new Set(T.flatMap(t=>t.players)),ch=tChamp(tr);
+  const pname=id=>{const p=ps.find(x=>x.id===id);return p?p.name:'(removed)'};
+  const free=ps.filter(p=>!taken.has(p.id)).sort((a,b)=>ageN(a.age)-ageN(b.age)||a.name.localeCompare(b.name)),fHere=free.filter(p=>p.days.includes(d)),fOther=free.filter(p=>!p.days.includes(d));
+  const teamCard=t=>`<div class="tteam" style="border-left:6px solid ${esc(t.color||'#999')}"><div class="row between"><input class="tname" data-tteamname="${t.id}" value="${esc(t.name)}" aria-label="Team name"><button class="link danger small" data-act="tteam-del" data-id="${t.id}">Remove team</button></div>
+    <div class="tplayers">${t.players.map(id=>`<span class="tchip">${esc(pname(id))}<button data-act="tteam-rm" data-id="${t.id}" data-v="${id}" aria-label="Take ${esc(pname(id))} off ${esc(t.name)}">\u00D7</button></span>`).join('')||'<span class="small muted">No players yet</span>'}</div>
+    ${free.length?`<select class="movesel" data-tteamadd="${t.id}" aria-label="Add a player to ${esc(t.name)}"><option value="">+ Add a player\u2026</option>${fHere.length?`<optgroup label="Checked in ${d===todayISO()?'today':dayTxt(d)}">${fHere.map(p=>`<option value="${p.id}">${esc(p.name)} \u00B7 ${esc(p.age)}</option>`).join('')}</optgroup>`:''}${fOther.length?`<optgroup label="Other campers">${fOther.map(p=>`<option value="${p.id}">${esc(p.name)} \u00B7 ${esc(p.age)}</option>`).join('')}</optgroup>`:''}</select>`:''}
+    <span class="small muted">${t.players.length} player${t.players.length===1?'':'s'}</span></div>`;
+  const nm=id=>{const t=tteam(id);return t?`<span class="tdot" style="background:${esc(t.color||'#999')}"></span>${esc(t.name)}`:'<span class="muted">TBD</span>'};
+  const gameRow=g=>{const bye=!g.away||!g.home;if(bye)return `<div class="tgame"><span>${nm(g.home||g.away)} <span class="small muted">gets a bye</span></span></div>`;
+    const tie=gPlayed(g)&&g.hs===g.as&&g.stage!=='group';
+    return `<div class="tgame ${gPlayed(g)?'done':''}"><span class="tg-t">${nm(g.home)}</span><input id="gs-h-${g.id}" class="tscore" type="text" inputmode="numeric" pattern="[0-9]*" value="${g.hs??''}" aria-label="Score"><span>\u2013</span><input id="gs-a-${g.id}" class="tscore" type="text" inputmode="numeric" pattern="[0-9]*" value="${g.as??''}" aria-label="Score"><span class="tg-t">${nm(g.away)}</span>
+      <button class="btn small ${gPlayed(g)?'ghost':''}" data-act="tgame-save" data-id="${g.id}">${gPlayed(g)?'Update':'Save'}</button>${tie||(g.stage!=='group'&&gPlayed(g)&&g.winner)?`<select class="movesel" data-kowin="${g.id}" aria-label="Who goes through"><option value="">Tied: who wins on penalties?</option>${[g.home,g.away].map(id=>`<option value="${id}" ${g.winner===id?'selected':''}>${esc((tteam(id)||{}).name||'')}</option>`).join('')}</select>`:''}</div>`};
+  let games='';
+  if(G.length){if(tr.format==='ko'){const mx=Math.max(...G.map(g=>g.round));const left=n=>n===1?'Final':n===2?'Semifinals':n<=4?'Quarterfinals':'Round';
+      for(let r=1;r<=mx;r++){const rg=G.filter(g=>g.round===r);const remain=Math.pow(2,Math.ceil(Math.log2(Math.max(2,T.length))))/Math.pow(2,r-1);games+=`<h4 style="margin:12px 0 4px">${left(remain/2)}${left(remain/2)==='Round'?' '+r:''}</h4>${rg.map(gameRow).join('')}`}}
+    else{const gr=G.filter(g=>g.stage==='group');const rounds=[...new Set(gr.map(g=>g.round))];games=rounds.map(r=>`<h4 style="margin:12px 0 4px">Round ${r}</h4>${gr.filter(g=>g.round===r).map(gameRow).join('')}`).join('');
+      const f=G.find(g=>g.stage==='final');if(tr.format==='rr_final')games+=`<h4 style="margin:14px 0 4px">\u{1F3C6} Final</h4>${f?gameRow(f):'<p class="small muted">The final (1st vs 2nd) appears when every round-robin game has a score.</p>'}`}}
+  const table=tr.format!=='ko'&&G.length?`<div class="card"><h3 style="margin-top:0">Standings</h3><table class="tstand"><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${tStandings(tr.id).map((r,i)=>`<tr><td>${i+1}</td><td>${nm(r.t.id)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF}</td><td>${r.GA}</td><td>${r.GF-r.GA}</td><td><strong>${r.Pts}</strong></td></tr>`).join('')}</tbody></table><p class="small muted" style="margin:6px 0 0">Win 3, draw 1. Ties broken by goal difference, then goals scored.</p></div>`:'';
+  return `<button class="link" data-act="tour-back">\u2190 Tournaments</button>
+    <div class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(tr.name)}</h2><p class="small muted" style="margin:2px 0 0">${esc(FMT[tr.format])}${tr.day?' \u00B7 '+dayTxt(tr.day):''}</p></div><button class="link danger small" data-act="tour-del" data-id="${tr.id}">Delete</button></div>
+    ${ch?`<p class="tchamp">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong></p>`:''}</div>
+    <div class="card"><h3 style="margin-top:0">Teams</h3>${T.map(teamCard).join('')}
+      <div class="row wrapbtns" style="margin-top:8px">${T.length<8?`<button class="btn small ghost" data-act="tteam-add" data-id="${tr.id}">+ Add a team</button>`:''}<button class="btn small" data-act="tour-make" data-id="${tr.id}" ${T.length<2?'disabled':''}>${G.length?'Remake schedule':'Make the schedule'}</button></div>
+      ${G.length?'<p class="small muted" style="margin:6px 0 0">Changing players doesn\u2019t touch the schedule. Remake it only if you add or remove a team; it clears the scores.</p>':''}</div>
+    ${G.length?`<div class="card"><h3 style="margin-top:0">Games</h3>${games}</div>${table}`:''}`}
+function rrRounds(ids){const t=[...ids];if(t.length%2)t.push(null);const n=t.length,R=[];for(let r=0;r<n-1;r++){const pr=[];for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];if(a&&b)pr.push(r%2?[b,a]:[a,b])}R.push(pr);t.splice(1,0,t.pop())}return R}
+function koOrder(P){let o=[0];while(o.length<P){const m=o.length*2;o=o.flatMap(x=>[x,m-1-x])}return o}
+async function tInsertGames(rows){if(!rows.length)return [];const saved=chk(await sb.from('camp_tgames').insert(rows).select());const g=(saved||[]).map(mapTGame);S.cgames.push(...g);return g}
+async function tMake(tid){const tr=(S.ctours||[]).find(t=>t.id===tid),T=tteamsOf(tid);if(!tr||T.length<2)return;
+  chk(await sb.from('camp_tgames').delete().eq('tourney_id',tid));S.cgames=S.cgames.filter(g=>g.tour!==tid);
+  if(tr.format==='ko'){const P=Math.pow(2,Math.ceil(Math.log2(T.length))),o=koOrder(P),rows=[];for(let i=0;i<P;i+=2){const a=T[o[i]],b=T[o[i+1]];if(!a&&!b)continue;
+      rows.push({tourney_id:tid,stage:'ko',round:1,slot:i/2,home:(a||b).id,away:a&&b?b.id:null,winner:a&&b?null:(a||b).id})}
+    await tInsertGames(rows);await tAdvance(tid)}
+  else{const rows=[];rrRounds(T.map(t=>t.id)).forEach((pr,r)=>pr.forEach((p,i)=>rows.push({tourney_id:tid,stage:'group',round:r+1,slot:i,home:p[0],away:p[1]})));await tInsertGames(rows)}}
+async function tAdvance(tid){const tr=(S.ctours||[]).find(t=>t.id===tid);if(!tr)return;
+  if(tr.format==='rr_final'){const G=tgamesOf(tid),gr=G.filter(g=>g.stage==='group');if(!gr.length||!gr.every(gPlayed))return;const st=tStandings(tid);if(st.length<2)return;
+    const f=G.find(g=>g.stage==='final');if(!f)await tInsertGames([{tourney_id:tid,stage:'final',round:99,slot:0,home:st[0].t.id,away:st[1].t.id}]);
+    else if(!gPlayed(f)&&(f.home!==st[0].t.id||f.away!==st[1].t.id)){chk(await sb.from('camp_tgames').update({home:st[0].t.id,away:st[1].t.id}).eq('id',f.id));f.home=st[0].t.id;f.away=st[1].t.id}return}
+  if(tr.format!=='ko')return;
+  for(let guard=0;guard<6;guard++){const G=tgamesOf(tid),mx=Math.max(...G.map(g=>g.round));const rg=G.filter(g=>g.round===mx).sort((a,b)=>a.slot-b.slot);if(rg.length<2)return;const rows=[];
+    for(let k=0;k<rg.length;k+=2){const a=rg[k],b=rg[k+1];if(!b){rows.push({tourney_id:tid,stage:'ko',round:mx+1,slot:k/2,home:gWinner(a),away:null,winner:gWinner(a)});continue}
+      if(!gWinner(a)||!gWinner(b))return;rows.push({tourney_id:tid,stage:'ko',round:mx+1,slot:k/2,home:gWinner(a),away:gWinner(b)})}
+    if(rows.some(r=>!r.home))return;await tInsertGames(rows)}}
+
+/* ----- parent sign-up page (?camp=<id>) ----- */
+const PUB_CAMP_ID=new URLSearchParams(location.search).get('camp');
+async function pubCampLoad(){ui.pc=ui.pc||{};try{const {data,error}=await sb.from('camps').select('*').order('start_day');S.pubCamps=error?null:(data||[]).map(mapCamp).filter(c=>c.open&&c.end>=todayISO())}catch(e){S.pubCamps=null}BOOT.state='ready';render()}
+function pubCampView(){const u=ui.pc||(ui.pc={}),L=S.pubCamps;const head=`<div class="pubhead">${WORDMARK}<h2>Camp sign-up</h2><p class="muted">Bayou City Lobos camps and clinics.</p></div>`;
+  if(BOOT.state==='loading'||L===undefined)return `<div class="pub">${head}<p class="muted">Loading\u2026</p></div>`;
+  const c=(L||[]).find(x=>x.id===(u.camp||PUB_CAMP_ID));
+  if(!c){const open=(L||[]);return `<div class="pub">${head}${open.length?`<div class="card"><h3 style="margin-top:0">Pick a camp</h3>${open.map(x=>`<button class="findrow" data-act="pc-pick" data-id="${x.id}"><strong>${esc(x.name)}</strong><span class="small muted">${esc(campWhen(x))} \u00B7 ${esc(campAges(x))}${x.location?' \u00B7 '+esc(x.location):''}</span></button>`).join('')}</div>`:'<div class="card"><p style="margin:0">Sign-up isn\u2019t open for any camp right now. Please contact the club.</p></div>'}</div>`}
+  const info=`<div class="card"><span class="rtag ${c.kind==='clinic'?'wait':'ret'}">${c.kind==='clinic'?'Clinic':'Camp'}</span><h3 style="margin:6px 0 4px">${esc(c.name)}</h3><p style="margin:0">${esc(campWhen(c))}<br>${esc(campAges(c))}${c.location?`<br>${esc(c.location)}${c.address?`<br><span class="small">${esc(c.address)}</span>`:''}`:''}</p>${c.notes?`<p class="small" style="margin:8px 0 0;white-space:pre-line">${esc(c.notes)}</p>`:''}</div>`;
+  if(u.done)return `<div class="pub">${head}${info}<div class="card pubok"><h3 style="margin-top:0">\u2705 ${esc(u.done)} is signed up</h3><p class="small muted">See you there! If plans change, let the club know.</p><button class="btn ghost" data-act="pc-again">Sign up another child</button></div></div>`;
+  const age=u.dob?ageFromDob(u.dob):'';
+  return `<div class="pub">${head}${info}<div class="card">
+    <label for="pc-first">Player first name</label><input id="pc-first" value="${esc(u.first||'')}" autocomplete="off">
+    <label for="pc-last">Player last name</label><input id="pc-last" value="${esc(u.last||'')}" autocomplete="off"><p class="small muted" style="margin:2px 0 8px">We only keep the first name and last initial.</p>
+    <label for="pc-dob">Date of birth</label><input id="pc-dob" type="date" value="${esc(u.dob||'')}" max="${todayISO()}">${age?`<p class="small" style="margin:4px 0 8px">That\u2019s <strong>${age}</strong> this season.</p>`:''}
+    <label for="pc-gender">Boys or girls</label><select id="pc-gender"><option value="">Choose\u2026</option>${['Boys','Girls'].map(g=>`<option ${u.gender===g?'selected':''}>${g}</option>`).join('')}</select>
+    <h3>Parent or guardian</h3><label for="pc-parent">Your name</label><input id="pc-parent" value="${esc(u.parent||'')}" autocomplete="name">
+    <label for="pc-email">Email</label><input id="pc-email" type="email" value="${esc(u.email||'')}" autocomplete="email"><label for="pc-phone">Phone</label><input id="pc-phone" type="tel" value="${esc(u.phone||'')}" autocomplete="tel">
+    <label for="pc-notes">Anything the coaches should know? (optional)</label><textarea id="pc-notes" rows="2">${esc(u.notes||'')}</textarea>
+    <p class="small muted" style="margin:6px 0"><a href="privacy.html" target="_blank" rel="noopener">Privacy note</a></p>
+    <p class="err" id="err">${esc(u.err||'')}</p><button class="btn" data-act="pc-send" ${u.busy?'disabled':''}>${u.busy?'Sending\u2026':'Sign up'}</button></div></div>`}
+
+/* ----- import helpers ----- */
+function campImpParse(rows){if(!rows.length)return {rows:[],miss:'The file looks empty.'};let hi=0,m=null;
+  const pick=(h,re,not)=>h.findIndex(x=>re.test(String(x||''))&&!(not&&not.test(String(x||''))));
+  for(let i=0;i<Math.min(rows.length,10);i++){const h=rows[i].map(x=>String(x||'').trim());const name=pick(h,/player|child|camper|athlete|^name$|full name|student/i,/parent|guardian|emergency/i),first=pick(h,/first/i,/parent|guardian/i);
+    if(name>=0||first>=0){hi=i;m={name,first,last:pick(h,/last/i,/parent|guardian/i),dob:pick(h,/birth|dob/i),age:pick(h,/^age|age group|division|^group/i),gender:pick(h,/gender|sex|boy|girl/i),parent:pick(h,/parent|guardian/i,/mail|phone|cell/i),email:pick(h,/mail/i),phone:pick(h,/phone|cell|mobile/i),notes:pick(h,/note|comment/i)};break}}
+  if(!m)return {rows:[],miss:'Couldn\u2019t find a name column. Add a header row like First, Last, Date of birth, Parent, Email, Phone.'};
+  const g=(r,k)=>m[k]>=0?String(r[m[k]]==null?'':r[m[k]]).trim():'';
+  const out=rows.slice(hi+1).map(r=>{const nm=shortName(m.first>=0?`${g(r,'first')} ${g(r,'last')}`:g(r,'name'));if(!nm)return null;const dob=parseDob(g(r,'dob'))||'';const ag=(g(r,'age').match(/U\s?\d{1,2}/i)||[''])[0].replace(/\s/g,'').toUpperCase();
+    const gs=g(r,'gender'),gen=/^(b|m|male|boy)/i.test(gs)?'Boys':/^(g|f|female|girl)/i.test(gs)?'Girls':'';
+    return {name:nm,dob,age:dob?ageFromDob(dob):ag,gender:gen,parent:g(r,'parent'),email:g(r,'email').toLowerCase(),phone:g(r,'phone'),notes:g(r,'notes')}}).filter(Boolean);
+  return {rows:out,miss:''}}
+function campFormSync(){const f=ui.campForm;if(!f)return;const g=id=>{const el=document.getElementById(id);return el?el.value.trim():undefined};
+  [['name','cf-name'],['start','cf-start'],['end','cf-end'],['starts','cf-starts'],['ends','cf-ends'],['location','cf-loc'],['address','cf-addr'],['amin','cf-amin'],['amax','cf-amax'],['gender','cf-gender'],['cap','cf-cap'],['notes','cf-notes']].forEach(([k,id])=>{const v=g(id);if(v!==undefined)f[k]=v});
+  const o=document.getElementById('cf-open');if(o)f.open=o.checked}
+function tourFormSync(){const f=ui.tourForm;if(!f)return;const n=document.getElementById('tf-name');if(n)f.name=n.value.trim();const k=document.getElementById('tf-n');if(k)f.n=k.value;const d=document.getElementById('tf-day');if(d)f.day=d.value}
+async function tKoReset(g){if(g.stage!=='ko')return;const later=S.cgames.filter(x=>x.tour===g.tour&&x.round>g.round&&!gPlayed(x));if(!later.length)return;
+  chk(await sb.from('camp_tgames').delete().in('id',later.map(x=>x.id)));S.cgames=S.cgames.filter(x=>!later.includes(x))}
+
 /* Find any player by name (or jersey number) across every roster, plus tryout players. */
 function findCard(){return `<div class="card findcard"><input id="ros-q" type="search" placeholder="\u{1F50D} Find a player by name" value="${esc(ui.rosQ||'')}" autocomplete="off" aria-label="Find a player by name"><div id="ros-res">${findResults()}</div></div>`}
 function findResults(){const raw=String(ui.rosQ||'').trim();if(raw.length<2&&!/^\d+$/.test(raw))return '';const q=raw.toLowerCase().replace(/^#/,''),dig=/^\d+$/.test(q)?q:'';
@@ -2951,7 +3198,7 @@ function homeView(){const name=(S.session.name||'Coach').split(' ')[0],t=todayIS
       ${tonight.map(x=>{const c=sline(x);return `<button class="homesess" data-act="home-sess" data-v="${x.id}"><span><strong>${sessTime(x.starts)}</strong> · ${esc(sessGroups(x))}<br><span class="small muted">${esc(x.location||'')}</span></span><span class="homecnt"><strong>${c.here}</strong>/${c.all}<br><span class="small">checked in</span></span></button>`}).join('')}</div>`
     :next?`<button class="card homenext" data-act="home-sess" data-v="${next.id}"><span class="small muted">Next tryout</span><br><strong>${sessDay(next)} · ${sessTime(next.starts)}</strong> · ${esc(sessGroups(next))}</button>`:'';
   const pool=(S.tryouts||[]).filter(p=>p.status==='pool').length;
-  const tiles=[['try','\u{1F3AF}','Tryouts',pool?pool+' undecided':'Check-in and decisions'],['gameday','\u{1F3DF}️','Game day','Lineups and the board'],
+  const tiles=[['try','\u{1F3AF}','Tryouts',pool?pool+' undecided':'Check-in and decisions'],['gameday','\u{1F3DF}️','Game day','Lineups and the board'],['camps','\u26FA','Camps',(()=>{const n=(S.camps||[]).filter(c=>campStatus(c)!=='past').length;return S.campReady?(n?n+' upcoming':'Camps and clinics'):'Not set up'})()],
     ['roster','\u{1F465}','Roster',S.pending.length?S.pending.length+' waiting for approval':'Teams and players',S.pending.length],['plans','\u{1F4CB}','Plans','Session library'],
     ['practices','⚽','Practices','Schedule and attendance'],['homework','\u{1F501}','Reps','Daily training reps'],['board','\u{1F3C6}','Leaderboard','Top players'],
     ...(S.session.approver?[['settings','⚙️','Settings','Coaches and teams']]:[])].filter(x=>x[0]!=='try'||S.tryReady);
@@ -2965,7 +3212,7 @@ function header(){
   return `<header class="top"><div class="wrap"><div class="ttl"><h1>${s.role==='coach'?`<button class="homelogo" data-act="nav" data-v="home" aria-label="TekLab home">${TKLOGO}</button>`:TKLOGO}</h1><p class="sub">${sub}</p></div>${nav()}</div>${sw?`<div class="wrap kidsrow">${sw}</div>`:''}</header>`;
 }
 /* Main menu: one dropdown button in the header, the same on phone, iPad and computer. */
-function navTabs(){return S.session.role==='coach'?[['home','Home','\u{1F3E0}'],['plans','Plans','\u{1F4CB}'],['practices','Practices','\u26BD'],['gameday','Game day','\u{1F3DF}\uFE0F'],['homework','Reps','\u{1F501}'],['squad','Squad','\u{1F465}',S.pending.length],['board','Leaderboard','\u{1F3C6}'],...(S.session.approver?[['settings','Settings','\u2699\uFE0F']]:[])]
+function navTabs(){return S.session.role==='coach'?[['home','Home','\u{1F3E0}'],['plans','Plans','\u{1F4CB}'],['practices','Practices','\u26BD'],['gameday','Game day','\u{1F3DF}\uFE0F'],['camps','Camps','\u26FA'],['homework','Reps','\u{1F501}'],['squad','Squad','\u{1F465}',S.pending.length],['board','Leaderboard','\u{1F3C6}'],...(S.session.approver?[['settings','Settings','\u2699\uFE0F']]:[])]
   :[['today','Today','\u2600\uFE0F'],['games','Games','\u{1F3DF}\uFE0F'],['board','Leaderboard','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']]}
 function nav(){const tabs=navTabs(),cur=tabs.find(t=>t[0]===ui.view)||tabs[0],badge=tabs.reduce((n,t)=>n+(t[3]||0),0);
   return `<nav class="menu" aria-label="Sections"><button class="menubtn" data-act="menu" aria-haspopup="true" aria-expanded="false"><span class="mico" aria-hidden="true">${cur[2]}</span><span class="mcur">${cur[1]}</span>${badge?`<span class="mbadge" aria-label="${badge} waiting">${badge}</span>`:''}<span class="mcaret" aria-hidden="true">\u25BE</span></button>
@@ -2983,15 +3230,16 @@ function restoreChips(root,keep){const rows=[...root.querySelectorAll('.chips')]
 const T0=Date.now();
 function splashOff(){const s=document.getElementById('splash');if(!s||s.dataset.going)return;s.dataset.going='1';
   setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),400)},Math.max(0,700-(Date.now()-T0)))}
-function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePop||ui.rosPop)&&ui.view!=='squad'&&ui.view!=='home'){ui.notePop=null;ui.rosPop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
-  const app=document.getElementById('app');if(BOOT.state!=='loading'||PUB_TRY)setTimeout(splashOff,0);
+function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePop||ui.rosPop)&&ui.view!=='squad'&&ui.view!=='home'){ui.notePop=null;ui.rosPop=null;ui.noteOpen=null}if(ui.camperPop&&ui.view!=='camps'){ui.camperPop=null;ui.noteOpen=null}setTimeout(notePopDraw,0);if(ui.peek&&!((ui.view==='practices'||ui.view==='squad')&&(ui.pedit||ui.tpView))){ui.peek=null;peekDraw()}setTimeout(navSync,0);
+  const app=document.getElementById('app');if(BOOT.state!=='loading'||PUB_TRY||PUB_CAMP)setTimeout(splashOff,0);
   if(PUB_TRY){app.innerHTML=pubTryView();return}
+  if(PUB_CAMP){app.innerHTML=pubCampView();return}
   if(BOOT.state==='loading'){app.innerHTML=`<div class="login">${WORDMARK}<p class="muted">Loading\u2026</p></div>`;return}
   if(BOOT.state==='error'){app.innerHTML=`<div class="login">${WORDMARK}<p class="err">${esc(BOOT.msg)}</p><button class="btn" data-act="retry">Try again</button> <button class="link" data-act="logout">Sign out</button></div>`;return}
   if(!S.session){app.innerHTML=loginView();return}
   const coach=S.session.role==='coach';
   if(!coach){if(!S.guardian){app.innerHTML=consentView();return}if(!S.children.length){app.innerHTML=firstChildView();return}}
-  const views=coach?{home:homeView,plans:plansView,practices:practicesView,gameday:gamedayView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsView}:{today:todayView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
+  const views=coach?{home:homeView,plans:plansView,practices:practicesView,gameday:gamedayView,camps:campsView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsView}:{today:todayView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
   if(!views[ui.view])ui.view=Object.keys(views)[0];
   let body=null;
   if(coach&&ui.view==='plans'&&!S.plans.length&&!ui.edit)body=starterView();
@@ -4023,6 +4271,12 @@ async function gamedayAct(a,ds){
 }
 // Live updates inside the lineup editor without losing what's been typed.
 document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset&&el.dataset.cgroup!==undefined){const p=(S.campers||[]).find(x=>x.id===el.dataset.cgroup);if(p)camperUpdate(p.id,{group:el.value||null}).then(()=>{toast(`${p.name}: ${el.value?cgroupName(el.value):'no group'}`);tryKeep()}).catch(x=>toast('Could not save. '+x.message));return}
+  if(el.dataset&&el.dataset.tteamadd!==undefined&&el.value){const t=tteam(el.dataset.tteamadd);if(t){const pl=[...t.players,el.value];sb.from('camp_tteams').update({players:pl}).eq('id',t.id).then(r=>{if(r.error){toast('Could not save. '+r.error.message);return}t.players=pl;tryKeep()})}return}
+  if(el.dataset&&el.dataset.tteamname!==undefined){const t=tteam(el.dataset.tteamname),v=el.value.trim();if(t&&v&&v!==t.name)sb.from('camp_tteams').update({name:v}).eq('id',t.id).then(r=>{if(!r.error){t.name=v;toast('Team renamed');tryKeep()}});return}
+  if(el.dataset&&el.dataset.kowin!==undefined&&el.value){const g=(S.cgames||[]).find(x=>x.id===el.dataset.kowin);if(g)(async()=>{chk(await sb.from('camp_tgames').update({winner:el.value}).eq('id',g.id));g.winner=el.value;await tKoReset(g);await tAdvance(g.tour);tryKeep();toast('Saved')})().catch(x=>toast('Could not save. '+x.message));return}
+  if(el.id==='camp-file'&&el.files&&el.files[0]){const f=el.files[0];(async()=>{try{const rows=/\.csv$/i.test(f.name)||/csv/.test(f.type)?csvRows(await f.text()):await xlsxRows(await f.arrayBuffer());const r=campImpParse(rows),ex=campersOf(ui.camp);
+      r.rows.forEach(x=>x.dup=ex.some(p=>dupKey(p.name)===dupKey(x.name)));ui.campImp={file:f.name,rows:r.rows,miss:r.miss};render()}catch(x){toast('Could not read that file. '+(x.message||''))}})();return}
   if(el.dataset&&el.dataset.addpick!==undefined&&el.value){const t=el.dataset.addpick,[k,id]=el.value.split(':');
     if(k==='t'){const p=S.tryouts.find(x=>x.id===id);if(p)addTryToRoster(p,t).then(()=>{toast(`${p.name} added to ${tryTeamName(t)}`);tryKeep()}).catch(x=>{toast('Could not add '+p.name+'. '+x.message);tryKeep()})}
     else{const r=S.roster.find(x=>x.id===id);if(r){const from=r.team;sb.from('roster').update({team_id:t}).eq('id',r.id).then(res=>{if(res.error){toast('Could not move '+r.name+'. '+res.error.message);tryKeep();return}
@@ -4036,6 +4290,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset&&el.dataset.trysize!==undefined){const t=el.dataset.trysize,v=Math.max(1,Math.min(40,parseInt(el.value,10)||0))||null;
     sb.from('teams').update({roster_size:v}).eq('id',t).then(({error})=>{if(error){toast('Could not save. Run step 15 in Supabase.');return}const T=team(t);if(T)T.roster_size=v;tryKeep()});return}
   if(el.dataset&&el.dataset.retsel!==undefined){const t=el.dataset.retsel;ui.retSel=ui.retSel||{};const l=new Set(ui.retSel[t]||[]);el.checked?l.add(el.value):l.delete(el.value);ui.retSel[t]=[...l];tryKeep();return}
+  if(PUB_CAMP&&(el.id==='pc-dob'||el.id==='pc-gender')){ui.pc=ui.pc||{};ui.pc[el.id.slice(3)]=el.value;const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(PUB_TRY&&ui.pub&&(el.id==='pub-dob'||el.id==='pub-sess')){pubSync();if(ui.pub.pick)ui.pub.err='';const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(ui.tryRep&&el.id==='rep-contact'){ui.tryRep.contact=el.checked;tryKeep();return}
   if(ui.tryRep&&el.id==='rep-team'){ui.tryRep.team=el.value;tryKeep();return}
@@ -4202,7 +4457,7 @@ function rosPopHTML(){const r=S.roster.find(x=>x.id===ui.rosPop);if(!r)return ''
     <div class="peekhead"><div><h2>${esc(r.name)}${r.number?` <span class="muted">#${esc(r.number)}</span>`:''}</h2><p class="meta small muted">${esc(t?t.name:'')} · ${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
     <div class="peekbody">${rosDups(r).length?`<p class="dupnote">⚠️ Possible duplicate: ${rosDups(r).map(x=>`<button class="tryname" data-act="reg-open" data-id="${x.id}">${esc(x.name)}</button> on ${esc(tryTeamName(x.team))}`).join(', ')}. If it’s the same child, delete the extra profile.</p>`:''}${regPanel(r,true)}${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('r',r.id,true)}</div>`:''}</div>
     <div class="peekfoot row between"><button class="btn ghost small" data-act="note-pop-close">Close</button>${canEdit(r.team)?`<button class="link danger" data-act="ros-del" data-id="${r.id}">Delete this player</button>`:''}</div></div></div>`}
-function notePopHTML(){if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
+function notePopHTML(){if(ui.camperPop)return camperPopHTML();if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
   const sid=ui.trySess&&(S.trySess||[]).some(x=>x.id===ui.trySess&&(p.attended.includes(x.id)||p.planned.includes(x.id)||sessFits(x,p.age,p.gender)))?ui.trySess:null;
   const st=p.status==='pool'?'':` · ${p.status==='not_selected'?'Not selected':'Accepted'}`;
   return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="Notes for ${esc(p.name)}">
@@ -4221,7 +4476,8 @@ function notePopHTML(){if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tr
         return out||'<p class="small muted" style="margin:0">No sign-up details.</p>'})()}</div></div>
     <div class="peekfoot row between"><button class="btn ghost small" data-act="note-pop-close">Close</button><span><button class="link" data-act="pop-try-edit" data-id="${p.id}">Edit details</button> <button class="link danger" data-act="pop-try-del" data-id="${p.id}">Delete</button></span></div></div></div>`}
 /* Pinnie number box: opens right after Check in (and when the number is tapped) with the phone's number keypad. */
-function bibPopHTML(){const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);if(!p)return '';
+const bibWho=b=>b?(b.kind==='c'?(S.campers||[]).find(x=>x.id===b.id):S.tryouts.find(x=>x.id===b.id)):null;
+function bibPopHTML(){const b=ui.bibPop,p=bibWho(b);if(!p)return '';
   return `<div class="peek bibpop" data-act="bib-cancel" data-bg="1"><div class="peeksheet bibsheet" role="dialog" aria-modal="true" aria-label="Pinnie number for ${esc(p.name)}">
     <div class="row between" style="align-items:flex-start"><div><h2>${b.chk?'✅ '+esc(p.name)+' is checked in':esc(p.name)}</h2><p class="small muted" style="margin:0">Type the number on ${esc(p.name.split(' ')[0])}’s pinnie.</p></div><button class="peekx" data-act="bib-cancel" aria-label="Close">×</button></div>
     <input id="bib-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="Pinnie number" value="${b.v!=null?b.v:''}">
@@ -4230,7 +4486,7 @@ function bibPopHTML(){const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);if(!
 function bibPopDraw(){let root=document.getElementById('bib-root');if(!root){root=document.createElement('div');root.id='bib-root';document.body.appendChild(root)}
   const key=ui.bibPop?ui.bibPop.id+':'+ui.bibPop.chk:'';if(root.dataset.key===key)return;root.dataset.key=key;
   root.innerHTML=bibPopHTML();const i=document.getElementById('bib-in');if(i){i.focus();i.select()}navSync()}
-function bibConflict(p,n){const b=ui.bibPop||{};return n==null?null:bibPeers(p,b.sid||'').find(x=>x.bib===n&&x.id!==p.id)||null}
+function bibConflict(p,n){const b=ui.bibPop||{};return n==null?null:(b.kind==='c'?campBibPeers(p):bibPeers(p,b.sid||'')).find(x=>x.bib===n&&x.id!==p.id)||null}
 function notePopDraw(){let root=document.getElementById('note-root');if(!root){root=document.createElement('div');root.id='note-root';document.body.appendChild(root)}
   const had=!!root.innerHTML,h=notePopHTML();
   // Keep what the coach is typing if the popup redraws (e.g. after tapping Check in).
@@ -4238,7 +4494,7 @@ function notePopDraw(){let root=document.getElementById('note-root');if(!root){r
   root.innerHTML=h;document.body.classList.toggle('peek-open',!!h||!!ui.peek);
   if(h){const t=document.getElementById('nt-comment');if(t&&keep!==null&&!t.value)t.value=keep;if(!had&&t&&matchMedia('(min-width:700px)').matches)t.focus({preventScroll:true})}}
 function peekDraw(){let root=document.getElementById('peek-root');if(!root){root=document.createElement('div');root.id='peek-root';document.body.appendChild(root)}
-  root.innerHTML=peekHTML();document.body.classList.toggle('peek-open',!!root.innerHTML||!!ui.notePop||!!ui.rosPop);const b=root.querySelector('.peekbody');if(b)b.scrollTop=0;navSync()}
+  root.innerHTML=peekHTML();document.body.classList.toggle('peek-open',!!root.innerHTML||!!ui.notePop||!!ui.rosPop||!!ui.camperPop);const b=root.querySelector('.peekbody');if(b)b.scrollTop=0;navSync()}
 function pickChips(){const B=ui.pband||'All',R=ui.psrc||'All',T=ui.ptheme||'All';
   return `<div class="chips wrapdesk" role="group" aria-label="Filter by age">${['All',...BANDS].map(b=>`<button class="chip" data-act="pf-band" data-v="${b}" aria-pressed="${B===b}">${b==='All'?'All ages':'Ages '+bandLabel(b)}</button>`).join('')}</div>
     <div class="chips wrapdesk" role="group" aria-label="Filter by source">${['All',...SOURCES].map(v=>`<button class="chip" data-act="pf-src" data-v="${esc(v)}" aria-pressed="${R===v}">${v==='All'?'All sources':esc(v)}</button>`).join('')}</div>
@@ -4390,9 +4646,9 @@ async function practiceAct(a,ds){
     case 'note-tag':{const d=ui.noteDraft=ui.noteDraft||{};d.comment=val('nt-comment');d.team=val('nt-team');d.tag=d.tag===ds.v?null:ds.v;tryKeep();break;}
     case 'note-save':{const [k,id]=ds.v.split(':'),d=ui.noteDraft||{},comment=val('nt-comment').trim(),fit=val('nt-team')||null;
       if(!d.tag&&!comment&&!fit){toast('Pick move up, right level or move down, or write a comment.');break}
-      const row={tag:d.tag||null,fit_team:fit,comment:comment||null,coach_id:S.session.uid};row[k==='t'?'tryout_id':'roster_id']=id;
-      const saved=chk(await sb.from('player_notes').insert(row).select().single());S.notes.push(saved);ui.noteDraft={};if(ui.notePop&&!ui.rosPop){const p=S.tryouts.find(x=>x.id===ui.notePop);ui.notePop=null;ui.noteOpen=null;tryKeep();toast(p?`Note saved for ${p.name}`:'Note saved')}else{tryKeep();toast('Note saved')}break;}
-    case 'note-del':{if(!confirm('Delete this note?'))break;chk(await sb.from('player_notes').delete().eq('id',ds.id));S.notes=S.notes.filter(n=>n.id!==ds.id);tryKeep();break;}
+      const row={tag:d.tag||null,fit_team:fit,comment:comment||null,coach_id:S.session.uid};row[k==='t'?'tryout_id':k==='c'?'camper_id':'roster_id']=id;
+      const saved=chk(await sb.from(k==='c'?'camp_notes':'player_notes').insert(row).select().single());if(k==='c')saved._t='camp_notes';S.notes.push(saved);ui.noteDraft={};if(ui.notePop&&!ui.rosPop){const p=S.tryouts.find(x=>x.id===ui.notePop);ui.notePop=null;ui.noteOpen=null;tryKeep();toast(p?`Note saved for ${p.name}`:'Note saved')}else{tryKeep();toast('Note saved')}break;}
+    case 'note-del':{if(!confirm('Delete this note?'))break;{const nn=S.notes.find(n=>n.id===ds.id);chk(await sb.from(nn&&nn._t==='camp_notes'?'camp_notes':'player_notes').delete().eq('id',ds.id))}S.notes=S.notes.filter(n=>n.id!==ds.id);tryKeep();break;}
     case 'note-go':{const [k,id]=ds.v.split(':');if(k==='r'){ui.sqSec='teams';ui.sqAll=false;ui.team=ds.t}else{const p=S.tryouts.find(x=>x.id===id);ui.sqSec='try';ui.trySub='decide';if(p)ui.tryAge=p.age}
       ui.noteOpen=ds.v;ui.noteDraft={};render();setTimeout(()=>{const el=document.querySelector(`[data-act="note-open"][data-v="${ds.v}"]`);if(el)el.scrollIntoView({block:'center'})},50);break;}
     case 'sq-sec':ui.sqSec=ds.v;ui.tryForm=null;ui.tryImp=null;ui.tryRep=null;ui.tpView=null;if(ui.draft&&ui.draft.kind==='tryout'){ui.pedit=null;ui.draft=null}render();break;
@@ -4412,13 +4668,13 @@ async function practiceAct(a,ds){
     case 'try-bib':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p||!S.tryBib)break;
       const sid=S.trySessReady?((ui.trySess&&p.attended.includes(ui.trySess)?ui.trySess:'')||(p.attended.find(i=>(sessOf(i)||{}).day===todayISO())||'')):'';
       ui.bibPop={id:p.id,sid,chk:0,v:p.bib!=null?p.bib:bibNext(p,sid)};bibPopDraw();break;}
-    case 'bib-save':case 'bib-none':{const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);if(!p)break;
+    case 'bib-save':case 'bib-none':{const b=ui.bibPop,p=bibWho(b);if(!p)break;
       let n=null;if(a==='bib-save'){const raw=val('bib-in'),t=raw.replace(/[^0-9]/g,'');if(raw&&!t){document.getElementById('bib-warn').textContent='Numbers only, like 12.';break}n=t?Math.min(+t,999):null}
-      const o=bibConflict(p,n);if(o&&b.warn!==n){b.warn=n;document.getElementById('bib-warn').textContent=`#${n} is already ${o.name} tonight. Tap Done again to give it to ${p.name} too.`;break}
+      const o=bibConflict(p,n);if(o&&b.warn!==n){b.warn=n;document.getElementById('bib-warn').textContent=`#${n} is already ${o.name} ${b.kind==='c'?'at this camp':'tonight'}. Tap Done again to give it to ${p.name} too.`;break}
       ui.bibPop=null;bibPopDraw();if(b.wait)try{await b.wait}catch(e){}
-      if(n!==p.bib){await tryUpdate(p.id,{bib:n});tryKeep()}
+      if(n!==p.bib){if(b.kind==='c')await camperUpdate(p.id,{bib:n});else await tryUpdate(p.id,{bib:n});tryKeep()}
       toast(n!=null?`${p.name} is #${n}`:`No number for ${p.name}`);break;}
-    case 'bib-cancel':{const b=ui.bibPop,p=b&&S.tryouts.find(x=>x.id===b.id);ui.bibPop=null;bibPopDraw();if(p&&b.chk)toast(`${p.name} checked in${p.bib!=null?' as #'+p.bib:''}`);break;}
+    case 'bib-cancel':{const b=ui.bibPop,p=bibWho(b);ui.bibPop=null;bibPopDraw();if(p&&b.chk)toast(`${p.name} checked in${p.bib!=null?' as #'+p.bib:''}`);break;}
     case 'try-accept':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;await tryUpdate(p.id,{status:'placed',team:ds.v});ui.tryNo=null;toast(`${p.name} accepted onto ${tryTeamName(ds.v)}`);tryKeep();break;}
     case 'try-no':{const p=S.tryouts.find(x=>x.id===ds.id);ui.tryNo=ui.tryNo&&ui.tryNo.id===ds.id&&ui.tryNo.w===ds.w?null:{id:ds.id,w:ds.w};tryKeep();setTimeout(()=>{const t=document.getElementById('tn-reason');if(t)t.focus({preventScroll:true})},30);break;}
     case 'try-no-chip':{const t=document.getElementById('tn-reason');if(t){t.value=t.value.trim()?t.value.trim().replace(/\.?$/,'. ')+ds.v:ds.v;t.focus()}break;}
@@ -4492,7 +4748,7 @@ async function practiceAct(a,ds){
       // Pop the player's notes up over the page; closing drops you back exactly where you were.
       ui.rosPop=null;ui.notePop=p.id;ui.noteOpen=S.notesReady?'t:'+p.id:null;ui.noteDraft={};tryKeep();break;}
     case 'sg-tog':{const m=ui.sgShut=ui.sgShut||{};m[ds.v]=!m[ds.v];tryKeep();break;}
-    case 'note-pop-close':ui.rosPop=null;ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
+    case 'note-pop-close':ui.camperPop=null;ui.rosPop=null;ui.notePop=null;ui.noteOpen=null;ui.noteDraft={};tryKeep();break;
     case 'try-addros':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p||!p.team||!canEdit(p.team))break;
       await addTryToRoster(p,p.team);
       toast(`${p.name} added to the ${team(p.team).name} roster`);tryKeep();break;}
@@ -4509,6 +4765,84 @@ async function practiceAct(a,ds){
     case 'mk-save':case 'mk-clear':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;
       let at=null,note='';if(a==='mk-save'){const v=val('mk-at');if(!v){toast('Pick a day and time first.');break}at=new Date(v).toISOString();note=val('mk-note').trim()}
       try{await tryUpdate(p.id,{makeup:at,makeupNote:note});toast(at?`Make-up for ${p.name}: ${mkTxt(at)}`:`Make-up cleared for ${p.name}`);tryKeep()}catch(x){toast('Could not save. '+x.message)}break;}
+    case 'camp-new':ui.campForm={kind:'camp',gender:'All',open:true};render();window.scrollTo(0,0);break;
+    case 'cf-kind':campFormSync();ui.campForm.kind=ds.v;render();break;
+    case 'camp-edit':{const c=campOf(ds.id);if(!c)break;ui.campForm={...c};render();window.scrollTo(0,0);break;}
+    case 'camp-cancel':ui.campForm=null;render();break;
+    case 'camp-save':{campFormSync();const f=ui.campForm,e=document.getElementById('err-cf');const end=f.kind==='clinic'?f.start:(f.end||f.start);
+      if(!f.name){e.textContent='Give it a name.';break}if(!f.start){e.textContent='Pick the date.';break}if(end<f.start){e.textContent='The last day is before the first day.';break}
+      const row={name:f.name,kind:f.kind,start_day:f.start,end_day:end,starts:f.starts||null,ends:f.ends||null,location:f.location||null,address:f.address||null,age_min:f.amin?+f.amin:null,age_max:f.amax?+f.amax:null,gender:f.gender||'All',capacity:f.cap?+f.cap:null,notes:f.notes||null,open:f.open!==false};
+      try{if(f.id){const sv=chk(await sb.from('camps').update(row).eq('id',f.id).select().single());Object.assign(campOf(f.id),mapCamp(sv));toast('Saved')}
+        else{const sv=chk(await sb.from('camps').insert({...row,created_by:S.session.uid}).select().single());S.camps.unshift(mapCamp(sv));ui.camp=sv.id;ui.campSub='campers';toast(`${row.name} created. Copy the sign-up link to share it.`)}
+        ui.campForm=null;render();window.scrollTo(0,0)}catch(x){if(e)e.textContent=x.message}break;}
+    case 'camp-del':{const c=campOf(ds.id);if(!c||!confirm(`Delete ${c.name} with all its campers, groups and tournaments? This can't be undone.`))break;
+      chk(await sb.from('camps').delete().eq('id',c.id));S.camps=S.camps.filter(x=>x.id!==c.id);S.campers=S.campers.filter(p=>p.camp!==c.id);ui.camp=null;ui.campForm=null;render();toast('Camp deleted');break;}
+    case 'camp-open':ui.camp=ds.id;ui.campSub=null;ui.campDay=null;ui.campQ='';ui.tour=null;ui.tourForm=null;ui.camperForm=null;ui.campImp=null;render();window.scrollTo(0,0);break;
+    case 'camp-back':ui.camp=null;render();window.scrollTo(0,0);break;
+    case 'camp-sub':ui.campSub=ds.v;ui.campQ='';ui.camperForm=null;ui.campImp=null;render();break;
+    case 'camp-day':ui.campDay=ds.v;tryKeep();break;
+    case 'camper-new':ui.camperForm={};render();break;
+    case 'camper-cancel':ui.camperForm=null;render();break;
+    case 'camper-edit':{const p=S.campers.find(x=>x.id===ds.id);if(!p)break;const w=p.name.split(' ');ui.camperPop=null;ui.noteOpen=null;ui.camp=p.camp;ui.campSub='campers';ui.campImp=null;
+      ui.camperForm={...p,first:w[0],last:w.slice(1).join(' ').replace(/\.$/,'')};render();window.scrollTo(0,0);break;}
+    case 'camper-save':{const c=campOf(ds.id),f=ui.camperForm,e=document.getElementById('err-cp');if(!c||!f)break;const v=k=>val('cp-'+k).trim();
+      const name=shortName(`${v('first')} ${v('last')}`);if(!name){e.textContent='Add the first and last name.';break}
+      const dob=v('dob'),age=dob?ageFromDob(dob):v('age'),patch={name,dob,age,gender:v('gender'),parent:v('parent'),email:v('email').toLowerCase(),phone:v('phone'),notes:v('notes'),group:document.getElementById('cp-group')?(val('cp-group')||null):(f.group||null)};
+      try{if(f.id){await camperUpdate(f.id,patch);toast('Saved')}
+        else{if(campersOf(c.id).some(p=>dupKey(p.name)===dupKey(name))&&!confirm(`${name} looks like a camper already in this camp. Add anyway?`))break;
+          const sv=chk(await sb.from('camp_campers').insert({camp_id:c.id,name,birth_date:dob||null,age_group:age||null,gender:patch.gender||null,parent_name:patch.parent||null,parent_email:patch.email||null,parent_phone:patch.phone||null,notes:patch.notes||null,group_id:patch.group,source:'coach'}).select().single());
+          S.campers.push(mapCamper(sv));toast(`${name} added`)}
+        ui.camperForm=null;render()}catch(x){if(e)e.textContent=x.message}break;}
+    case 'camper-open':ui.notePop=null;ui.rosPop=null;ui.camperPop=ds.id;ui.noteOpen=S.notesReady?'c:'+ds.id:null;ui.noteDraft={};tryKeep();break;
+    case 'camper-del':{const p=S.campers.find(x=>x.id===ds.id);if(!p||!confirm(`Delete ${p.name} from this camp? Their check-ins and notes go too.`))break;
+      chk(await sb.from('camp_campers').delete().eq('id',p.id));S.campers=S.campers.filter(x=>x.id!==p.id);
+      for(const t of S.cteams.filter(t=>t.players.includes(p.id))){t.players=t.players.filter(i=>i!==p.id);try{await sb.from('camp_tteams').update({players:t.players}).eq('id',t.id)}catch(x){}}
+      ui.camperPop=null;ui.noteOpen=null;tryKeep();toast(`${p.name} deleted`);break;}
+    case 'camp-arr':{const p=S.campers.find(x=>x.id===ds.id);if(!p)break;const d=ds.v,on=p.days.includes(d);
+      if(on&&!confirm(`Undo ${p.name}\u2019s check-in for ${dayTxt(d)}?`))break;
+      const patch={days:on?p.days.filter(x=>x!==d):[...p.days,d]};
+      if(!on&&p.bib==null){patch.bib=campBibNext(p);ui.bibPop={id:p.id,kind:'c',chk:1,v:patch.bib};bibPopDraw()}
+      const upd=camperUpdate(p.id,patch);if(ui.bibPop&&ui.bibPop.id===p.id)ui.bibPop.wait=upd;try{await upd}catch(x){toast('Could not save. '+x.message)}
+      tryKeep();if(!on&&!ui.bibPop)toast(`${p.name} checked in${p.bib!=null?' as #'+p.bib:''}`);break;}
+    case 'cbib':{const p=S.campers.find(x=>x.id===ds.id);if(!p)break;ui.bibPop={id:p.id,kind:'c',chk:0,v:p.bib!=null?p.bib:campBibNext(p)};bibPopDraw();break;}
+    case 'cgroup-add':{const name=val('cg-name').trim(),coach=val('cg-coach').trim();if(!name){toast('Give the group a name.');break}
+      const sv=chk(await sb.from('camp_groups').insert({camp_id:ds.id,name,coach:coach||null,sort:cgroupsOf(ds.id).length}).select().single());S.cgroups.push(mapCGroup(sv));tryKeep();toast(`${name} added`);break;}
+    case 'cgroup-del':{const g=S.cgroups.find(x=>x.id===ds.id);if(!g||!confirm(`Delete ${g.name}? Its campers go back to No group.`))break;
+      chk(await sb.from('camp_groups').delete().eq('id',g.id));S.cgroups=S.cgroups.filter(x=>x.id!==g.id);S.campers.forEach(p=>{if(p.group===g.id)p.group=null});tryKeep();break;}
+    case 'camp-imp-cancel':ui.campImp=null;render();break;
+    case 'camp-imp-save':{const d=ui.campImp,ok=d?d.rows.filter(r=>!r.dup):[];if(!ok.length)break;
+      try{const sv=chk(await sb.from('camp_campers').insert(ok.map(r=>({camp_id:ds.id,name:r.name,birth_date:r.dob||null,age_group:r.age||null,gender:r.gender||null,parent_name:r.parent||null,parent_email:r.email||null,parent_phone:r.phone||null,notes:r.notes||null,source:'import'}))).select());
+        S.campers.push(...(sv||[]).map(mapCamper));ui.campImp=null;render();toast(`Added ${ok.length} camper${ok.length===1?'':'s'}`)}catch(x){toast('Could not import. '+x.message)}break;}
+    case 'tour-new':ui.tourForm={format:'rr_final',n:4};render();break;
+    case 'tf-fmt':tourFormSync();ui.tourForm.format=ds.v;render();break;
+    case 'tour-cancel':ui.tourForm=null;render();break;
+    case 'tour-save':{tourFormSync();const f=ui.tourForm,c=campOf(ds.id);if(!f||!c)break;
+      try{const sv=chk(await sb.from('camp_tourneys').insert({camp_id:c.id,name:f.name||'Camp tournament',format:f.format,day:f.day||campDay(c)}).select().single());const tr=mapTour(sv);S.ctours.push(tr);
+        const teams=chk(await sb.from('camp_tteams').insert(TCOLORS.slice(0,+f.n||4).map(([n,col],i)=>({tourney_id:tr.id,name:n,color:col,sort:i}))).select());S.cteams.push(...(teams||[]).map(mapTTeam));
+        ui.tourForm=null;ui.tour=tr.id;render();window.scrollTo(0,0);toast('Tournament created. Add players to each team.')}catch(x){toast('Could not create it. '+x.message)}break;}
+    case 'tour-open':ui.tour=ds.id;render();window.scrollTo(0,0);break;
+    case 'tour-back':ui.tour=null;render();break;
+    case 'tour-del':{const t=S.ctours.find(x=>x.id===ds.id);if(!t||!confirm(`Delete ${t.name} with its teams and scores?`))break;
+      chk(await sb.from('camp_tourneys').delete().eq('id',t.id));S.ctours=S.ctours.filter(x=>x.id!==t.id);S.cteams=S.cteams.filter(x=>x.tour!==t.id);S.cgames=S.cgames.filter(x=>x.tour!==t.id);ui.tour=null;render();break;}
+    case 'tteam-add':{const T=tteamsOf(ds.id),c=TCOLORS.find(([n])=>!T.some(t=>t.name===n))||['Team '+(T.length+1),'#999999'];
+      const sv=chk(await sb.from('camp_tteams').insert({tourney_id:ds.id,name:c[0],color:c[1],sort:T.length}).select().single());S.cteams.push(mapTTeam(sv));tryKeep();break;}
+    case 'tteam-del':{const t=tteam(ds.id);if(!t||!confirm(`Remove ${t.name}${tgamesOf(t.tour).length?' and its games':''}?`))break;
+      chk(await sb.from('camp_tteams').delete().eq('id',t.id));S.cteams=S.cteams.filter(x=>x.id!==t.id);S.cgames=S.cgames.filter(g=>g.home!==t.id&&g.away!==t.id);tryKeep();break;}
+    case 'tteam-rm':{const t=tteam(ds.id);if(!t)break;const pl=t.players.filter(i=>i!==ds.v);chk(await sb.from('camp_tteams').update({players:pl}).eq('id',t.id));t.players=pl;tryKeep();break;}
+    case 'tour-make':{if(tgamesOf(ds.id).some(gPlayed)&&!confirm('Remake the schedule? This clears every score.'))break;try{await tMake(ds.id);tryKeep();toast('Schedule ready')}catch(x){toast('Could not make the schedule. '+x.message)}break;}
+    case 'tgame-save':{const g=S.cgames.find(x=>x.id===ds.id);if(!g)break;const h=val('gs-h-'+g.id).replace(/\D/g,''),w=val('gs-a-'+g.id).replace(/\D/g,'');if(h===''||w===''){toast('Enter both scores.');break}
+      const hs=+h,as=+w,patch={home_score:hs,away_score:as};if(hs!==as)patch.winner=null;
+      try{chk(await sb.from('camp_tgames').update(patch).eq('id',g.id));g.hs=hs;g.as=as;if(hs!==as)g.winner=null;await tKoReset(g);await tAdvance(g.tour);tryKeep();
+        toast(hs===as&&g.stage!=='group'?'Tied. Pick who wins on penalties.':'Score saved')}catch(x){toast('Could not save. '+x.message)}break;}
+    case 'pc-pick':ui.pc={...(ui.pc||{}),camp:ds.id};render();window.scrollTo(0,0);break;
+    case 'pc-again':{const u=ui.pc||{};ui.pc={camp:u.camp,parent:u.parent,email:u.email,phone:u.phone,last:u.last};render();window.scrollTo(0,0);break;}
+    case 'pc-send':{const u=ui.pc=ui.pc||{};['first','last','dob','gender','parent','email','phone','notes'].forEach(k=>{const el=document.getElementById('pc-'+k);if(el)u[k]=el.value});u.err='';
+      const c=(S.pubCamps||[]).find(x=>x.id===(u.camp||PUB_CAMP_ID));if(!c)break;
+      if(!String(u.first||'').trim()||!String(u.last||'').trim()){u.err='Please enter the player\u2019s first and last name.';render();break}
+      if(!u.dob){u.err='Please add the date of birth.';render();break}if(!u.gender){u.err='Please choose boys or girls.';render();break}
+      if(!String(u.email||'').trim()&&!String(u.phone||'').trim()){u.err='Please add an email or phone number.';render();break}
+      u.busy=true;render();const {error}=await sb.rpc('camp_signup',{p_camp:c.id,p_first:u.first,p_last:u.last,p_birth:u.dob,p_age:ageFromDob(u.dob)||'',p_gender:u.gender,p_parent:u.parent||'',p_email:u.email||'',p_phone:u.phone||'',p_notes:u.notes||''});u.busy=false;
+      if(error){u.err=friendly(error);render();break}u.done=shortName(`${u.first} ${u.last}`);render();window.scrollTo(0,0);break;}
     case 'x-open':ui.xOpen=!ui.xOpen;tryKeep();break;
     case 'try-sub':ui.trySub=ds.v;render();window.scrollTo(0,0);break;
     case 'try-show':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;ui.trySub='decide';ui.tryAge=p.age;ui.tryG='';ui.tryQ='';render();
@@ -4711,6 +5045,7 @@ async function act(a,ds){
 function navLayers(){const L=[];if(!S.session)return L;const v=ui.view;
   if(v==='plans'){if(ui.plan)L.push('plan');if(ui.scan)L.push('scan');if(ui.edit)L.push('edit');if(ui.edit&&ui.dg&&ui.dg.cur!==null&&ui.dg.cur!==undefined)L.push('dg')}
   else if(v==='squad'){if(ui.xView)L.push('xv');if(ui.tryForm||ui.tryImp)L.push('tryf');if(ui.tryRep)L.push('tryrep');if(ui.tpView&&!ui.pedit)L.push('tpv');if(ui.pedit&&ui.draft&&ui.draft.kind==='tryout')L.push('pedit');if((ui.pedit||ui.tpView)&&ui.peek)L.push('peek');if(ui.notePop||ui.rosPop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
+  else if(v==='camps'){if(ui.camperPop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
   else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
   else if(v==='gameday'){if(ui.tb)L.push('tb');if(ui.luView)L.push('luView');if(ui.lu)L.push('lu');if(ui.st)L.push('st');if(ui.imp)L.push('imp')}
   return L}
@@ -4744,7 +5079,7 @@ async function navBack(){
   }}
 addEventListener('popstate',async()=>{if(navSkip){navSkip--;return}
   navDepth=Math.max(0,navDepth-1);try{await navBack()}finally{setTimeout(navSync,0)}});
-document.addEventListener('keydown',e=>{if(ui.bibPop&&e.key==='Enter'&&e.target.id==='bib-in'){e.preventDefault();act('bib-save',{});return}if(ui.bibPop&&e.key==='Escape'){act('bib-cancel',{});return}if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&(ui.notePop||ui.rosPop))act('note-pop-close',{})});
+document.addEventListener('keydown',e=>{if(ui.bibPop&&e.key==='Enter'&&e.target.id==='bib-in'){e.preventDefault();act('bib-save',{});return}if(ui.bibPop&&e.key==='Escape'){act('bib-cancel',{});return}if(e.key==='Escape'&&ui.peek){ui.peek=null;peekDraw()}else if(e.key==='Escape'&&(ui.notePop||ui.rosPop||ui.camperPop))act('note-pop-close',{})});
 document.addEventListener('click',e=>{const bg=e.target.closest('[data-bg]');if(bg&&e.target!==bg)if(!e.target.closest('.peeksheet [data-act]'))return;
   const el=e.target.closest('[data-act]');if(el){e.preventDefault();if(el.dataset.act.startsWith('dg-'))return dgAct(el.dataset.act,el.dataset);act(el.dataset.act,el.dataset)}});
 document.addEventListener('change',async e=>{const el=e.target;
@@ -4753,7 +5088,8 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(el.id==='scan-file'){const file=el.files&&el.files[0];if(file)runScan(file);return}
   if(el.dataset.change==='hw-target'){const h=S.homework[ui.team][+el.dataset.i];const v=el.value.trim();
     try{chk(await sb.from('homework').update({target:v}).match({team_id:ui.team,drill_id:h.d}));h.target=v;toast('Target updated')}catch(x){toast(friendly(x))}}});
-document.addEventListener('input',e=>{if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(e.target.id==='try-q'){ui.tryQ=e.target.value;const r=document.getElementById('try-res');if(r)r.innerHTML=tryResults();return}if(e.target.id==='ros-q'){ui.rosQ=e.target.value;const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}if(e.target.id==='dg-cap'){const d=dgCur();if(d)d.cap=e.target.value;return}if(e.target.id==='pq'){ui.pq=e.target.value;pickRefresh();return}if(e.target.id==='q'){ui.q=e.target.value;document.getElementById('planlist').innerHTML=planList(filterPlans())}});
+document.addEventListener('input',e=>{if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(PUB_CAMP&&e.target.id&&e.target.id.startsWith('pc-')){ui.pc=ui.pc||{};ui.pc[e.target.id.slice(3)]=e.target.value;return}
+  if(e.target.id==='camp-q'||e.target.id==='cin-q'){ui.campQ=e.target.value;const c=campOf(ui.camp),bid=e.target.id==='camp-q'?'camp-list':'cin-list',box=document.getElementById(bid);if(c&&box){const tmp=document.createElement('div');tmp.innerHTML=e.target.id==='camp-q'?campersTab(c):checkinTab(c);const nb=tmp.querySelector('#'+bid);if(nb)box.innerHTML=nb.innerHTML}return}if(e.target.id==='try-q'){ui.tryQ=e.target.value;const r=document.getElementById('try-res');if(r)r.innerHTML=tryResults();return}if(e.target.id==='ros-q'){ui.rosQ=e.target.value;const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}if(e.target.id==='dg-cap'){const d=dgCur();if(d)d.cap=e.target.value;return}if(e.target.id==='pq'){ui.pq=e.target.value;pickRefresh();return}if(e.target.id==='q'){ui.q=e.target.value;document.getElementById('planlist').innerHTML=planList(filterPlans())}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lemail')act('send-link',{})});
 render();boot();
 
