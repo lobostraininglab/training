@@ -702,6 +702,26 @@ body.tb-fs{overflow:hidden;overscroll-behavior:none;position:fixed;left:0;right:
 .cphoto{font-size:1.4rem;cursor:pointer;padding:4px}.csend{background:#D61F2C;color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:1.1rem;flex:0 0 auto}.csend:disabled{opacity:.5}
 .cprev{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto 6px}.cprev img{height:64px;border-radius:8px}.cblock{text-align:center;color:var(--muted);margin:6px 0;font-size:.9rem}
 @media (prefers-color-scheme:dark){.chead,.ccomp{background:var(--paper)}.cnews{background:#3A2C08;color:#FBE3A6}.cmsg.coach .cb{background:rgba(120,160,220,.16);border-color:rgba(120,160,220,.3)}.cmsg.me .cb{background:#1F4E8C}.ctag{background:#A9CDF5;color:#0B2545}}
+
+/* widgets with actions */
+.widget{overflow-y:auto;scrollbar-width:none}.widget::-webkit-scrollbar{display:none}
+.wacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.wact{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.12);border:0;border-radius:999px;color:#fff;font:inherit;font-size:.8rem;font-weight:700;padding:6px 11px;min-height:32px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.wact.go{background:#C6FF3D;color:#0B1B3A}.wact:active{transform:scale(.95)}.wact:disabled{opacity:.5}.wrep .wact{padding:6px 10px;flex:0 0 auto}
+.wseg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:999px;padding:2px;align-self:flex-start;margin:2px 0}.wseg button{background:none;border:0;color:#AEB9CC;font:inherit;font-size:.75rem;font-weight:800;border-radius:999px;padding:3px 10px}.wseg button[aria-pressed="true"]{background:#C6FF3D;color:#0B1B3A}
+.wcomp{display:flex;gap:6px;align-items:center;margin-top:6px}.wcomp input{flex:1;min-width:0;border:0;border-radius:999px;padding:8px 12px;font-size:16px}
+.widget select{border:0;border-radius:10px;padding:6px 8px;font-size:.9rem;margin-top:2px}
+button.wday{border:0;font:inherit;cursor:pointer}.wday.pick{outline:2px solid #C6FF3D;outline-offset:-2px}
+.wdaypick{margin-top:6px;border-top:1px solid rgba(255,255,255,.15);padding-top:4px}.wdaypick>small{color:#C6FF3D;font-weight:800;text-transform:uppercase;font-size:.72rem}
+.wbadge{background:none;border:0;font-size:2rem;padding:0;cursor:pointer}.wbadge:active{transform:scale(1.2)}
+.w-s .wbig{font-size:1.75rem}.w-s .wsub{font-size:.8rem}.w-s .wacts{padding-top:4px;flex-wrap:nowrap}.w-s .wact{padding:5px 9px;min-height:30px}
+
+.a2hs{background:var(--surface);border:1px solid var(--line);border-left:4px solid #C6FF3D;border-radius:16px;padding:10px 12px;margin:0 0 12px;box-shadow:0 4px 12px rgba(11,27,58,.08)}
+.a2top{display:flex;align-items:center;gap:10px}.a2app{width:42px;height:42px;border-radius:11px;background:#0B1B3A;flex:0 0 auto;overflow:hidden}.a2app img{width:100%;height:100%;object-fit:cover;display:block}
+.a2txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.a2txt span{font-size:.85rem;color:var(--muted)}
+.a2x{background:none;border:0;color:var(--muted);font-size:1.4rem;line-height:1;padding:2px 6px;cursor:pointer}
+.a2hs ol{margin:8px 0 2px;padding-left:22px;font-size:.92rem;line-height:1.55}.a2ico{display:inline-block;background:rgba(127,140,160,.18);border-radius:6px;padding:0 5px;font-size:.85rem}
+.a2btns{display:flex;align-items:center;gap:12px;margin-top:8px}.a2hs .wact{color:#0B1B3A}
 </style>
 </head>
 <body>
@@ -3471,7 +3491,7 @@ function widgetGrid(){const L=wLayout(),ed=!!ui.wEdit;
   ${ed?`<div class="wedbar"><button class="btn" data-act="w-edit">Done</button><button class="btn ghost" data-act="w-add">+ Add widget</button><button class="link" data-act="w-reset">Reset</button></div>${ui.wAdd?wAddPanel(L):''}`:`<button class="wedbtn" data-act="w-edit">\u270F\uFE0F Edit Home screen</button>`}`}
 function wAddPanel(L){const r=wRole(),used=new Set(L.map(x=>x.w)),av=Object.entries(WIDGETS).filter(([k,W])=>W.for.includes(r)&&!used.has(k));
   return `<div class="card wadd"><h3 style="margin-top:0">Add a widget</h3>${av.length?av.map(([k,W])=>`<div class="tryhit"><span><strong>${W.ic} ${esc(W.n)}</strong></span><span class="tryhitb">${W.sz.map(s=>`<button class="btn small ghost" data-act="w-addone" data-v="${k}:${s}">${SZ[s]}</button>`).join(' ')}</span></div>`).join(''):'<p class="muted">Every widget is already on your Home screen.</p>'}</div>`}
-function wRefresh(){const g=document.getElementById('wgrid');if(!g||ui.wEdit)return;const a=document.activeElement;if(a&&a.id==='ros-q'&&g.contains(a)){const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}
+function wRefresh(){const g=document.getElementById('wgrid');if(!g||ui.wEdit)return;const a=document.activeElement;if(a&&a.id==='ros-q'&&g.contains(a)){const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}if(a&&g.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
   const tmp=document.createElement('div');tmp.innerHTML=widgetGrid();const ng=tmp.querySelector('#wgrid');if(ng)g.innerHTML=ng.innerHTML}
 setInterval(()=>{if(document.hidden||!S.session)return;if(ui.view==='home'||ui.view==='today')wRefresh();if(S.wx&&Date.now()-S.wx.at>15*60000&&document.getElementById('wgrid'))wxLoad()},60000);
 function familyHome(){const p=player(ui.child);if(!p)return pendingView(S.children.find(c=>c.id===ui.child));const hr=new Date().getHours();
@@ -3674,6 +3694,95 @@ WIDGETS.chat={n:'Team chat',ic:'\u{1F4AC}',for:['coach','family'],sz:['s','m','l
     ${ths.slice(0,n).map(t=>{const l=cLast(t.id),k=cUnread(t.id);return `<button class="wrow" data-act="chat-open" data-v="${t.id}"><span class="wic">${cIc(t)}</span><span class="wtx"><b>${esc(cThreadTitle(t))}${k?` \u00B7 ${k} new`:''}</b><small>${esc((l.author_id===chatMine()?'You':l.author_name||'')+': '+(l.body||'\u{1F4F7} Photo'))}</small></span></button>`}).join('')||'<p class="wmuted">No messages yet.</p>'}`}};
 W_DEF.coach.splice(3,0,['chat','m']);W_DEF.family.splice(1,0,['chat','m']);
 
+/* ===== Widgets that do things (r70) ===== */
+const wA=(act,v,label,extra='')=>`<button class="wact" data-act="${act}" data-v="${esc(v||'')}" ${extra}>${label}</button>`;
+const wActs=(...b)=>{const x=b.filter(Boolean);return x.length?`<div class="wacts">${x.join('')}</div>`:''};
+function wMyTeam(){const c=player(ui.child);return c?c.team:null}
+function wInChat(t){return S.chatReady&&t&&(isCoachRole()?canEdit(t):!!(cMyMember(t)&&['active','muted'].includes(cMyMember(t).status)))}
+/* Calendar file: opens "Add to Calendar" on iPhone, downloads on computers. */
+function wIcs(title,day,ko,loc){const d=day.replace(/-/g,''),m=tMin(ko),p=n=>String(n).padStart(2,'0');
+  const when=m<9999?`DTSTART;TZID=America/Chicago:${d}T${p(Math.floor(m/60))}${p(m%60)}00\r\nDURATION:PT90M`:`DTSTART;VALUE=DATE:${d}`;
+  const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TekLab//EN\r\nBEGIN:VEVENT\r\nUID:${d}-${Math.random().toString(36).slice(2)}@teklab.club\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z\r\n${when}\r\nSUMMARY:${title.replace(/[,;]/g,' ')}\r\n${loc?`LOCATION:${loc.replace(/[,;]/g,' ')}\r\n`:''}BEGIN:VALARM\r\nTRIGGER:-PT60M\r\nACTION:DISPLAY\r\nDESCRIPTION:${title.replace(/[,;]/g,' ')}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=title.replace(/[^\w ]+/g,'').trim().replace(/ +/g,'-')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
+const wNextGame=()=>{const t=todayISO();if(S.session.role==='coach'){const mine=new Set(myTeamIds());return (S.lineups||[]).filter(l=>l.day>=t&&mine.has(l.team)).sort((a,b)=>a.day.localeCompare(b.day)||tMin(a.kickoff)-tMin(b.kickoff))[0]}
+  const c=player(ui.child);return (S.games||[]).filter(x=>x.day>=t&&(!c||x.team===c.team)).sort((a,b)=>a.day.localeCompare(b.day)||tMin(a.kickoff)-tMin(b.kickoff))[0]};
+const wNextPrac=()=>{const t=todayISO();if(S.session.role==='coach'){const mine=new Set(myTeamIds());return (S.practices||[]).filter(x=>x.day>=t&&mine.has(x.team)).sort((a,b)=>a.day.localeCompare(b.day))[0]}
+  const c=player(ui.child);return (S.famPrac||[]).filter(x=>x.day>=t&&(!c||x.team_id===c.team)).sort((a,b)=>a.day.localeCompare(b.day))[0]};
+
+/* Next game: lineup, message the team, calendar, directions, tell the coach */
+{const o=WIDGETS.nextgame.r;WIDGETS.nextgame.r=sz=>{const g=wNextGame();if(!g)return o(sz);const coach=S.session.role==='coach',tm=g.team,addr=g.address||fieldDir(g.location)||g.location;
+  if(coach)return o(sz)+wActs(wA('today-game',g.id,'\u{1F4CB} Lineup'),wInChat(tm)?wA('chat-group',tm,sz==='s'?'\u{1F4AC}':'\u{1F4AC} Team','aria-label="Message the team"'):'',sz==='m'?wA('w-ics','g:'+g.id,'\u{1F4C5} Calendar'):'');
+  return o(sz)+wActs(wA('w-ics','g:'+g.id,sz==='s'?'\u{1F4C5}':'\u{1F4C5} Calendar','aria-label="Add to calendar"'),sz==='m'&&addr?`<a class="wact" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">\u{1F697} Directions</a>`:'',sz==='m'&&wInChat(tm)?wA('w-cant','g:'+g.id,'\u{1F64B} Can\u2019t make it'):'')}}
+/* Next practice */
+{const o=WIDGETS.nextprac.r;WIDGETS.nextprac.r=sz=>{const p=wNextPrac();if(!p)return o(sz);
+  if(S.session.role==='coach')return o(sz)+wActs(wA('today-prac',p.id,p.items.length?'\u{1F4CB} Open plan':'\u270F\uFE0F Plan it'),sz==='m'&&wInChat(p.team)?wA('chat-group',p.team,'\u{1F4AC} Message team'):'');
+  return o(sz)+wActs(wA('w-ics','p:'+p.day,sz==='s'?'\u{1F4C5}':'\u{1F4C5} Calendar','aria-label="Add to calendar"'),wInChat(p.team_id)?wA('w-cant','p:'+p.day,sz==='s'?'\u{1F64B}':'\u{1F64B} Can\u2019t make it','aria-label="Tell the coaches you can\u2019t make it"'):'')}}
+/* Approvals: approve or decline right from Home (club admin only) */
+WIDGETS.approvals.sz=['s','m'];
+{const o=WIDGETS.approvals.r;WIDGETS.approvals.r=sz=>{const L=S.pending||[];if(!S.session.approver||!L.length)return o(sz);
+  if(sz==='s'){const p=L[0];return `${wHead('\u{1F514}','Approvals','home-go','roster')}<p class="wsub"><b>${esc(p.name)}</b><br>${esc((team(p.req)||{}).name||'')}${L.length>1?` \u00B7 +${L.length-1} more`:''}</p>${wActs(`<button class="wact go" data-act="approve" data-id="${p.id}">\u2713 Approve</button>`)}`}
+  return `${wHead('\u{1F514}',`Approvals (${L.length})`,'home-go','roster')}${L.slice(0,2).map(p=>`<div class="wrep"><span class="wtx"><b>${esc(p.name)}</b><small>${esc((team(p.req)||{}).name||'')}</small></span><button class="wact go" data-act="approve" data-id="${p.id}">\u2713</button><button class="wact" data-act="decline" data-id="${p.id}" aria-label="Decline ${esc(p.name)}">\u2715</button></div>`).join('')}`}}
+/* Weather: refresh and switch location */
+{const o=WIDGETS.weather.r;WIDGETS.weather.r=sz=>{const w=S.wx;if(!w||w.state!=='ok'||sz==='s')return o(sz);return o(sz)+wActs(wA('w-wx-refresh','','\u21BB Refresh'),w.src!=='phone'?wA('wx-loc','','\u{1F4CD} My location'):'')}}
+/* This week: tap a day to see it */
+{const o=WIDGETS.week.r;WIDGETS.week.r=sz=>{let h=o(sz);if(sz!=='m')return h;const t=todayISO(),days=[...Array(7)].map((_,i)=>addDays(t,i));
+  let k=0;h=h.replace(/<span class="wday ?(now)?"/g,(m,now)=>{const d=days[k++];return `<button class="wday${now?' now':''}${ui.wDay===d?' pick':''}" data-act="w-day" data-v="${d}"`}).replace(/<\/em><\/span>/g,'</em></button>');
+  if(!ui.wDay||!days.includes(ui.wDay))return h;const d=ui.wDay;
+  const it=S.session.role==='coach'?todayItems(d).map(x=>`<button class="wrow" data-act="${x.act}" data-v="${x.v}" data-id="${x.v}"><span class="wic">${x.ic}</span><span class="wtx"><b>${esc(x.time)}</b> ${esc(x.title)}</span></button>`)
+    :(()=>{const c=player(ui.child),o2=[];(S.games||[]).filter(g=>g.day===d&&(!c||g.team===c.team)).forEach(g=>o2.push(`<div class="wrow"><span class="wic">\u{1F3DF}\uFE0F</span><span class="wtx"><b>${esc(g.kickoff||'Game')}</b> vs ${esc(g.opponent||'TBD')}<small>${esc(g.location||'')}</small></span></div>`));(S.famPrac||[]).filter(p=>p.day===d&&(!c||p.team_id===c.team)).forEach(p=>o2.push(`<div class="wrow"><span class="wic">\u26BD</span><span class="wtx"><b>Practice</b>${p.title?' '+esc(p.title):''}</span></div>`));return o2})();
+  return h+`<div class="wdaypick"><small>${esc(d===t?'Today':dayTxt(d))}</small>${it.join('')||'<p class="wmuted">Nothing that day.</p>'}</div>`}}
+/* Leaderboard: coaches flip between this week and this month; families jump to reps */
+{const o=WIDGETS.board.r;WIDGETS.board.r=sz=>{if(S.session.role!=='coach'){const p=player(ui.child);return o(sz)+(p?wActs(wA('tab','reps','\u{1F501} Earn points')):'')}
+  const n=ui.wBoard||7,rows=(S.players||[]).filter(p=>p.status==='active').map(p=>({n:p.name,pts:points(p.id,n)})).sort((a,b)=>b.pts-a.pts).filter(r=>r.pts>0);
+  return `${wHead('\u{1F3C6}','Leaderboard','nav','board')}<div class="wseg">${[[7,'Week'],[30,'Month']].map(([v,l])=>`<button data-act="w-board" data-v="${v}" aria-pressed="${n===v}">${l}</button>`).join('')}</div>${rows.length?rows.slice(0,3).map((r,i)=>`<div class="wlb"><span>${['\u{1F947}','\u{1F948}','\u{1F949}'][i]}</span><span class="wn">${esc(r.n)}</span>${sz==='m'?`<b>${r.pts}</b>`:''}</div>`).join(''):`<p class="wmuted">No points yet this ${n===7?'week':'month'}.</p>`}`}}
+/* Streak: tick off the next rep right here */
+{const o=WIDGETS.streak.r;WIDGETS.streak.r=sz=>{const p=player(ui.child);if(!p)return '';const T=today(),hw=S.homework[p.team]||[],done=new Set(S.logs.filter(l=>l.p===p.id&&l.date===T).map(l=>l.d)),nx=hw.find(h=>!done.has(h.d)&&drill(h.d));
+  return o(sz)+(nx?wActs(`<button class="wact go" data-act="toggle-drill" data-id="${nx.d}">\u2713 ${esc(sz==='s'?'Next rep':drill(nx.d).name)}</button>`):hw.length?'<p class="wsub">\u{1F389} All done today!</p>':'')}}
+/* Badges: tap one to see what it's for, plus the next one to chase */
+WIDGETS.badges.sz=['s','m'];
+WIDGETS.badges.r=sz=>{const pid=ui.child,got=player(pid)?BADGES.filter(b=>b.test(pid)):[],next=player(pid)?BADGES.find(b=>!b.test(pid)):null;
+  return `${wHead('\u{1F3C5}','Badges','tab','badges')}<div class="wbadges">${got.slice(sz==='m'?-5:-3).map(b=>`<button class="wbadge" data-act="w-badge" data-v="${esc(b.name)}" aria-label="${esc(b.name)}">${b.icon}</button>`).join('')||'<span class="wmuted">None yet</span>'}</div><p class="wsub">${got.length} of ${BADGES.length} earned</p>${sz==='m'&&next?`<p class="wsub">Next: <b>${next.icon} ${esc(next.name)}</b> \u00B7 ${esc(next.desc)}</p>`:''}`};
+/* Team news: coaches post from Home; families reply in the team chat */
+WIDGETS.news.for=['coach','family'];
+{const o=WIDGETS.news.r;WIDGETS.news.r=sz=>{if(S.session.role!=='coach'){const t=wMyTeam();return o(sz)+(wInChat(t)?wActs(wA('chat-group',t,'\u{1F4AC} Reply in team chat')):'')}
+  if(!S.newsReady)return `${wHead('\u{1F4E3}','Team news')}<p class="wmuted">Not set up yet.</p>`;
+  const mine=teamsInOrder(S.teams.filter(t=>canEdit(t.id))),cur=mine.some(t=>t.id===ui.wNewsT)?ui.wNewsT:(mine[0]||{}).id,last=(S.news||[]).find(n=>n.team_id===cur);
+  return `${wHead('\u{1F4E3}','Team news')}<select id="wnews-team" aria-label="Team">${mine.map(t=>`<option value="${t.id}" ${t.id===cur?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+    <div class="wcomp"><input id="news-body" class="wkeep" placeholder="Post an update to families" maxlength="600" value="${esc(ui.wNewsDraft||'')}"><button class="wact go" data-act="w-news" aria-label="Post">Post</button></div>
+    ${sz==='l'&&last?`<div class="wnews"><p>${esc(last.body)}</p><small>${esc(last.coach_name||'Coach')} \u00B7 ${esc(new Date(last.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</small></div>`:''}<p class="wsub small">Families see it on their Home screen. Nothing is sent to them by text or email.</p>`}}
+/* Team chat: quick reply, approve families, ask to join */
+{const o=WIDGETS.chat.r;WIDGETS.chat.r=sz=>{if(!S.chatReady)return o(sz);
+  if(!isCoachRole()){const c=player(ui.child),m=c&&cMyMember(c.team);
+    if(c&&c.status==='active'&&(!m||m.status==='declined'))return `${wHead('\u{1F4AC}','Team chat','nav','chat')}<p class="wsub">Chat with ${esc(c.name)}\u2019s coaches and team families.</p>${wActs(`<button class="wact go" data-act="chat-req" data-id="${c.id}">Ask to join</button>`)}`;
+    if(m&&m.status==='pending')return `${wHead('\u{1F4AC}','Team chat','nav','chat')}<p class="wsub">\u23F3 Waiting for a coach to let you in.</p>`}
+  const pend=isCoachRole()?S.cMembers.filter(m=>m.status==='pending'&&canEdit(m.team_id)):[];
+  if(sz==='s')return o(sz)+(pend.length?wActs(wA('nav','chat','Review')):'');
+  const ths=[...S.cThreads].filter(t=>cLast(t.id)).sort((a,b)=>(cUnread(b.id)-cUnread(a.id))||cLast(b.id).created_at.localeCompare(cLast(a.id).created_at)),top=ths[0];
+  const req=pend.slice(0,sz==='l'?3:1).map(m=>{const nm=((S.players||[]).find(p=>p.id===m.player_id)||{}).name||'A player';return `<div class="wrep"><span class="wtx"><b>${esc(nm)}\u2019s family</b><small>wants to join ${esc(cTeamName(m.team_id))}</small></span><button class="wact go" data-act="chat-approve" data-id="${m.id}">\u2713</button><button class="wact" data-act="chat-decline" data-id="${m.id}" aria-label="Decline">\u2715</button></div>`}).join('');
+  const rows=ths.slice(0,sz==='l'?3:(pend.length?0:1)).map(t=>{const l=cLast(t.id),k=cUnread(t.id);return `<button class="wrow" data-act="chat-open" data-v="${t.id}"><span class="wic">${cIc(t)}</span><span class="wtx"><b>${esc(cThreadTitle(t))}${k?` \u00B7 ${k} new`:''}</b><small>${esc((l.author_id===chatMine()?'You':l.author_name||'')+': '+(l.body||'\u{1F4F7} Photo'))}</small></span></button>`}).join('');
+  const can=top&&cCanPost(top).ok;
+  const reply=top?(can?`<div class="wcomp"><input id="wchat-in" class="wkeep" placeholder="Reply to ${esc(cThreadTitle(top))}" maxlength="2000" value="${esc(ui.wChatDraft||'')}"><button class="wact go" data-act="w-chat-send" data-v="${top.id}" aria-label="Send">\u27A4</button></div>`:`<p class="wmuted">${esc(cCanPost(top).why)}</p>`):'<p class="wmuted">No messages yet.</p>';
+  return `${wHead('\u{1F4AC}','Team chat','nav','chat')}${req}${rows}${reply}`}}
+/* Quick actions get two more buttons */
+W_DEF.coach.push(['news','m']);
+WIDGETS.quick.sz=['m','l'];
+WIDGETS.quick.r=sz=>{const b=[['nav','practices','\u{1F4CB}','Attendance'],['q-lineup','','\u{1F3DF}\uFE0F','New lineup'],['home-go','roster','\u2795','Add player'],['ev-camp','new','\u26FA','New camp'],
+  ...(S.chatReady?[['nav','chat','\u{1F4AC}','Team chat']]:[]),['home-go','try','\u{1F3AF}','Tryouts'],['new-practice','','\u26BD','New practice'],['nav','plans','\u{1F4DA}','Plans']];
+  return `${wHead('\u26A1','Quick actions')}<div class="wquick">${b.slice(0,sz==='l'?8:4).map(([a,v,ic,l])=>`<button data-act="${a}" data-v="${v}"><span>${ic}</span>${l}</button>`).join('')}</div>`};
+
+
+/* ===== Add to Home Screen nudge (r71) ===== */
+let A2HS_EVT=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();A2HS_EVT=e;if(ui.view==='home'||ui.view==='today')tryKeep()});
+window.addEventListener('appinstalled',()=>{try{localStorage.setItem('tk-a2hs','done')}catch(e){}A2HS_EVT=null;tryKeep()});
+const a2hsOS=()=>{const u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'ios';if(/Android/.test(u))return 'android';return ''};
+const a2hsInstalled=()=>window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installCard(){const os=a2hsOS();if(!os||a2hsInstalled())return '';let st='';try{st=localStorage.getItem('tk-a2hs')||''}catch(e){}
+  if(st==='done'||(st&&+st>Date.now()))return '';const open=ui.a2hsOpen;
+  const steps=os==='ios'?`<ol><li>Tap <b>Share</b> <span class="a2ico">\u2B06\uFE0E</span> (bottom of Safari, or top right in Chrome)</li><li>Scroll down and tap <b>Add to Home Screen</b> <span class="a2ico">\u2795</span></li><li>Tap <b>Add</b>, then open TekLab from your Home Screen</li></ol>`
+    :`<ol><li>Tap the <b>\u22EE menu</b> at the top right of Chrome</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b></li><li>Tap <b>Install</b></li></ol>`;
+  return `<div class="a2hs" role="note"><div class="a2top"><span class="a2app"><img src="icon-192.png" alt=""></span><div class="a2txt"><strong>Add TekLab to your Home Screen</strong><span>Opens like an app${os==='ios'?' and lets you get chat alerts':', faster, with chat alerts'}.</span></div>
+    <button class="a2x" data-act="a2hs-later" aria-label="Not now">\u00D7</button></div>
+    ${open?steps:''}<div class="a2btns">${os==='android'&&A2HS_EVT?`<button class="wact go" data-act="a2hs-install">Install</button>`:`<button class="wact go" data-act="a2hs-how">${open?'Hide steps':'Show me how'}</button>`}${open?`<button class="link small" data-act="a2hs-done">I did it</button>`:''}</div></div>`}
 function settingsViewChat(){return settingsView()+(S.session.approver?pushSetupCard():'')}
 function chatReset(){try{if(S.chatCh)sb.removeChannel(S.chatCh)}catch(e){}S.chatCh=null;S.chatReady=false;S.cThreads=[];S.cMsgs={};S.cMembers=[];S.cMem={};S.cCoaches={};ui.chatTh=null;ui.chatTeam=null}
 const CHAT_URL=new URLSearchParams(location.search).get('chat');
@@ -3733,7 +3842,7 @@ function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePo
   if(coach&&ui.view==='plans'&&!S.plans.length&&!ui.edit)body=starterView();
   if(!coach&&ui.view!=='family'&&ui.view!=='today'&&ui.view!=='chat'){const c=S.children.find(c=>c.id===ui.child);if(!c||c.status!=='active')body=pendingView(c)}
   const keepX=lastRenderView===ui.view?[...app.querySelectorAll('.chips')].map(el=>[el.getAttribute('aria-label')||'',el.scrollLeft]):[];
-  const fresh=lastRenderView!==ui.view;app.innerHTML=header()+`<main class="${fresh?'viewin':''}">${body||views[ui.view]()}</main>`+tabbar()+moreSheet();document.body.classList.add('hastabs');document.body.classList.toggle('moreopen',!!ui.more);lastRenderView=ui.view;restoreChips(app,keepX);setTimeout(wheelInit,0);if(ui.view==='chat')setTimeout(chatPhotos,0);
+  const fresh=lastRenderView!==ui.view;app.innerHTML=header()+`<main class="${fresh?'viewin':''}">${!body&&(ui.view==='home'||ui.view==='today')?installCard():''}${body||views[ui.view]()}</main>`+tabbar()+moreSheet();document.body.classList.add('hastabs');document.body.classList.toggle('moreopen',!!ui.more);lastRenderView=ui.view;restoreChips(app,keepX);setTimeout(wheelInit,0);if(ui.view==='chat')setTimeout(chatPhotos,0);
 }
 const err=(m,id='err')=>{const e=document.getElementById(id);if(e)e.textContent=m};
 const val=id=>(document.getElementById(id)?.value||'').trim();
@@ -5342,6 +5451,23 @@ async function practiceAct(a,ds){
     case 'q-lineup':ui.view='gameday';ui.more=false;ui.luView=null;render();return act('lu-new',{});
     case 'news-post':{const b=val('news-body').trim();if(!b){toast('Write the update first.');break}
       try{const sv=chk(await sb.from('team_news').insert({team_id:ds.id,coach_id:S.session.uid,coach_name:S.session.name||null,body:b}).select().single());S.news.unshift(sv);tryKeep();toast('Posted. Families see it on their Home screen.')}catch(x){toast('Could not post. '+x.message)}break;}
+    case 'w-wx-refresh':if(S.wx)S.wx.at=0;toast('Updating the forecast\u2026');await wxLoad(true);break;
+    case 'w-day':ui.wDay=ui.wDay===ds.v?null:ds.v;wRefresh();break;
+    case 'w-board':ui.wBoard=+ds.v;wRefresh();break;
+    case 'w-badge':{const b=BADGES.find(x=>x.name===ds.v);if(b)toast(`${b.icon} ${b.name}: ${b.desc}`);break;}
+    case 'w-ics':{const [k,v]=ds.v.split(':');if(k==='g'){const g=[...(S.lineups||[]),...(S.games||[])].find(x=>x.id===v);if(!g)break;wIcs(`Lobos ${(team(g.team)||{}).name||''} vs ${g.opponent||'TBD'}`.replace(/ +/g,' '),g.day,g.kickoff,g.address||fieldDir(g.location)||g.location||'')}
+      else{const c=player(ui.child);wIcs(`${c?c.name.split(' ')[0]+' ':''}Lobos practice`,v,'','')}break;}
+    case 'w-cant':{const c=player(ui.child);if(!c)break;const [k,v]=ds.v.split(':');let what;if(k==='g'){const g=(S.games||[]).find(x=>x.id===v);if(!g)break;what=`the game vs ${g.opponent||'TBD'} on ${dayTxt(g.day)}`}else what=`practice on ${dayTxt(v)}`;
+      await chatOpenKind(c.team,'coaches');if(ui.view==='chat'&&ui.chatTh){ui.chatDraft=`Hi coaches, ${c.name.split(' ')[0]} can\u2019t make ${what}.`;const i=document.getElementById('chat-in');if(i){i.value=ui.chatDraft;i.focus()}}break;}
+    case 'w-news':{const t=val('wnews-team');if(!t)break;ui.wNewsDraft='';await act('news-post',{id:t});break;}
+    case 'w-chat-send':{const body=val('wchat-in');if(!body)break;const btn=document.querySelector('[data-act="w-chat-send"]');if(btn)btn.disabled=true;
+      try{const {data,error}=await sb.rpc('chat_post',{p_thread:ds.v,p_body:body,p_photo:null});if(error)throw error;const L=(S.cMsgs[ds.v]=S.cMsgs[ds.v]||[]);if(data&&data.id&&!L.some(x=>x.id===data.id))L.push(data);
+        S.cReads[ds.v]=new Date().toISOString();ui.wChatDraft='';const i=document.getElementById('wchat-in');if(i)i.blur();wRefresh();if(ui.view!=='home'&&ui.view!=='today')tryKeep();toast('Sent')}
+      catch(e){if(btn)btn.disabled=false;toast(friendly(e))}break;}
+    case 'a2hs-how':ui.a2hsOpen=!ui.a2hsOpen;tryKeep();break;
+    case 'a2hs-later':try{localStorage.setItem('tk-a2hs',String(Date.now()+7*864e5))}catch(e){}ui.a2hsOpen=false;tryKeep();toast('No problem. We\u2019ll remind you next week.');break;
+    case 'a2hs-done':try{localStorage.setItem('tk-a2hs','done')}catch(e){}tryKeep();toast('Nice! Open TekLab from your Home Screen from now on.');break;
+    case 'a2hs-install':if(A2HS_EVT){A2HS_EVT.prompt();try{const r=await A2HS_EVT.userChoice;if(r&&r.outcome==='accepted'){try{localStorage.setItem('tk-a2hs','done')}catch(e){}}}catch(e){}A2HS_EVT=null;tryKeep()}break;
     case 'chat-open':await chatOpenThread(ds.v);break;
     case 'chat-team':ui.view='chat';ui.chatTeam=ds.v;ui.chatTh=null;ui.more=false;render();window.scrollTo(0,0);break;
     case 'chat-back':ui.chatTeam=null;ui.chatTh=null;render();window.scrollTo(0,0);break;
@@ -5630,6 +5756,7 @@ document.addEventListener('keydown',e=>{if(ui.more&&e.key==='Escape'){ui.more=fa
 document.addEventListener('click',e=>{const bg=e.target.closest('[data-bg]');if(bg&&e.target!==bg)if(!e.target.closest('.peeksheet [data-act]'))return;
   const el=e.target.closest('[data-act]');if(el){e.preventDefault();if(el.dataset.act.startsWith('dg-'))return dgAct(el.dataset.act,el.dataset);act(el.dataset.act,el.dataset)}});
 document.addEventListener('change',async e=>{const el=e.target;
+  if(el.id==='wnews-team'){ui.wNewsT=el.value;return}
   if(el.id==='chat-photo'&&el.files&&el.files[0]){try{const blob=await chatCompress(el.files[0]);if(blob.size>6e6){toast('That photo is too big.');return}ui.chatDraft=val('chat-in');ui.chatPhoto={blob,url:URL.createObjectURL(blob)};tryKeep()}catch(x){toast('Could not open that photo.')}return}
   if(el.dataset&&el.dataset.chatdm&&el.value){const t=el.dataset.chatdm,g=el.value;el.value='';await chatOpenKind(t,'dm',g);return}
   if(el.dataset&&el.dataset.chatadd&&el.value){const t=el.dataset.chatadd,pid=el.value;try{const {error}=await sb.rpc('chat_add_family',{p_player:pid});if(error)throw error;const r=await sb.from('chat_members').select('*');if(!r.error)S.cMembers=r.data||[];await chatLoadMembers(t);toast('Added to the team chat')}catch(x){toast(friendly(x))}return}
@@ -5640,7 +5767,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(el.id==='scan-file'){const file=el.files&&el.files[0];if(file)runScan(file);return}
   if(el.dataset.change==='hw-target'){const h=S.homework[ui.team][+el.dataset.i];const v=el.value.trim();
     try{chk(await sb.from('homework').update({target:v}).match({team_id:ui.team,drill_id:h.d}));h.target=v;toast('Target updated')}catch(x){toast(friendly(x))}}});
-document.addEventListener('input',e=>{if(e.target.id==='chat-in'){ui.chatDraft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px';return}if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(PUB_CAMP&&e.target.id&&e.target.id.startsWith('pc-')){ui.pc=ui.pc||{};ui.pc[e.target.id.slice(3)]=e.target.value;return}
+document.addEventListener('input',e=>{if(e.target.id==='wchat-in'){ui.wChatDraft=e.target.value;return}if(e.target.id==='news-body'&&e.target.closest('#wgrid')){ui.wNewsDraft=e.target.value;return}if(e.target.id==='chat-in'){ui.chatDraft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px';return}if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(PUB_CAMP&&e.target.id&&e.target.id.startsWith('pc-')){ui.pc=ui.pc||{};ui.pc[e.target.id.slice(3)]=e.target.value;return}
   if(e.target.id==='camp-q'||e.target.id==='cin-q'){ui.campQ=e.target.value;const c=campOf(ui.camp),bid=e.target.id==='camp-q'?'camp-list':'cin-list',box=document.getElementById(bid);if(c&&box){const tmp=document.createElement('div');tmp.innerHTML=e.target.id==='camp-q'?campersTab(c):checkinTab(c);const nb=tmp.querySelector('#'+bid);if(nb)box.innerHTML=nb.innerHTML}return}if(e.target.id==='try-q'){ui.tryQ=e.target.value;const r=document.getElementById('try-res');if(r)r.innerHTML=tryResults();return}if(e.target.id==='ros-q'){ui.rosQ=e.target.value;const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}if(e.target.id==='dg-cap'){const d=dgCur();if(d)d.cap=e.target.value;return}if(e.target.id==='pq'){ui.pq=e.target.value;pickRefresh();return}if(e.target.id==='q'){ui.q=e.target.value;document.getElementById('planlist').innerHTML=planList(filterPlans())}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lemail')act('send-link',{})});
 render();boot();
