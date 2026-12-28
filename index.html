@@ -761,6 +761,50 @@ details.tteam .tbody{padding:0 12px 12px}
 .bct{margin:0;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand)}
 .bx{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}.bx.tbd{border-style:dashed}.bxr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;font-size:.88rem}
 .bxr+.bxr{border-top:1px solid var(--line)}.bxr b{min-width:16px;text-align:right}.bxr.win{background:rgba(200,212,0,.22);font-weight:700}
+
+/* r80: families, RSVP, season, badges */
+.rsvp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}.rsvp.mini{margin:6px 0 0}
+.rsv{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;min-height:36px}
+.rsv.go[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#0A0A0A}.rsv.no[aria-pressed="true"]{background:#B3261E;border-color:#B3261E;color:#fff}
+.rpend{font-size:.78rem;font-weight:700;color:var(--muted);background:rgba(var(--fg),.06);border-radius:999px;padding:3px 9px}
+.widget .rsv{padding:4px 9px;min-height:30px;font-size:.78rem}
+.rcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.rh{margin:0 0 4px;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.rg{color:#5B7A00}.rn{color:#B3261E}:root:not([data-theme="light"]) .rg{color:var(--acc)}
+.rrow{display:block;width:100%;text-align:left;border:0;background:rgba(var(--fg),.05);border-radius:8px;padding:5px 8px;margin:0 0 4px;font:inherit;font-size:.86rem;color:var(--ink);cursor:pointer}.rrow:disabled{cursor:default}
+@media (max-width:420px){.rcols{grid-template-columns:1fr}}
+.serow{display:flex;gap:6px;align-items:center;margin:6px 0}.serow select{flex:0 0 112px}.serow input{flex:1 1 90px;min-width:0}.serow input[id^="se-time"]{flex:0 0 96px}
+.sedates{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.sedate{border:1.5px solid var(--acc);background:rgba(200,212,0,.15);border-radius:10px;padding:6px;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;cursor:pointer}
+.sedate span{font-size:.72rem;color:var(--muted)}.sedate.off{border-color:var(--line);background:transparent;opacity:.55;text-decoration:line-through}.sedate:disabled{text-decoration:none}
+.namecard{border-left:4px solid var(--acc)}
+.sp2{margin:10px 0 4px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px}.sp2>summary{cursor:pointer}
+.plink{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pchip{font-size:.82rem;background:rgba(var(--fg),.06);border-radius:999px;padding:3px 10px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.bcard{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;border-left:5px solid var(--tc,var(--line))}
+.bcard.locked .bmedal{filter:grayscale(1);opacity:.45}.bmedal{font-size:2rem;width:52px;height:52px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:rgba(var(--fg),.06);box-shadow:inset 0 0 0 3px var(--tc,transparent)}
+.binfo{flex:1;min-width:0}.binfo h3{margin:0;font-size:1rem}.binfo p{margin:2px 0}.btier{color:var(--tc)}
+.bpips{display:flex;gap:4px;margin:6px 0}.bpips span{width:22px;height:6px;border-radius:3px;background:rgba(var(--fg),.12)}
+.bbar{height:6px;border-radius:3px;background:rgba(var(--fg),.1);overflow:hidden;margin:4px 0 2px}.bbar i{display:block;height:100%;background:var(--acc)}
+
+/* r81 podium + photos */
+.av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;flex:0 0 auto;color:#fff;font-weight:800;background:#555}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.lav{width:36px;height:36px;font-size:.8rem;margin-right:10px}.av.kav{width:56px;height:56px;font-size:1.1rem}
+.lb{grid-template-columns:2rem auto 1fr auto}.lb .av.lav{margin-right:0}
+.kidphoto{display:flex;align-items:center;gap:12px;margin:8px 0 2px}
+.podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:10px;padding:26px 10px 18px;margin:0 0 12px;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 60%,rgba(200,212,0,.22),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(212,176,64,.25),transparent 70%),#141318;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.pod{--pc:#C9D1DC;background:var(--pc);clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%);padding:2px;border-radius:12px 12px 0 0}
+.pod.blank{background:transparent}
+.podi{background:linear-gradient(180deg,#2B2934,#1B1A21);clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%);border-radius:10px 10px 0 0;padding:14px 6px 34px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
+.pod.p1{--pc:#E7B53A;filter:drop-shadow(0 0 14px rgba(231,181,58,.55))}.pod.p1 .podi{padding:20px 6px 42px}
+.pod.p3{--pc:#E08A4A}
+.av.pav{width:64px;height:64px;font-size:1.3rem;box-shadow:0 0 0 3px var(--pc)}.pod.p1 .av.pav{width:82px;height:82px;font-size:1.6rem}
+.podn{margin-top:8px;font-weight:800;font-size:.95rem;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--pc)}
+.pod.p1 .podn{color:#C8D400}
+.pods{font-weight:800;font-size:.95rem;margin-top:2px}.podm{margin-top:10px;font-size:1.9rem;line-height:1}
+.podnum{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pc);color:#141318;font-size:.95rem;font-weight:900;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.podyou{font-size:.65rem;background:#C8D400;color:#0A0A0A;border-radius:999px;padding:1px 6px;vertical-align:middle}
+.pod.me .podi{background:linear-gradient(180deg,#3a3a1a,#1B1A21)}
 </style>
 </head>
 <body>
@@ -1601,15 +1645,7 @@ function kindChips(){const cur=ui.boardKind||'reps';return `<div class="chips" r
 const KIND_NOTE={reps:'Reps: 10 points per drill, 20 bonus for a full day.',att:'Practice: 10 points for showing up, 5 for showing up late.',games:'Games: \u2705 showed up 10, \u26BD goal 10, \u{1F45F} assist 10, \u{1F45F}\u{1F45F} AA 5, \u{1F9E4} save 5, \u{1F9B5} defensive recovery 5, \u{1F6A7} block 5.',comb:'Combined: reps, practice and game points together.'};
 function points(pid,sinceDays){const from=sinceDays?addDays(today(),-(sinceDays-1)):'0000';
   return S.logs.filter(l=>l.p===pid&&l.date>=from).length*10+(S.days[pid]||[]).filter(d=>d>=from).length*20}
-const BADGES=[
-  {icon:'⚽',name:'First session',desc:'Finish all your reps for one day',test:p=>(S.days[p]||[]).length>=1},
-  {icon:'🎩',name:'Hat trick',desc:'3-day streak',test:p=>bestStreak(p)>=3},
-  {icon:'📅',name:'Full week',desc:'7-day streak',test:p=>bestStreak(p)>=7},
-  {icon:'🐺',name:'Lone wolf',desc:'14-day streak',test:p=>bestStreak(p)>=14},
-  {icon:'🏆',name:'Month of touches',desc:'30-day streak',test:p=>bestStreak(p)>=30},
-  {icon:'💯',name:'500 club',desc:'Earn 500 points',test:p=>points(p)>=500},
-  {icon:'🔥',name:'25 sessions',desc:'Finish 25 days of reps',test:p=>(S.days[p]||[]).length>=25}
-];
+
 
 /* ===== Views ===== */
 function toast(msg){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
@@ -1635,11 +1671,136 @@ function todayView(){
       return `<div class="card drill ${ok?'done':''}"><div><h3>${esc(d.name)}</h3><p class="target">${esc(h.target)}</p><p class="small muted">${esc(d.how)}</p>${d.video?`<p class="small"><a href="${esc(d.video)}" target="_blank" rel="noopener">Watch the demo</a></p>`:''}</div>
       <button class="btn ${ok?'ghost':'go'} small tick" data-act="toggle-drill" data-id="${h.d}" aria-pressed="${ok}">${ok?'Undo':'Done'}</button></div>`}).join('')}</div></section></div>`;
 }
+/* ===================== r80: families, Going / Not going, season practices ===================== */
+/* ----- parent names ----- */
+const parentFirst=()=>{const n=(S.guardian&&S.guardian.display_name)||'';return n.split(' ')[0]||''};
+function cleanParentName(first,last){first=String(first||'').trim().replace(/\s+/g,' ');last=String(last||'').trim();if(!first)return '';
+  const f=first.split(' ')[0];const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);return (cap(f)+(last?' '+last.charAt(0).toUpperCase()+'.':'')).slice(0,40)}
+function nameCard(){if(!S.guardian||S.guardian.display_name||S.guardian.noName===undefined&&false)return '';if(S.guardian.display_name)return '';
+  return `<div class="card namecard"><h3 style="margin-top:0">\u{1F44B} What should coaches call you?</h3><p class="small muted" style="margin:0 0 8px">Shown as your first name and last initial in team chat, like Maria G.</p>
+    <div class="row wrapbtns"><input id="gn-first" placeholder="First name" autocomplete="given-name" style="flex:1 1 120px"><input id="gn-last" placeholder="Last name" autocomplete="family-name" style="flex:1 1 120px"></div>
+    <div class="row" style="margin-top:8px"><button class="btn small" data-act="gname-save">Save</button></div></div>`}
+
+/* ----- second parent ----- */
+function parentFields(prefix){return `<label for="${prefix}-pfirst">Your first name</label><div class="row wrapbtns"><input id="${prefix}-pfirst" placeholder="First name" autocomplete="given-name" style="flex:1 1 120px"><input id="${prefix}-plast" placeholder="Last name" autocomplete="family-name" aria-label="Your last name" style="flex:1 1 120px"></div>
+  <p class="small muted" style="margin:2px 0 8px">Coaches and other parents see your first name and last initial, like Maria G.</p>`}
+function secondParentFields(prefix){return `<details class="sp2" ${ui.sp2Open?'open':''}><summary><strong>Is there a second parent or guardian?</strong> <span class="small muted">(optional)</span></summary>
+  <p class="small muted" style="margin:6px 0">They get their own login. When they sign in to TekLab with this email, they\u2019re linked to your child and the team chat automatically.</p>
+  <div class="row wrapbtns"><input id="${prefix}-g2first" placeholder="Their first name" style="flex:1 1 120px"><input id="${prefix}-g2last" placeholder="Last name" style="flex:1 1 120px"></div>
+  <input id="${prefix}-g2email" type="email" placeholder="Their email" autocomplete="off" style="margin-top:6px"></details>`}
+async function sendInvite(playerId,prefix){const em=val(prefix+'-g2email').trim().toLowerCase();if(!em)return null;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw new Error('That second parent email doesn\u2019t look right.');
+  if(em===(S.session.email||'').toLowerCase())throw new Error('Use the second parent\u2019s own email, not yours.');
+  const nm=cleanParentName(val(prefix+'-g2first'),val(prefix+'-g2last'));
+  chk(await sb.from('guardian_invites').upsert({player_id:playerId,email:em,display_name:nm||null,invited_by:S.session.uid},{onConflict:'player_id,email'}));return em}
+async function loadParents(){S.parents={};const kids=(S.children||[]);await Promise.all(kids.map(async c=>{try{const {data,error}=await sb.rpc('child_parents',{p_player:c.id});if(!error)S.parents[c.id]=data||[]}catch(e){}}))}
+function parentsList(c){const L=(S.parents||{})[c.id];if(!L)return '';const mine=S.children.find(x=>x.id===c.id&&x.guardian===S.session.uid);
+  return `<div class="plink">${L.map(x=>`<span class="pchip">${x.claimed?'\u{1F464}':'\u2709\uFE0F'} ${esc(x.display_name||(x.claimed?'Parent':x.invited_email))}${x.guardian_id===S.session.uid?' (you)':''}${x.claimed?'':' <span class="small muted">invited</span>'}${!x.claimed&&mine?` <button class="link danger small" data-act="inv-del" data-id="${c.id}" data-v="${esc(x.invited_email)}" aria-label="Cancel invite">\u00D7</button>`:''}</span>`).join('')}</div>
+    ${mine?`<details class="sp2"><summary class="small"><strong>+ Add a second parent or guardian</strong></summary><div class="row wrapbtns" style="margin-top:6px"><input id="ap-${c.id}-g2first" placeholder="First name" style="flex:1 1 110px"><input id="ap-${c.id}-g2last" placeholder="Last name" style="flex:1 1 110px"></div>
+      <input id="ap-${c.id}-g2email" type="email" placeholder="Their email" style="margin-top:6px"><button class="btn small" data-act="inv-add" data-id="${c.id}" style="margin-top:6px">Send</button><p class="small muted" style="margin:4px 0 0">They sign in to teklab.club with that email and they\u2019re linked automatically.</p></details>`:''}`}
+
+/* ----- Going / Not going ----- */
+const rKey=(k,id,p)=>k+':'+id+':'+p;
+const rGet=(k,id,p)=>(S.rsvp||{})[rKey(k,id,p)]||'';
+function setRsvps(rows){S.rsvp={};(rows||[]).forEach(r=>S.rsvp[rKey(r.kind,r.event_id,r.player_id)]=r.status)}
+function rsvpBtns(kind,id,pid,compact){if(!S.rsvpReady||!pid)return '';const v=rGet(kind,id,pid);
+  return `<div class="rsvp ${compact?'mini':''}" role="group" aria-label="Is ${esc((player(pid)||{}).name||'your player')} coming?">${compact?'':`<span class="small muted">${esc(((player(pid)||{}).name||'').split(' ')[0])}:</span>`}
+    <button class="rsv go" data-act="rsvp" data-k="${kind}" data-id="${id}" data-p="${pid}" data-v="going" aria-pressed="${v==='going'}">\u2705 Going</button>
+    <button class="rsv no" data-act="rsvp" data-k="${kind}" data-id="${id}" data-p="${pid}" data-v="not_going" aria-pressed="${v==='not_going'}">\u274C Not going</button>
+    ${v?'':'<span class="rpend">Pending</span>'}</div>`}
+function rsvpCounts(kind,id,teamId){const ps=(S.players||[]).filter(p=>p.status==='active'&&p.team===teamId);const g=[],n=[],q=[];
+  ps.forEach(p=>{const v=rGet(kind,id,p.id);(v==='going'?g:v==='not_going'?n:q).push(p)});return {g,n,q,all:ps}}
+function rsvpCard(kind,id,teamId,label){if(!S.rsvpReady)return '';const c=rsvpCounts(kind,id,teamId);if(!c.all.length)return `<div class="card"><h3 style="margin-top:0">\u{1F64B} Who\u2019s coming</h3><p class="small muted" style="margin:0">No families on this team use TekLab yet.</p></div>`;
+  const ed=canEdit(teamId),row=(p,v)=>`<button class="rrow" ${ed?`data-act="rsvp-cycle" data-k="${kind}" data-id="${id}" data-p="${p.id}"`:'disabled'} aria-label="${esc(p.name)}: ${v==='going'?'going':v==='not_going'?'not going':'pending'}">${esc(p.name)}</button>`;
+  return `<div class="card rcard"><div class="row between"><h3 style="margin:0">\u{1F64B} Who\u2019s coming</h3><span class="small"><b class="rg">${c.g.length}</b> going \u00B7 <b class="rn">${c.n.length}</b> not \u00B7 <b>${c.q.length}</b> pending</span></div>
+    <div class="rcols"><div><p class="rh rg">\u2705 Going</p>${c.g.map(p=>row(p,'going')).join('')||'<span class="small muted">None yet</span>'}</div><div><p class="rh rn">\u274C Not going</p>${c.n.map(p=>row(p,'not_going')).join('')||'<span class="small muted">None</span>'}</div><div><p class="rh">\u23F3 Pending</p>${c.q.map(p=>row(p,'')).join('')||'<span class="small muted">Everyone answered</span>'}</div></div>
+    ${ed&&c.q.length?`<button class="btn small ghost" data-act="rsvp-remind" data-k="${kind}" data-id="${id}" data-t="${teamId}" data-l="${esc(label)}" style="margin-top:8px">\u{1F514} Remind ${c.q.length} pending famil${c.q.length===1?'y':'ies'}</button>`:''}
+    <p class="small muted" style="margin:6px 0 0">${ed?'Tap a name to change their answer. ':''}Only players whose families use TekLab are listed.</p></div>`}
+function famPracList(p){const T=today(),L=(S.famPrac||[]).filter(x=>x.team_id===p.team&&x.day>=T).slice(0,6);if(!L.length)return '';
+  return `<h3>Practices</h3>${L.map(x=>`<div class="card game"><div class="row between"><strong>${esc(fmtDay(x.day))}</strong>${x.starts?`<span>${esc(x.starts)}</span>`:''}</div>${x.location?`<div class="small muted">${esc(x.location)}</div>`:''}${x.title&&x.title!=='Practice'?`<div class="small">${esc(x.title)}</div>`:''}${rsvpBtns('practice',x.id,p.id)}</div>`).join('')}`}
+
+/* ----- season of practices ----- */
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function seasonDates(f){const out=[];if(!/^\d{4}-\d{2}-\d{2}$/.test(f.from||'')||!/^\d{4}-\d{2}-\d{2}$/.test(f.to||'')||f.to<f.from)return out;
+  let d=new Date(f.from+'T12:00:00');const e=new Date(f.to+'T12:00:00');let guard=0;
+  while(d<=e&&guard++<400){const dw=d.getDay();f.rows.filter(r=>+r.dow===dw).forEach(r=>out.push({day:d.toISOString().slice(0,10),starts:r.time,location:r.loc}));d.setDate(d.getDate()+1)}
+  return out}
+function seasonView(){const f=ui.season,teams=S.teams.filter(t=>canEdit(t.id));const ds=seasonDates(f),have=new Set(S.practices.filter(p=>p.team===f.team).map(p=>p.day));
+  const n=ds.filter(x=>!f.skip.includes(x.day)&&!have.has(x.day)).length;
+  return `<button class="backbtn" data-act="season-cancel">Practices</button><h2>Add a season of practices</h2>
+  <div class="card"><label for="se-team">Team</label><select id="se-team" data-season="1">${teams.map(t=>`<option value="${t.id}" ${t.id===f.team?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+    <div class="row wrapbtns"><span style="flex:1 1 140px"><label for="se-from">First day</label><input id="se-from" type="date" data-season="1" value="${esc(f.from)}"></span><span style="flex:1 1 140px"><label for="se-to">Last day</label><input id="se-to" type="date" data-season="1" value="${esc(f.to)}"></span></div></div>
+  <div class="card"><h3 style="margin-top:0">Practice days</h3><p class="small muted" style="margin:0 0 6px">Each day can have its own time and field. It repeats every week.</p>
+    ${f.rows.map((r,i)=>`<div class="serow"><select id="se-dow-${i}" data-season="1" aria-label="Day">${DOWL.map((x,k)=>`<option value="${k}" ${+r.dow===k?'selected':''}>${x}</option>`).join('')}</select>
+      <input id="se-time-${i}" data-season="1" value="${esc(r.time)}" placeholder="5:30 PM" aria-label="Time"><input id="se-loc-${i}" data-season="1" value="${esc(r.loc)}" placeholder="Field or park" aria-label="Place">${f.rows.length>1?`<button class="link danger small" data-act="season-rm" data-v="${i}" aria-label="Remove ${DOWL[+r.dow]}">\u00D7</button>`:''}</div>`).join('')}
+    <button class="btn small ghost" data-act="season-addday" style="margin-top:6px">+ Add a day</button></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">${ds.length} date${ds.length===1?'':'s'}</h3><span class="small muted">Tap a date to skip it (holidays, breaks)</span></div>
+    <div class="sedates">${ds.map(x=>{const dup=have.has(x.day),off=f.skip.includes(x.day);return `<button class="sedate ${off||dup?'off':''}" ${dup?'disabled title="Already has a practice"':`data-act="season-skip" data-v="${x.day}"`} aria-pressed="${!off&&!dup}"><b>${DOW[new Date(x.day+'T12:00:00').getDay()]} ${esc(new Date(x.day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</b><span>${dup?'Already set':off?'Skipped':esc(x.starts||'')}</span></button>`}).join('')||'<p class="small muted">Pick the first and last day.</p>'}</div></div>
+  <p class="err" id="err"></p><button class="btn" data-act="season-save" ${n?'':'disabled'}>Add ${n} practice${n===1?'':'s'}</button>
+  <p class="small muted">Each one starts empty. Open any practice later to add the plan, or change its time and place if it moves.</p>`}
+function seasonSync(){const f=ui.season;if(!f)return;const g=id=>document.getElementById(id);if(g('se-team'))f.team=g('se-team').value;if(g('se-from'))f.from=g('se-from').value;if(g('se-to'))f.to=g('se-to').value;
+  f.rows.forEach((r,i)=>{if(g('se-dow-'+i))r.dow=+g('se-dow-'+i).value;if(g('se-time-'+i))r.time=g('se-time-'+i).value.trim();if(g('se-loc-'+i))r.loc=g('se-loc-'+i).value.trim()})}
+
+/* ----- badges: tiers like Pro Clubs ----- */
+const TIERS=[['Bronze','#C07A3A'],['Silver','#9AA4AE'],['Gold','#D4AF37']];
+const bStats=pid=>{const p=player(pid)||{},rows=(S.myStats||[]).filter(x=>x.roster_id&&x.roster_id===p.roster),sum=k=>rows.reduce((n,x)=>n+(+x[k]||0),0);
+  const att=(S.myAtt||{})[p.roster]||[],cs=(S.campStats||{})[pid]||{};
+  return {rows,sum,att,cs}};
+const BADGE_TYPES=[
+  {id:'streak',icon:'\u{1F525}',name:'On Fire',unit:'day streak',t:[3,10,30],v:p=>bestStreak(p)},
+  {id:'grind',icon:'\u{1F4AA}',name:'Grinder',unit:'full days of reps',t:[5,25,75],v:p=>(S.days[p]||[]).length},
+  {id:'points',icon:'\u{1F4AF}',name:'Point Machine',unit:'points',t:[250,1000,3000],v:p=>points(p)},
+  {id:'reps',icon:'\u{1F501}',name:'Rep Machine',unit:'drills ticked off',t:[50,250,750],v:p=>(S.logs||[]).filter(l=>l.p===p).length},
+  {id:'weekend',icon:'\u{1F324}\uFE0F',name:'Weekend Warrior',unit:'weekend days of reps',t:[2,10,25],v:p=>(S.days[p]||[]).filter(d=>{const w=new Date(String(d.day||d)+'T12:00:00').getDay();return w===0||w===6}).length},
+  {id:'present',icon:'\u{1F4CB}',name:'Ever Present',unit:'practices attended',t:[5,20,50],v:p=>bStats(p).att.filter(a=>a.status==='present'||a.status==='late').length},
+  {id:'ontime',icon:'\u23F0',name:'On Time',unit:'practices on time',t:[5,20,50],v:p=>bStats(p).att.filter(a=>a.status==='present').length},
+  {id:'rsvp',icon:'\u2705',name:'Reliable',unit:'Going / Not going answers',t:[5,20,50],v:p=>Object.keys(S.rsvp||{}).filter(k=>k.endsWith(':'+p)).length},
+  {id:'games',icon:'\u{1F9F1}',name:'Iron',unit:'games played',t:[3,15,40],v:p=>bStats(p).rows.filter(x=>x.played).length},
+  {id:'goals',icon:'\u{1F3AF}',name:'Sniper',unit:'goals',t:[3,15,40],v:p=>bStats(p).sum('goals')},
+  {id:'assists',icon:'\u{1F45F}',name:'Playmaker',unit:'assists',t:[3,15,40],v:p=>bStats(p).sum('assists')},
+  {id:'brace',icon:'\u270C\uFE0F',name:'Brace',unit:'games with 2+ goals',t:[1,5,10],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>=2).length},
+  {id:'hattrick',icon:'\u{1F3A9}',name:'Hat Trick Hero',unit:'hat tricks',t:[1,3,5],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>=3).length},
+  {id:'combo',icon:'\u26A1',name:'Double Threat',unit:'games with a goal and an assist',t:[1,5,10],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>0&&(+x.assists||0)>0).length},
+  {id:'vision',icon:'\u{1F9E0}',name:'Vision',unit:'assists before the assist',t:[3,10,25],v:p=>bStats(p).sum('aa')},
+  {id:'saves',icon:'\u{1F9E4}',name:'The Wall',unit:'saves',t:[10,40,100],v:p=>bStats(p).sum('saves')},
+  {id:'lock',icon:'\u{1F6E1}\uFE0F',name:'Lockdown',unit:'recoveries and blocks',t:[10,40,100],v:p=>bStats(p).sum('recoveries')+bStats(p).sum('blocks')},
+  {id:'campdays',icon:'\u26FA',name:'Camper',unit:'camp days',t:[3,10,25],v:p=>+bStats(p).cs.camp_days||0},
+  {id:'camps',icon:'\u{1F3D5}\uFE0F',name:'Camp Regular',unit:'camps',t:[1,3,6],v:p=>+bStats(p).cs.camps||0},
+  {id:'champ',icon:'\u{1F3C6}',name:'Champion',unit:'camp tournament wins',t:[1,3,6],v:p=>+bStats(p).cs.tourney_wins||0},
+  {id:'cup',icon:'\u{1F43A}',name:'Lobos Cup',unit:'Lobos Cup wins',t:[1,2,3],v:p=>+bStats(p).cs.cup_wins||0},
+  {id:'allround',icon:'\u{1F31F}',name:'All-Rounder',unit:'different badges earned',t:[5,10,15],v:p=>BADGE_TYPES.filter(b=>b.id!=='allround'&&b.id!=='legend'&&bTier(b,p)>0).length},
+  {id:'legend',icon:'\u{1F451}',name:'Legend',unit:'Gold badges',t:[3,8,15],v:p=>BADGE_TYPES.filter(b=>b.id!=='allround'&&b.id!=='legend'&&bTier(b,p)>=3).length}
+];
+function bTier(b,p){const v=b.v(p)||0;return b.t.filter(x=>v>=x).length}
+/* flat list (one entry per level) for widgets and counts */
+const BADGES=BADGE_TYPES.flatMap(b=>b.t.map((th,i)=>({icon:b.icon,name:`${b.name} ${TIERS[i][0]}`,tier:i,desc:`${th} ${b.unit}`,test:p=>(b.v(p)||0)>=th})));
 function badgesView(){
   const pid=ui.child;if(!player(pid))return pendingView(S.children.find(c=>c.id===pid));
-  return `<h2>Badges</h2><p class="muted small">${points(pid)} total points. Best streak: ${bestStreak(pid)} days.</p>
-  <div class="badges">${BADGES.map(b=>{const got=b.test(pid);return `<div class="card badge ${got?'got':''}"><div class="medal" aria-hidden="true">${b.icon}</div><div><h3>${b.name}</h3><p class="small muted">${got?'Earned. ':''}${b.desc}</p></div></div>`}).join('')}</div>`;
+  const got=BADGES.filter(b=>b.test(pid)).length,golds=BADGE_TYPES.filter(b=>bTier(b,pid)>=3).length;
+  return `<h2>Badges</h2><p class="muted small">${got} of ${BADGES.length} levels earned \u00B7 ${golds} Gold \u00B7 ${points(pid)} points \u00B7 best streak ${bestStreak(pid)} days</p>
+  <div class="bgrid">${BADGE_TYPES.map(b=>{const v=b.v(pid)||0,tr=bTier(b,pid),next=b.t[tr],prev=tr?b.t[tr-1]:0,pct=next?Math.min(100,Math.round((v-prev)/(next-prev)*100)):100;
+    return `<div class="bcard ${tr?'t'+tr:'locked'}" ${tr?`style="--tc:${TIERS[tr-1][1]}"`:''}><div class="bmedal" aria-hidden="true">${b.icon}</div><div class="binfo"><h3>${esc(b.name)}</h3>
+      <p class="small">${tr?`<b class="btier">${TIERS[tr-1][0]}</b> \u00B7 `:''}${v} ${esc(b.unit)}</p>
+      <div class="bpips" aria-label="${tr} of 3 levels">${b.t.map((x,i)=>`<span class="${i<tr?'on':''}" style="${i<tr?`background:${TIERS[i][1]}`:''}" title="${TIERS[i][0]}: ${x}"></span>`).join('')}</div>
+      ${next?`<div class="bbar"><i style="width:${pct}%"></i></div><p class="small muted">${next-v} more for ${TIERS[tr][0]} (${next})</p>`:'<p class="small"><b>\u{1F31F} Maxed out</b></p>'}</div></div>`}).join('')}</div>`;
 }
+
+/* ----- coach loads ----- */
+async function coachExtraLoad(){S.rsvpReady=false;S.rsvp={};S.coGuard=[];
+  try{const rows=await all(()=>sb.from('event_rsvps').select('*'));S.rsvpReady=true;setRsvps(rows)}catch(e){}
+  try{S.coGuard=await all(()=>sb.from('player_guardians').select('*'))}catch(e){S.coGuard=[]}}
+async function familyExtraLoad(ids){S.rsvpReady=false;S.rsvp={};S.campStats={};
+  try{const q=sb.from('event_rsvps').select('*');const {data,error}=ids.length?await q.in('player_id',ids):await q.limit(0);if(!error){S.rsvpReady=true;setRsvps(data)}}catch(e){}
+  await Promise.all(ids.map(async id=>{try{const {data,error}=await sb.rpc('player_camp_stats',{p_player:id});if(!error&&data&&data[0])S.campStats[id]=data[0]}catch(e){}}));
+  try{await loadParents()}catch(e){}}
+/* ----- camps: link campers to TekLab players, champions ----- */
+async function campAutoLink(){if(!S.campReady||S.session.role!=='coach')return;const act=(S.players||[]).filter(p=>p.status==='active');const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+  const todo=(S.campers||[]).filter(c=>!c.player&&c.name).map(c=>{const m=act.filter(p=>norm(p.name)===norm(c.name));return m.length===1?[c,m[0]]:null}).filter(Boolean);
+  for(const [c,p] of todo.slice(0,60)){try{const {error}=await sb.from('camp_campers').update({player_id:p.id}).eq('id',c.id);if(error)return;c.player=p.id}catch(e){return}}}
+async function tSyncChamp(tid){const tr=(S.ctours||[]).find(t=>t.id===tid);if(!tr)return;const ch=tChamp(tr),id=ch?ch.id:null;if((tr.champ||null)===id)return;
+  try{const {error}=await sb.from('camp_tourneys').update({champion_team:id}).eq('id',tid);if(!error)tr.champ=id}catch(e){}}
+const tTitle=tr=>`${tr.cup?'\u{1F43A} ':''}${tr.name}${tr.cup&&tr.day?' \u00B7 '+new Date(tr.day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}`;
+
 
 /* --- Diagrams --- */
 const DCOL={A:'#B8461A',D:'#E2731F',N:'#FFFFFF',K:'#8E44AD'};
@@ -1772,14 +1933,16 @@ function coachBoardView(){
   const list=sorted(rows.filter(r=>r.team===ui.team)),all=sorted(rows.filter(r=>r.score>0)).slice(0,25),t=team(ui.team);
   const total=list.reduce((n,r)=>n+r.score,0);
   const sub=(r,showTeam)=>[showTeam?esc(team(r.team).name):'',kind==='reps'&&r.pid?`${streak(r.pid)} day streak`:'',kind==='att'&&S.attReady&&r.rid?`${r.n} practice${r.n===1?'':'s'}`:'',kind==='games'&&r.gt?statLine(r.gt):'',kind==='comb'?`${r.rep||0} reps + ${r.att||0} practice + ${r.gm||0} games`:''].filter(Boolean).join(', ');
-  const line=(r,i,showTeam)=>`<div class="lb"><span class="pos">${r.score?medal(i)||i+1:i+1}</span><span>${esc(r.name)}${r.guest?' <span class="gtag">Guest</span>':''}<br><span class="small muted">${sub(r,showTeam)||'&nbsp;'}</span></span><span class="pts">${r.score}</span></div>`;
+  const line=(r,i,showTeam)=>`<div class="lb"><span class="pos">${r.score?medal(i)||i+1:i+1}</span>${avatar(r.pid,r.name,'lav')}<span>${esc(r.name)}${r.guest?' <span class="gtag">Guest</span>':''}<br><span class="small muted">${sub(r,showTeam)||'&nbsp;'}</span></span><span class="pts">${r.score}</span></div>`;
   const empty=kind==='reps'?'No app players on this squad yet.':'No roster for this squad yet. Add players in the Squad tab.';
   if(kind==='games'&&!S.statsReady)return `<h2>Leaderboard</h2>${kindChips()}<div class="card"><p>Game points need the step 11 database file. Run it in Supabase, then refresh.</p></div>`;
   const squadPanel=`<section class="${club?'mhide':''}"><h3 class="mhide">By squad</h3>${teamChips()}
   <div class="card"><div class="row between"><strong>${esc(t.name)}</strong><span class="small muted">${total} points as a squad</span></div></div>
-  <div class="card">${list.length?list.map((r,i)=>line(r,i,false)).join(''):`<p class="muted">${empty}</p>`}</div></section>`;
+  ${(()=>{if(!list.length)return `<div class="card"><p class="muted">${empty}</p></div>`;const pod=podium(list.map(r=>({...r,sub:''}))),n=pod?list.filter(r=>r.score>0).slice(0,3).length:0;
+    return pod+(list.length>n?`<div class="card">${lbRest(list,n,(r,i)=>line(r,i,false))}</div>`:'')})()}</section>`;
   const clubPanel=`<section class="${club?'':'mhide'}"><h3 class="mhide">Whole club</h3><p class="muted small">Top 25 across every squad.</p>
-  <div class="card">${all.length?all.map((r,i)=>line(r,i,true)).join(''):'<p class="muted">No points yet for this period.</p>'}</div></section>`;
+  ${(()=>{if(!all.length)return '<div class="card"><p class="muted">No points yet for this period.</p></div>';const pod=podium(all.map(r=>({...r,name:r.name}))),n=pod?all.filter(r=>r.score>0).slice(0,3).length:0;
+    return pod+(all.length>n?`<div class="card">${lbRest(all,n,(r,i)=>line(r,i,true))}</div>`:'')})()}</section>`;
   return `<h2>Leaderboard</h2>${kindChips()}${periodChips()}<p class="muted small">${KIND_NOTE[kind]}${kind==='reps'?'':' Practice points are from attendance you take.'}</p>
   ${kind!=='reps'&&!S.attReady?'<div class="card"><p>Practice points need the step 5 database file. Run it in Supabase, then refresh.</p></div>':''}
   <div class="dhide">${boardScopeChips()}</div>
@@ -1827,6 +1990,7 @@ const PRIVACY_HTML=`<h3>Privacy note for parents and guardians</h3>
 <p><strong>Tryouts.</strong> When you sign up for a tryout we store your child\u2019s first name and last initial, date of birth (used to set the age group under the August 1 cutoff), boys or girls, and the sessions you pick, plus your name, email and phone so the club can reach you. At the tryout, coaches record check-in time, a pinnie number, evaluation notes and the result. Only club coaches and staff see tryout information. It is never shown to other families.</p>
 <p><strong>Camps and clinics.</strong> When you sign your child up for a camp or clinic we store their first name and last initial, date of birth, boys or girls, and any note you add, plus your name, email and phone. Coaches record daily check-ins, groups, notes and tournament teams. Only club coaches see this.</p>
 <p><strong>Team chat.</strong> Team chat is for parents and coaches only. Players never get a chat login. A coach or the club admin approves each family, and each family is tied to their own player on that team. In the chat we store your messages and any photos you send, your child\u2019s first name (shown as \u201cName\u2019s parent\u201d) and when you last read each chat. Photos are kept private and only people in that chat can open them. Coaches can delete messages and photos, pause or remove a family, and set quiet hours. Private chats with a coach can be viewed by the club admin if ever needed, for everyone\u2019s safety. If you turn on phone notifications, we store your device\u2019s notification address so we can alert you to new messages. You can turn them off in your phone or browser settings at any time.</p>
+<p><strong>Parent names and Going / Not going.</strong> We store your first name and last initial (like Maria G.) so coaches and other parents know who is chatting. If you add a second parent or guardian, we keep their email only to link them to your child when they sign in; after that, they have their own login. Going / Not going. When you answer whether your child is coming to a game or practice, we save that answer so the coach can plan. Coaches can send a reminder to families who haven\u2019t answered. Player photos. You can add a photo of your child for the team leaderboard. It is stored privately and only that team\u2019s families and coaches can see it. You can change or remove it any time, and coaches can remove it too.</p>
 <p><strong>Your choices.</strong> You can correct your child\u2019s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, or tryout information for a child who does not join the club, contact the club.</p>
 <p><strong>Changes.</strong> We\u2019ll update this note as TekLab grows. If we start collecting new information about your child, or use it in a new way, we\u2019ll tell families before that change takes effect.</p>`;
 
@@ -1838,7 +2002,7 @@ function friendly(e){const m=String((e&&(e.message||e.error_description))||e||''
   if(/not authorized|permission|row-level|violates/i.test(m))return 'You don\u2019t have permission to do that.';
   if(/only an approver/i.test(m))return 'Only the head approver can approve or remove players.';
   return m||'Something went wrong. Please try again.'}
-const mapPlayer=r=>({id:r.id,team:r.team_id,req:r.requested_team_id||r.team_id,name:r.display_name,status:r.status,roster:r.roster_id||null});
+const mapPlayer=r=>({id:r.id,team:r.team_id,req:r.requested_team_id||r.team_id,name:r.display_name,status:r.status,roster:r.roster_id||null,guardian:r.guardian_id,photo:r.photo_path||null});
 const mapDrill=r=>({id:r.id,name:r.name,how:r.how||'',target:r.default_target||'',video:r.video_url||''});
 function mapPlan(r){const c=S.coaches.find(c=>c.id===r.created_by);return {id:r.id,title:r.title,theme:r.theme,bands:r.age_bands||[],mins:r.minutes||60,objective:r.objective||'',setup:r.setup||'',warmup:r.warmup||'',main:r.main||'',game:r.game||'',points:r.coaching_points||[],progress:r.progressions||'',link:r.link||'',src:r.src||'Lobos staff',ref:r.ref||'',dg:r.diagrams||[],by:c?c.name:'',updated:r.updated_at||''}}
 function planRow(p){return {title:p.title,theme:p.theme,age_bands:p.bands||[],minutes:p.mins||60,objective:p.objective,setup:p.setup,warmup:p.warmup,main:p.main,game:p.game,coaching_points:p.points||[],progressions:p.progress,link:p.link||null,src:p.src||'Lobos staff',ref:p.ref||null,diagrams:p.dg||[]}}
@@ -1873,15 +2037,16 @@ async function loadForUser(user){
       S.coaches=await all(()=>sb.from('coaches').select('*'));
       const me=S.coaches.find(c=>c.id===user.id)||{name:'Coach',is_approver:false};
       S.session={role:'coach',uid:user.id,name:me.name,approver:!!me.is_approver,allTeams:!!me.all_teams,email:user.email};
-      await loadCoachData();
+      await loadCoachData();await coachExtraLoad();try{await campAutoLink()}catch(e){}
     }else{
       S.session={role:'guardian',uid:user.id,email:user.email};
-      S.guardian=chk(await sb.from('guardians').select('id,consent_at').eq('id',user.id).maybeSingle());
-      if(S.guardian)await loadFamily();
+      S.guardian=chk(await sb.from('guardians').select('*').eq('id',user.id).maybeSingle());
+      if(S.guardian){try{const {data}=await sb.rpc('claim_invites');}catch(e){}await loadFamily()}else{S.invites=[];try{const {data,error}=await sb.rpc('my_invites');if(!error)S.invites=data||[]}catch(e){}}
     }
     try{await wLoadLayout()}catch(e){}
     try{await chatLoad()}catch(e){}
     if(CHAT_URL&&S.cThreads.some(t=>t.id===CHAT_URL)){ui.view='chat';ui.chatTh=CHAT_URL;ui.chatTeam=S.cThreads.find(t=>t.id===CHAT_URL).team_id;history.replaceState(null,'',location.pathname);setTimeout(()=>chatOpenThread(CHAT_URL),300)}
+    if(RSVP_URL&&S.session.role!=='coach'){ui.view='games';history.replaceState(null,'',location.pathname)}
     BOOT.state='ready';
   }catch(e){console.error(e);BOOT={state:'error',msg:friendly(e)}}
   loadingUid=null;render();
@@ -1945,7 +2110,7 @@ async function loadCoachData(){
   setLogs(logs);setDays(days);S.invites=invites;
 }
 async function loadFamily(){
-  const kids=await all(()=>sb.from('players').select('*').eq('guardian_id',S.session.uid).order('created_at'));
+  const kids=await all(()=>sb.from('players').select('*').order('created_at'));
   S.children=kids.map(mapPlayer).filter(c=>c.status!=='removed');
   if(!ui.child||!S.children.some(c=>c.id===ui.child))ui.child=((S.children.find(c=>c.status==='active')||S.children[0])||{}).id||null;
   const active=S.children.filter(c=>c.status==='active');S.players=active;
@@ -1970,6 +2135,7 @@ async function loadFamily(){
     (async()=>{try{const {data,error}=await sb.from('camps').select('*').order('start_day');if(!error)S.famCamps=(data||[]).map(mapCamp).filter(c=>c.open&&c.end>=todayISO())}catch(e){}})(),
     (async()=>{try{const {data,error}=await sb.from('tryout_sessions').select('day,starts').gte('day',todayISO()).order('day');if(!error)S.famTry=data||[]}catch(e){}})(),
     (async()=>{try{if(teams.length){const {data,error}=await sb.from('team_news').select('*').in('team_id',teams).order('created_at',{ascending:false}).limit(30);if(!error)S.news=data||[]}}catch(e){}})()]);
+  await familyExtraLoad(ids);
   await loadBoard();
 }
 function myAttCard(p){if(!p.roster)return '';const rows=((S.myAtt||{})[p.roster]||[]).slice().sort((a,b)=>b.day.localeCompare(a.day));
@@ -1985,6 +2151,7 @@ async function loadBoard(){
   if(!c||c.status!=='active'){S.board=[];return}
   // Newer board (step 8): reps, practice and combined for any period. Falls back to the weekly reps board.
   const {data,error}=await sb.rpc('team_points',{p_team:c.team,p_from:periodFrom(ui.boardPer||'week')});
+  await loadTeamPhotos(c.team);
   if(!error&&Array.isArray(data)){S.board2=true;S.board=data;return}
   S.board2=false;S.board=(chk(await sb.rpc('team_leaderboard',{p_team:c.team}))||[]).map(r=>({player_id:r.player_id,display_name:r.display_name,rep_pts:r.points_7,att_pts:0,practices:0,days_7:r.days_7}));
 }
@@ -2011,7 +2178,10 @@ function loginView(){
   </div>`;
 }
 function consentView(){
-  return `<div class="login wide">${WORDMARK}<h2>Before you add your player</h2>
+  const inv=S.invites||[];
+  return `<div class="login wide">${WORDMARK}<h2>${inv.length?'Welcome to TekLab':'Before you add your player'}</h2>
+    ${inv.length?`<div class="card pubok"><p style="margin:0">You\u2019ve been added as a parent or guardian for <strong>${inv.map(x=>esc(x.player_name)+' ('+esc(x.team_name)+')').join(', ')}</strong>. Accept the privacy note below and you\u2019re in.</p></div>`:''}
+    <div class="card">${parentFields('cs')}</div>
     <div class="card privacy">${PRIVACY_HTML}</div>
     <label class="check"><input type="checkbox" id="consent"> I am the parent or legal guardian, and I agree to the privacy note above.</label>
     <p class="err" id="err"></p><button class="btn" style="width:100%" data-act="consent">Continue</button>
@@ -2022,6 +2192,7 @@ function childForm(){
   return `<label for="ch-team">Team</label><select id="ch-team"><option value="">Choose a team</option>${S.teams.map(t=>`<option value="${t.id}" ${t.id===pre?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
     <input type="hidden" id="ch-roster" value=""><div id="ch-pick"></div>
     <label for="ch-name" id="ch-name-lab">Player\u2019s first name and last initial</label><input id="ch-name" placeholder="Mateo R." maxlength="32" autocomplete="off">
+    ${secondParentFields('ch')}
     <p class="err" id="err"></p><button class="btn" style="width:100%" data-act="add-child">Add player</button>`;
 }
 // The coach's roster for that team: the parent taps their child instead of typing a new name.
@@ -2046,7 +2217,7 @@ function pendingView(c){
 function familyView(){
   return `<h2>Family</h2><div class="split"><section>
     <div class="card">${S.children.map(c=>`<div class="squad"><span><strong>${esc(c.name)}</strong><br><span class="small muted">${esc((team(c.status==='active'?c.team:c.req)||{}).name||'')}${c.status==='pending'?', waiting for approval':''}</span></span>
-      <span></span><button class="link" data-act="child-remove" data-id="${c.id}">Remove</button></div>`).join('')}</div>
+      <span></span>${c.guardian===S.session.uid?`<button class="link" data-act="child-remove" data-id="${c.id}">Remove</button>`:''}</div>${kidPhotoRow(c)}${parentsList(c)}`).join('')}</div>
     <div class="card"><h3>Add another player</h3>${childForm()}</div></section>
     <section><details class="card"><summary><strong>Privacy note</strong></summary><div class="privacy">${PRIVACY_HTML}</div></details>
     <p class="small muted">Signed in as ${esc(S.session.email)}.</p></section></div>`;
@@ -2058,7 +2229,9 @@ function boardView(){
   const rows=(S.board||[]).slice().sort((a,b)=>sc(b)-sc(a)||a.display_name.localeCompare(b.display_name));
   const sub=r=>kind==='reps'?(r.days_7!==undefined?`${r.days_7} full ${r.days_7===1?'day':'days'} this week`:`${r.rep_pts} rep points`):kind==='att'?`${r.practices} practice${r.practices===1?'':'s'}`:kind==='games'?`${r.game_pts||0} game points`:`${r.rep_pts} reps + ${r.att_pts} practice + ${r.game_pts||0} games`;
   return `<h2>${esc(team(me.team).name)} leaderboard</h2>${S.board2?kindChips()+periodChips():''}<p class="muted small">${KIND_NOTE[kind]}</p>
-  <div class="card">${rows.length?rows.map((r,i)=>`<div class="lb ${r.player_id===me.id?'me':''}"><span class="pos">${i+1}</span><span>${esc(r.display_name)}${r.player_id===me.id?' (you)':''}<br><span class="small muted">${sub(r)}</span></span><span class="pts">${sc(r)}</span></div>`).join(''):'<p class="muted">No points yet for this period. Be the first.</p>'}</div>
+  ${(()=>{const R=rows.map(r=>({pid:r.player_id,name:r.display_name,score:sc(r),sub:sub(r),me:r.player_id===me.id}));if(!R.length)return '<div class="card"><p class="muted">No points yet for this period. Be the first.</p></div>';
+    const pod=podium(R),n=pod?R.filter(r=>r.score>0).slice(0,3).length:0,line=(r,i)=>`<div class="lb ${r.me?'me':''}"><span class="pos">${i+1}</span>${avatar(r.pid,r.name,'lav')}<span>${esc(r.name)}${r.me?' (you)':''}<br><span class="small muted">${r.sub}</span></span><span class="pts">${r.score}</span></div>`;
+    return pod+(R.length>n?`<div class="card">${lbRest(R,n,line)}</div>`:'')})()}
   <p class="small muted">Only players whose families use the app are listed.</p>`;
 }
 function starterView(){
@@ -3134,9 +3307,9 @@ function inviteMailto(i){return 'mailto:'+i.email+'?subject='+encodeURIComponent
 /* ----- Home: big buttons to the main parts of the app, plus today's tryout if there is one ----- */
 /* ===================== CAMPS & CLINICS (step 31) ===================== */
 const mapCamp=r=>({id:r.id,name:r.name,kind:r.kind||'camp',start:r.start_day,end:r.end_day||r.start_day,starts:r.starts||'',ends:r.ends||'',location:r.location||'',address:r.address||'',amin:r.age_min==null?null:+r.age_min,amax:r.age_max==null?null:+r.age_max,gender:r.gender||'All',cap:r.capacity==null?null:+r.capacity,notes:r.notes||'',open:r.open!==false});
-const mapCamper=r=>({id:r.id,camp:r.camp_id,name:r.name,age:r.age_group||'',gender:r.gender||'',dob:r.birth_date||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',notes:r.notes||'',source:r.source||'coach',group:r.group_id||null,days:Array.isArray(r.days)?r.days:[],bib:r.bib==null?null:+r.bib,created:r.created_at||''});
+const mapCamper=r=>({id:r.id,camp:r.camp_id,name:r.name,age:r.age_group||'',gender:r.gender||'',dob:r.birth_date||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',notes:r.notes||'',source:r.source||'coach',group:r.group_id||null,days:Array.isArray(r.days)?r.days:[],bib:r.bib==null?null:+r.bib,created:r.created_at||'',player:r.player_id||null});
 const mapCGroup=r=>({id:r.id,camp:r.camp_id,name:r.name,coach:r.coach||'',sort:r.sort||0});
-const mapTour=r=>({id:r.id,camp:r.camp_id,name:r.name,format:r.format||'rr_final',day:r.day||'',third:!!r.third_place});
+const mapTour=r=>({id:r.id,camp:r.camp_id,name:r.name,format:r.format||'rr_final',day:r.day||'',third:!!r.third_place,cup:!!r.is_cup,champ:r.champion_team||null});
 const mapTTeam=r=>({id:r.id,tour:r.tourney_id,name:r.name,color:r.color||'',players:Array.isArray(r.players)?r.players:[],sort:r.sort||0});
 const mapTGame=r=>({id:r.id,tour:r.tourney_id,stage:r.stage||'group',round:r.round||1,slot:r.slot||0,home:r.home||null,away:r.away||null,hs:r.home_score==null?null:+r.home_score,as:r.away_score==null?null:+r.away_score,winner:r.winner||null});
 async function campLoad(){S.campReady=false;S.camps=[];S.campers=[];S.cgroups=[];S.ctours=[];S.cteams=[];S.cgames=[];
@@ -3254,6 +3427,7 @@ function camperPopHTML(){const p=(S.campers||[]).find(x=>x.id===ui.camperPop);if
     <div class="peekbody"><div class="row wrapbtns" style="margin:8px 0 4px">${campArrBtn(p,d)}<span class="small muted">${d===todayISO()?'Today':dayTxt(d)} \u00B7 ${p.days.length} day${p.days.length===1?'':'s'} so far</span></div>
       ${gs.length?`<div class="retpick"><span class="small muted">Group</span><select class="movesel" data-cgroup="${p.id}" aria-label="Group"><option value="">No group</option>${gs.map(g=>`<option value="${g.id}" ${p.group===g.id?'selected':''}>${esc(g.name)}${g.coach?' ('+esc(g.coach)+')':''}</option>`).join('')}</select></div>`:''}
       ${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('c',p.id,true)}</div>`:''}
+      <div class="retpick"><span class="small muted">TekLab player</span><select class="movesel" data-camperplayer="${p.id}" aria-label="Linked TekLab player"><option value="">Not linked (no badges)</option>${(S.players||[]).filter(x=>x.status==='active').sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${p.player===x.id?'selected':''}>${esc(x.name)} \u00B7 ${esc((team(x.team)||{}).name||'')}</option>`).join('')}</select></div>
       <div class="popsec"><h3>Details</h3>${line('Born',p.dob?dobTxt(p.dob):'')+line('Parent',esc(p.parent))+line('Phone',p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:'')+line('Email',p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'')+line('Notes',esc(p.notes))+line('Came',p.days.length?[...p.days].sort().map(x=>dayTxt(x)).join(', '):'')+line('Signed up',p.source==='parent'?'By the parent, online':p.source==='import'?'Imported from a sheet':'Added by a coach')||'<p class="small muted" style="margin:0">No details yet.</p>'}</div></div>
     <div class="peekfoot row between"><button class="btn ghost small" data-act="note-pop-close">Close</button><span><button class="link" data-act="camper-edit" data-id="${p.id}">Edit details</button> <button class="link danger" data-act="camper-del" data-id="${p.id}">Delete</button></span></div></div></div>`}
 
@@ -3270,11 +3444,12 @@ function tStandings(tid){const T=tteamsOf(tid),R={};T.forEach(t=>R[t.id]={t,P:0,
   return Object.values(R).sort((x,y)=>y.Pts-x.Pts||(y.GF-y.GA)-(x.GF-x.GA)||y.GF-x.GF||x.t.sort-y.t.sort)}
 function tourneyTab(c){const T=toursOf(c.id),tr=ui.tour&&T.find(t=>t.id===ui.tour);if(tr)return tourView(c,tr);
   const f=ui.tourForm;
-  return `${T.length?T.map(t=>{const ch=tChamp(t),n=tteamsOf(t.id).length;return `<button class="card campcard" data-act="tour-open" data-id="${t.id}"><strong class="campname">${esc(t.name)}</strong><span class="small muted">${esc(FMT[t.format])} \u00B7 ${n} team${n===1?'':'s'}${t.day?' \u00B7 '+dayTxt(t.day):''}</span>${ch?`<span class="small">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong></span>`:''}</button>`}).join(''):''}
+  return `${T.length?T.map(t=>{const ch=tChamp(t),n=tteamsOf(t.id).length;return `<button class="card campcard" data-act="tour-open" data-id="${t.id}"><strong class="campname">${esc(tTitle(t))}</strong><span class="small muted">${esc(FMT[t.format])} \u00B7 ${n} team${n===1?'':'s'}${t.day?' \u00B7 '+dayTxt(t.day):''}</span>${ch?`<span class="small">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong></span>`:''}</button>`}).join(''):''}
     ${f?`<div class="card"><h3 style="margin-top:0">New tournament</h3><label for="tf-name">Name</label><input id="tf-name" value="${esc(f.name||'')}" placeholder="e.g. Friday World Cup">
       <label>Format</label><div class="chips" role="group" aria-label="Format">${Object.entries(FMT).map(([v,l])=>`<button class="chip" data-act="tf-fmt" data-v="${v}" aria-pressed="${f.format===v}">${l}</button>`).join('')}</div>
       <div class="row wrapbtns"><span style="flex:1 1 120px"><label for="tf-n">Number of teams</label><select id="tf-n">${[2,3,4,5,6,7,8].map(n=>`<option ${+f.n===n?'selected':''}>${n}</option>`).join('')}</select></span>
       ${campDays(c).length>1?`<span style="flex:1 1 140px"><label for="tf-day">Day</label><select id="tf-day">${campDays(c).map(x=>`<option value="${x}" ${x===(f.day||campDay(c))?'selected':''}>${dayTxt(x)}</option>`).join('')}</select></span>`:''}</div>
+      <label class="row cupchk" style="gap:8px;margin-top:8px"><input type="checkbox" id="tf-cup" ${f.cup?'checked':''} style="width:auto"> \u{1F43A} This is the Lobos Cup <span class="small muted">(winners get the Lobos Cup badge)</span></label>
       ${f.format!=='rr'?`<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="tf-third" ${f.third?'checked':''} style="width:auto"> Play a third place game (4+ teams)</label>`:''}
       ${f.format==='rr_semi'&&+f.n<4?'<p class="small late">Semifinals need at least 4 teams.</p>':''}
       <p class="small muted">Teams start as Red, Blue, Green and so on. You can change names and pinnie colors after.</p><div class="row"><button class="btn" data-act="tour-save" data-id="${c.id}">Create tournament</button><button class="link" data-act="tour-cancel">Cancel</button></div></div>`
@@ -3352,12 +3527,13 @@ function tourView(c,tr){const T=tteamsOf(tr.id),G=tgamesOf(tr.id),ps=campersOf(c
   const editCard=e?`<div class="card"><h3 style="margin-top:0">Edit tournament</h3><label for="te-name">Name</label><input id="te-name" value="${esc(e.name)}">
       ${campDays(c).length>1?`<label for="te-day">Day</label><select id="te-day">${campDays(c).map(x=>`<option value="${x}" ${x===e.day?'selected':''}>${dayTxt(x)}</option>`).join('')}</select>`:''}
       <label>Format</label><div class="chips" role="group" aria-label="Format">${Object.entries(FMT).map(([v,l])=>`<button class="chip" data-act="te-fmt" data-v="${v}" aria-pressed="${e.format===v}">${l}</button>`).join('')}</div>
+      <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="te-cup" ${e.cup?'checked':''} style="width:auto"> \u{1F43A} This is the Lobos Cup</label>
       ${e.format!=='rr'?`<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="te-third" ${e.third?'checked':''} style="width:auto"> Play a third place game</label>`:''}
       ${tFam(e.format)!==tFam(tr.format)&&G.length?'<p class="small late">Switching between knockout and round robin remakes the schedule and clears every score.</p>':e.format!==tr.format||e.third!==tr.third?'<p class="small muted">League scores stay. Playoff games (semifinals, final, third place) are rebuilt for the new format.</p>':''}
       ${e.format==='rr_semi'&&T.length<4?'<p class="small late">Semifinals need at least 4 teams.</p>':''}
       <div class="row" style="margin-top:8px"><button class="btn" data-act="te-save" data-id="${tr.id}">Save changes</button><button class="link" data-act="te-cancel">Cancel</button></div></div>`:'';
   return `<button class="link" data-act="tour-back">\u2190 Tournaments</button>
-    <div class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(tr.name)}</h2><p class="small muted" style="margin:2px 0 0">${esc(FMT[tr.format]||'')}${tr.third?' \u00B7 third place game':''}${tr.day?' \u00B7 '+dayTxt(tr.day):''}</p></div>
+    <div class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(tTitle(tr))}</h2><p class="small muted" style="margin:2px 0 0">${esc(FMT[tr.format]||'')}${tr.third?' \u00B7 third place game':''}${tr.day?' \u00B7 '+dayTxt(tr.day):''}</p></div>
       <span class="row" style="gap:10px">${e?'':`<button class="link small" data-act="te-open" data-id="${tr.id}">\u270F\uFE0F Edit</button>`}<button class="link danger small" data-act="tour-del" data-id="${tr.id}">Delete</button></span></div>
     ${ch?`<p class="tchamp">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong>${th?` <span class="small">\u00B7 \u{1F949} Third: <strong>${esc(th.name)}</strong></span>`:''}</p>`:''}</div>
     ${editCard}
@@ -3411,8 +3587,8 @@ function campImpParse(rows){if(!rows.length)return {rows:[],miss:'The file looks
 function campFormSync(){const f=ui.campForm;if(!f)return;const g=id=>{const el=document.getElementById(id);return el?el.value.trim():undefined};
   [['name','cf-name'],['start','cf-start'],['end','cf-end'],['starts','cf-starts'],['ends','cf-ends'],['location','cf-loc'],['address','cf-addr'],['amin','cf-amin'],['amax','cf-amax'],['gender','cf-gender'],['cap','cf-cap'],['notes','cf-notes']].forEach(([k,id])=>{const v=g(id);if(v!==undefined)f[k]=v});
   const o=document.getElementById('cf-open');if(o)f.open=o.checked}
-function teSync(){const e=ui.tourEdit;if(!e)return;const n=document.getElementById('te-name');if(n)e.name=n.value.trim();const d=document.getElementById('te-day');if(d)e.day=d.value;const t=document.getElementById('te-third');if(t)e.third=t.checked}
-function tourFormSync(){const f=ui.tourForm;if(!f)return;const n=document.getElementById('tf-name');if(n)f.name=n.value.trim();const k=document.getElementById('tf-n');if(k)f.n=k.value;const d=document.getElementById('tf-day');if(d)f.day=d.value;const t3=document.getElementById('tf-third');if(t3)f.third=t3.checked}
+function teSync(){const e=ui.tourEdit;if(!e)return;const n=document.getElementById('te-name');if(n)e.name=n.value.trim();const d=document.getElementById('te-day');if(d)e.day=d.value;const t=document.getElementById('te-third');if(t)e.third=t.checked;const cu=document.getElementById('te-cup');if(cu)e.cup=cu.checked}
+function tourFormSync(){const f=ui.tourForm;if(!f)return;const n=document.getElementById('tf-name');if(n)f.name=n.value.trim();const k=document.getElementById('tf-n');if(k)f.n=k.value;const d=document.getElementById('tf-day');if(d)f.day=d.value;const t3=document.getElementById('tf-third');if(t3)f.third=t3.checked;const cu=document.getElementById('tf-cup');if(cu)f.cup=cu.checked}
 
 
 /* Find any player by name (or jersey number) across every roster, plus tryout players. */
@@ -3583,8 +3759,8 @@ function wRefresh(){const g=document.getElementById('wgrid');if(!g||ui.wEdit)ret
   const tmp=document.createElement('div');tmp.innerHTML=widgetGrid();const ng=tmp.querySelector('#wgrid');if(ng)g.innerHTML=ng.innerHTML}
 setInterval(()=>{if(document.hidden||!S.session)return;if(ui.view==='home'||ui.view==='today')wRefresh();if(S.wx&&Date.now()-S.wx.at>15*60000&&document.getElementById('wgrid'))wxLoad()},60000);
 function familyHome(){const p=player(ui.child);if(!p)return pendingView(S.children.find(c=>c.id===ui.child));const hr=new Date().getHours();
-  return `<section class="tkhero"><p class="hd">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}, ${esc(p.name.split(' ')[0])}</h2>
-    <div class="hstats"><span class="hstat"><b>${streak(p.id)}</b> day streak</span><span class="hstat"><b>${points(p.id,7)}</b> pts this week</span><span class="hstat">${esc((team(p.team)||{}).name||'')}</span></div></section>${widgetGrid()}`}
+  return `<section class="tkhero"><p class="hd">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}, ${esc(parentFirst()||p.name.split(' ')[0])}</h2>
+    <div class="hstats"><span class="hstat"><b>${streak(p.id)}</b> day streak</span><span class="hstat"><b>${points(p.id,7)}</b> pts this week</span><span class="hstat">${esc(p.name)} · ${esc((team(p.team)||{}).name||'')}</span></div></section>${nameCard()}${widgetGrid()}`}
 function newsCard(t){if(!S.newsReady)return '';const L=(S.news||[]).filter(n=>n.team_id===t).slice(0,5);
   return `<div class="card"><h3 style="margin-top:0">\u{1F4E3} Team news</h3><p class="small muted" style="margin:0 0 6px">Short updates families see on their Home screen.</p>
     <textarea id="news-body" rows="2" maxlength="600" placeholder="e.g. Bring white and navy jerseys Saturday. Arrive 45 min early."></textarea><div class="row" style="margin-top:6px"><button class="btn small" data-act="news-post" data-id="${t}">Post to families</button></div>
@@ -3659,7 +3835,7 @@ const cLast=th=>{const L=(S.cMsgs[th]||[]).filter(m=>!m.deleted_at);return L[L.l
 function chatUnreadTotal(){if(!S.chatReady)return 0;return S.cThreads.reduce((n,t)=>n+cUnread(t.id),0)}
 function chatPendingTotal(){if(!S.chatReady||!isCoachRole())return 0;return S.cMembers.filter(m=>m.status==='pending'&&canEdit(m.team_id)).length}
 const cTeamName=t=>(team(t)||{}).name||'Team';
-function cMemberName(teamId,g){const L=S.cMem[teamId]||[],m=L.find(x=>x.guardian_id===g);if(m&&m.player_name)return m.player_name+'\u2019s family';const c=(S.children||[]).find(x=>x.guardian===g);return 'A family'}
+function cMemberName(teamId,g){const L=S.cMem[teamId]||[],m=L.find(x=>x.guardian_id===g);if(m&&m.guardian_name)return m.guardian_name+(m.player_name?' ('+m.player_name+')':'');if(m&&m.player_name)return m.player_name+'\u2019s family';const c=(S.children||[]).find(x=>x.guardian===g);return 'A family'}
 function cCoachName(teamId,id){const L=S.cCoaches[teamId]||[],c=L.find(x=>x.id===id);return c?c.name:(typeof coachName==='function'&&coachName(id))||'Coach'}
 function cThreadTitle(th){if(th.kind==='group')return `${cTeamName(th.team_id)} team chat`;
   if(isCoachRole()){const fam=cMemberName(th.team_id,th.guardian_id);return th.kind==='coaches'?`${fam} \u2192 coaches`:`${fam}${th.coach_id&&th.coach_id!==chatMine()?' \u2194 Coach '+cCoachName(th.team_id,th.coach_id):''}`}
@@ -3706,10 +3882,10 @@ function chatTeamView(t){const coach=isCoachRole(),ths=S.cThreads.filter(x=>x.te
   const inIds=new Set(mem.filter(m=>['active','muted','pending'].includes(m.status)).map(m=>m.player_id)),cand=(S.players||[]).filter(p=>p.team===t&&p.status==='active'&&!inIds.has(p.id));
   const hours=[...Array(48)].map((_,i)=>i*30);
   return head+`<div class="card">${groupRow}</div>
-    ${pend.length?`<div class="card creq"><h3 style="margin-top:0">\u{1F514} Waiting to join (${pend.length})</h3>${pend.map(m=>`<div class="tryhit"><span><strong>${esc(m.player_name||'A player')}\u2019s family</strong><br><span class="small muted">Asked ${esc(cWhen(m.requested_at))}</span></span><span class="tryhitb"><button class="btn small" data-act="chat-approve" data-id="${m.member_id}">Approve</button><button class="link" data-act="chat-decline" data-id="${m.member_id}">Decline</button></span></div>`).join('')}</div>`:''}
+    ${pend.length?`<div class="card creq"><h3 style="margin-top:0">\u{1F514} Waiting to join (${pend.length})</h3>${pend.map(m=>`<div class="tryhit"><span><strong>${m.guardian_name?esc(m.guardian_name)+' <span class="small muted">('+esc(m.player_name||'')+'\u2019s parent)</span>':esc(m.player_name||'A player')+'\u2019s family'}</strong><br><span class="small muted">Asked ${esc(cWhen(m.requested_at))}</span></span><span class="tryhitb"><button class="btn small" data-act="chat-approve" data-id="${m.member_id}">Approve</button><button class="link" data-act="chat-decline" data-id="${m.member_id}">Decline</button></span></div>`).join('')}</div>`:''}
     <div class="card"><h3 style="margin-top:0">Private chats</h3>${priv.length?priv.map(cThreadRow).join(''):'<p class="small muted">No private chats yet.</p>'}
-      ${act.length?`<select class="movesel" data-chatdm="${t}" aria-label="Message a family"><option value="">\u{1F512} Message a family privately\u2026</option>${act.map(m=>`<option value="${m.guardian_id}">${esc(m.player_name||'Family')}\u2019s family</option>`).join('')}</select>`:''}</div>
-    <div class="card"><h3 style="margin-top:0">Families in the chat (${act.length})</h3>${act.map(m=>{const muted=m.status==='muted'&&(!m.muted_until||new Date(m.muted_until)>new Date());return `<div class="tryhit"><span><strong>${esc(m.player_name||'Player')}\u2019s family</strong>${muted?` <span class="rtag wait">Muted${m.muted_until?' until '+esc(new Date(m.muted_until).toLocaleDateString('en-US',{month:'short',day:'numeric'})):''}</span>`:''}</span>
+      ${act.length?`<select class="movesel" data-chatdm="${t}" aria-label="Message a family"><option value="">\u{1F512} Message a family privately\u2026</option>${act.map(m=>`<option value="${m.guardian_id}">${m.guardian_name?esc(m.guardian_name)+' ('+esc(m.player_name||'')+')':esc(m.player_name||'Family')+'\u2019s family'}</option>`).join('')}</select>`:''}</div>
+    <div class="card"><h3 style="margin-top:0">Families in the chat (${act.length})</h3>${act.map(m=>{const muted=m.status==='muted'&&(!m.muted_until||new Date(m.muted_until)>new Date());return `<div class="tryhit"><span><strong>${m.guardian_name?esc(m.guardian_name)+' <span class="small muted">('+esc(m.player_name||'')+'\u2019s parent)</span>':esc(m.player_name||'Player')+'\u2019s family'}</strong>${muted?` <span class="rtag wait">Muted${m.muted_until?' until '+esc(new Date(m.muted_until).toLocaleDateString('en-US',{month:'short',day:'numeric'})):''}</span>`:''}</span>
         <span class="tryhitb">${muted?`<button class="link" data-act="chat-unmute" data-id="${m.member_id}">Unmute</button>`:`<select class="movesel" data-chatmute="${m.member_id}" aria-label="Mute"><option value="">Mute\u2026</option><option value="24">24 hours</option><option value="168">7 days</option><option value="0">Until I unmute</option></select>`}<button class="link danger" data-act="chat-remove" data-id="${m.member_id}">Remove</button></span></div>`}).join('')||'<p class="small muted">No families yet.</p>'}
       ${cand.length?`<select class="movesel" data-chatadd="${t}" aria-label="Add a family" style="margin-top:8px"><option value="">+ Add a family\u2026</option>${cand.map(p=>`<option value="${p.id}">${esc(p.name)}\u2019s family</option>`).join('')}</select>`:''}
       <p class="small muted" style="margin:6px 0 0">Families are tied to their player on this team. Player logins are never added.</p></div>
@@ -3800,11 +3976,11 @@ const wNextPrac=()=>{const t=todayISO();if(S.session.role==='coach'){const mine=
 /* Next game: lineup, message the team, calendar, directions, tell the coach */
 {const o=WIDGETS.nextgame.r;WIDGETS.nextgame.r=sz=>{const g=wNextGame();if(!g)return o(sz);const coach=S.session.role==='coach',tm=g.team,addr=g.address||fieldDir(g.location)||g.location;
   if(coach)return o(sz)+wActs(wA('today-game',g.id,'\u{1F4CB} Lineup'),wInChat(tm)?wA('chat-group',tm,sz==='s'?'\u{1F4AC}':'\u{1F4AC} Team','aria-label="Message the team"'):'',sz==='m'?wA('w-ics','g:'+g.id,'\u{1F4C5} Calendar'):'');
-  return o(sz)+wActs(wA('w-ics','g:'+g.id,sz==='s'?'\u{1F4C5}':'\u{1F4C5} Calendar','aria-label="Add to calendar"'),sz==='m'&&addr?`<a class="wact" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">\u{1F697} Directions</a>`:'',sz==='m'&&wInChat(tm)?wA('w-cant','g:'+g.id,'\u{1F64B} Can\u2019t make it'):'')}}
+  return o(sz)+(sz!=='s'?rsvpBtns('game',g.id,ui.child,true):'')+wActs(wA('w-ics','g:'+g.id,sz==='s'?'\u{1F4C5}':'\u{1F4C5} Calendar','aria-label="Add to calendar"'),sz==='m'&&addr?`<a class="wact" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">\u{1F697} Directions</a>`:'',sz==='m'&&wInChat(tm)?wA('w-cant','g:'+g.id,'\u{1F64B} Can\u2019t make it'):'')}}
 /* Next practice */
 {const o=WIDGETS.nextprac.r;WIDGETS.nextprac.r=sz=>{const p=wNextPrac();if(!p)return o(sz);
   if(S.session.role==='coach')return o(sz)+wActs(wA('today-prac',p.id,p.items.length?'\u{1F4CB} Open plan':'\u270F\uFE0F Plan it'),sz==='m'&&wInChat(p.team)?wA('chat-group',p.team,'\u{1F4AC} Message team'):'');
-  return o(sz)+wActs(wA('w-ics','p:'+p.day,sz==='s'?'\u{1F4C5}':'\u{1F4C5} Calendar','aria-label="Add to calendar"'),wInChat(p.team_id)?wA('w-cant','p:'+p.day,sz==='s'?'\u{1F64B}':'\u{1F64B} Can\u2019t make it','aria-label="Tell the coaches you can\u2019t make it"'):'')}}
+  return o(sz)+(sz!=='s'&&p.id?rsvpBtns('practice',p.id,ui.child,true):'')+wActs(wA('w-ics','p:'+p.day,sz==='s'?'\u{1F4C5}':'\u{1F4C5} Calendar','aria-label="Add to calendar"'),wInChat(p.team_id)?wA('w-cant','p:'+p.day,sz==='s'?'\u{1F64B}':'\u{1F64B} Can\u2019t make it','aria-label="Tell the coaches you can\u2019t make it"'):'')}}
 /* Approvals: approve or decline right from Home (club admin only) */
 WIDGETS.approvals.sz=['s','m'];
 {const o=WIDGETS.approvals.r;WIDGETS.approvals.r=sz=>{const L=S.pending||[];if(!S.session.approver||!L.length)return o(sz);
@@ -3874,7 +4050,7 @@ function installCard(){const os=a2hsOS();if(!os||a2hsInstalled())return '';let s
 
 /* ===== Pull down to refresh (r72) ===== */
 async function pullRefresh(){if(!S.session||BOOT.state!=='ready')return;
-  if(S.session.role==='coach')await loadCoachData();else if(S.guardian)await loadFamily();
+  if(S.session.role==='coach'){await loadCoachData();await coachExtraLoad()}else if(S.guardian)await loadFamily();
   try{await chatLoad()}catch(e){}try{if(typeof wxLoad==='function')wxLoad(true)}catch(e){}tryKeep()}
 (function(){let y0=null,x0=0,dy=0,busy=false,ind=null;const MAX=90,GO=68;
   const blocked=t=>busy||!S.session||BOOT.state!=='ready'||window.scrollY>0||ui.more||ui.wEdit||document.body.classList.contains('tb-fs')||
@@ -3889,12 +4065,45 @@ async function pullRefresh(){if(!S.session||BOOT.state!=='ready')return;
     busy=true;if(ind){ind.classList.add('spin');ind.style.transition='transform .2s';ind.style.transform='translate(-50%,24px)'}
     try{await pullRefresh();toast('Up to date')}catch(e){toast('Couldn\u2019t refresh. Check your connection.')}busy=false;dy=0;hide()});
 })();
+/* ===================== r81: player photos + podium leaderboard ===================== */
+S.pUrl=S.pUrl||{};S.teamPhotos=S.teamPhotos||{};
+function photoOf(pid){if(!pid)return null;const p=(S.players||[]).find(x=>x.id===pid)||(S.children||[]).find(x=>x.id===pid);return (p&&p.photo)||S.teamPhotos[pid]||null}
+let pUrlBusy=false;
+async function ensurePhotoUrls(paths){const need=[...new Set(paths.filter(Boolean))].filter(p=>!S.pUrl[p]);if(!need.length||pUrlBusy)return;pUrlBusy=true;
+  try{const st=sb.storage.from('player-photos');if(st.createSignedUrls){const {data}=await st.createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x&&x.signedUrl)S.pUrl[x.path]=x.signedUrl})}
+    else for(const p of need){const {data}=await st.createSignedUrl(p,3600);if(data&&data.signedUrl)S.pUrl[p]=data.signedUrl}}catch(e){}
+  pUrlBusy=false;if(need.some(p=>S.pUrl[p]))tryKeep()}
+const AVC=['#C2A24B','#5B8DEF','#E0675A','#3FA47A','#9B6BD6','#E08A3A','#2FA3B5','#C9567F'];
+function avatar(pid,name,cls){const path=photoOf(pid),url=path&&S.pUrl[path];const ini=String(name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const col=AVC[[...String(pid||name||'')].reduce((n,c)=>n+c.charCodeAt(0),0)%AVC.length];
+  return url?`<span class="av ${cls||''}"><img src="${esc(url)}" alt="" loading="lazy"></span>`:`<span class="av ini ${cls||''}" style="background:${col}" aria-hidden="true">${esc(ini)}</span>`}
+/* rows: [{pid,name,score,sub,me}] sorted best first */
+function podium(rows,unit){const top=rows.filter(r=>r.score>0).slice(0,3);if(!top.length)return '';
+  const ensure=top.map(r=>photoOf(r.pid));setTimeout(()=>ensurePhotoUrls(ensure),0);
+  const cell=(r,i)=>r?`<div class="pod p${i+1}${r.me?' me':''}"><div class="podi">${avatar(r.pid,r.name,'pav')}<div class="podn">${esc(r.name)}${r.me?' <span class="podyou">you</span>':''}</div><div class="pods">${r.score} ${esc(unit||'pts')}</div>
+      <div class="podm">${i===0?'\u{1F3C6}':`<span class="podnum">${i+1}</span>`}</div></div></div>`:'<div class="pod blank"></div>';
+  return `<div class="podium" role="list" aria-label="Top three">${cell(top[1],1)}${cell(top[0],0)}${cell(top[2],2)}</div>`}
+function lbRest(rows,from,line){const rest=rows.slice(from);setTimeout(()=>ensurePhotoUrls(rest.slice(0,30).map(r=>photoOf(r.pid))),0);return rest.map((r,i)=>line(r,i+from)).join('')}
+/* family: photos for the board's team */
+async function loadTeamPhotos(t){if(!t)return;try{const {data,error}=await sb.rpc('team_photos',{p_team:t});if(!error)(data||[]).forEach(x=>S.teamPhotos[x.player_id]=x.photo_path)}catch(e){}}
+async function squarePhoto(file){const bmp=await createImageBitmap(file),s=Math.min(bmp.width,bmp.height),c=document.createElement('canvas');c.width=c.height=512;
+  c.getContext('2d').drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,512,512);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function setKidPhoto(pid,file){const kid=(S.children||[]).find(x=>x.id===pid)||(S.players||[]).find(x=>x.id===pid);if(!kid)return;const old=kid.photo;
+  let path=null;if(file){const blob=await squarePhoto(file);path=`${pid}/${Date.now()}.jpg`;const up=await sb.storage.from('player-photos').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error}
+  const {error}=await sb.rpc('set_player_photo',{p_player:pid,p_path:path});if(error)throw error;
+  if(old){try{await sb.storage.from('player-photos').remove([old])}catch(e){}}
+  [S.children,S.players].forEach(L=>(L||[]).forEach(x=>{if(x.id===pid)x.photo=path}));if(path)S.teamPhotos[pid]=path;else delete S.teamPhotos[pid];
+  if(path)await ensurePhotoUrls([path]);tryKeep()}
+function kidPhotoRow(c){if(c.status!=='active')return '';setTimeout(()=>ensurePhotoUrls([c.photo]),0);
+  return `<div class="kidphoto">${avatar(c.id,c.name,'kav')}<span class="row" style="gap:10px;flex-wrap:wrap"><label class="btn small ghost" style="cursor:pointer">\u{1F4F7} ${c.photo?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-kidphoto="${c.id}" hidden></label>${c.photo?`<button class="link danger small" data-act="kidphoto-del" data-id="${c.id}">Remove</button>`:''}</span></div>
+    <p class="small muted" style="margin:2px 0 8px">Shown on the team leaderboard. Only ${esc((team(c.team)||{}).name||'team')} families and coaches can see it.</p>`}
+
 function settingsViewChat(){return settingsView()+(S.session.approver?pushSetupCard():'')}
 function chatReset(){try{if(S.chatCh)sb.removeChannel(S.chatCh)}catch(e){}S.chatCh=null;S.chatReady=false;S.cThreads=[];S.cMsgs={};S.cMembers=[];S.cMem={};S.cCoaches={};ui.chatTh=null;ui.chatTeam=null}
-const CHAT_URL=new URLSearchParams(location.search).get('chat');
+const CHAT_URL=new URLSearchParams(location.search).get('chat');const RSVP_URL=new URLSearchParams(location.search).get('rsvp');
 function coachTabs(){const v=ui.view,ev=v==='events'||v==='camps'||(v==='squad'&&ui.sqSec==='try'),more=['plans','homework','board','settings','chat'].includes(v);
   return [['home','Home','\u{1F3E0}',0,v==='home'],['squad','Squad','\u{1F465}',S.pending.length,v==='squad'&&!ev],['practices','Practice','\u26BD',0,v==='practices'],['gameday','Games','\u{1F3DF}\uFE0F',0,v==='gameday'],['events','Events','\u{1F3AF}',0,ev],['more','More','\u2630',chatUnreadTotal()+chatPendingTotal(),more||ui.more]]}
-function familyTabs(){return [['today','Today','\u2600\uFE0F'],['chat','Chat','\u{1F4AC}'],['games','Games','\u{1F3DF}\uFE0F'],['board','Board','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']].map(x=>[...x,x[0]==='chat'?chatUnreadTotal():0,ui.view===x[0]||(x[0]==='today'&&ui.view==='reps')])}
+function familyTabs(){return [['today','Home','\u{1F3E0}'],['chat','Chat','\u{1F4AC}'],['games','Games','\u{1F3DF}\uFE0F'],['board','Board','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']].map(x=>[...x,x[0]==='chat'?chatUnreadTotal():0,ui.view===x[0]||(x[0]==='today'&&ui.view==='reps')])}
 function tabbar(){const T=S.session.role==='coach'?coachTabs():familyTabs();
   return `<nav class="tabbar" aria-label="Main"><div class="in">${T.map(([v,l,ic,n,on])=>`<button class="tab" data-act="tab" data-v="${v}" ${on&&!(ui.more&&v!=='more')?'aria-current="page"':''}><span class="ti" aria-hidden="true">${ic}</span><span>${l}</span>${n?`<span class="tb">${n}</span>`:''}</button>`).join('')}</div></nav>`}
 function moreSheet(){if(!ui.more||S.session.role!=='coach')return '';
@@ -3916,7 +4125,7 @@ function header(){
 }
 /* Main menu: one dropdown button in the header, the same on phone, iPad and computer. */
 function navTabs(){return S.session.role==='coach'?[['home','Home','\u{1F3E0}'],['plans','Plans','\u{1F4CB}'],['practices','Practices','\u26BD'],['gameday','Game day','\u{1F3DF}\uFE0F'],['camps','Camps','\u26FA'],['homework','Reps','\u{1F501}'],['squad','Squad','\u{1F465}',S.pending.length],['board','Leaderboard','\u{1F3C6}'],...(S.session.approver?[['settings','Settings','\u2699\uFE0F']]:[])]
-  :[['today','Today','\u2600\uFE0F'],['games','Games','\u{1F3DF}\uFE0F'],['board','Leaderboard','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']]}
+  :[['today','Home','\u{1F3E0}'],['games','Games','\u{1F3DF}\uFE0F'],['board','Leaderboard','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']]}
 function nav(){const tabs=navTabs(),cur=tabs.find(t=>t[0]===ui.view)||tabs[0],badge=tabs.reduce((n,t)=>n+(t[3]||0),0);
   return `<nav class="menu" aria-label="Sections"><button class="menubtn" data-act="menu" aria-haspopup="true" aria-expanded="false"><span class="mico" aria-hidden="true">${cur[2]}</span><span class="mcur">${cur[1]}</span>${badge?`<span class="mbadge" aria-label="${badge} waiting">${badge}</span>`:''}<span class="mcaret" aria-hidden="true">\u25BE</span></button>
     <div class="menulist" role="menu">${tabs.map(([v,l,ic,n])=>`<button role="menuitem" data-act="nav" data-v="${v}" ${ui.view===v?'aria-current="page"':''}><span class="mico" aria-hidden="true">${ic}</span><span>${l}</span>${n?`<span class="mbadge">${n}</span>`:''}</button>`).join('')}
@@ -4789,7 +4998,7 @@ function gamesHTML(list,o){const T=today();const days=[];list.forEach(g=>{let d=
       <div class="gvs">${o.showTeam?'':esc(team(g.team).name)+' '}${g.opponent?'vs '+esc(g.opponent):'Game day'}</div>
       ${g.location?`<div class="small muted">${esc(g.location)}</div>`:''}
       ${g.address?`<div class="small">${esc(g.address)}</div>${mapLinks(g.address)}`:''}
-      <div class="row wrapbtns" style="margin-top:6px"><button class="btn small ghost" data-act="game-ics" data-id="${g.id}">Add to calendar</button>${o.coach?`<button class="link" data-act="sched-open" data-id="${g.id}">Open game day sheet</button>`:''}</div></div>`).join('')}</div>`).join('')}
+      ${o.pid?rsvpBtns('game',g.id,o.pid):''}<div class="row wrapbtns" style="margin-top:6px"><button class="btn small ghost" data-act="game-ics" data-id="${g.id}">Add to calendar</button>${o.coach?`<button class="link" data-act="sched-open" data-id="${g.id}">Open game day sheet</button>`:''}</div></div>`).join('')}</div>`).join('')}
 // Calendar file for one game. A time like "9:30 AM" in kickoff sets the start; otherwise it's an all-day event.
 function gameICS(g){const z=n=>String(n).padStart(2,'0'),d=g.day.replace(/-/g,'');const m=String(g.kickoff||'').match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i);
   const esc2=v=>String(v||'').replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\n/g,'\\n');
@@ -4817,7 +5026,7 @@ function gamesView(){const p=player(ui.child);if(!p)return pendingView(S.childre
   const statCard=p.roster&&mine.length?`<div class="card"><div class="row between"><strong>${esc(p.name)}\u2019s game stats</strong><span class="small muted">${statPtsOf(tot)} pts</span></div>
     <p style="margin:4px 0 8px">${esc(statLine(tot))}</p>${mine.slice(0,5).map(x=>`<div class="row between attmine"><span>${esc(fmtDay(x.game.day))}${x.game.opponent?' vs '+esc(x.game.opponent):''}</span><span class="small">${esc(statLine(x))}</span></div>`).join('')}</div>`:'';
   return `<h2>${esc(team(p.team).name)} games</h2>${statCard}<p class="muted small">Tap a map app for directions, or add a game to your calendar.</p>
-  <h3>Coming up</h3>${up.length?gamesHTML(up,{showTeam:false}):'<p class="muted small">No games scheduled yet. Your coach adds them as they’re set.</p>'}
+  <h3>Coming up</h3>${up.length?gamesHTML(up,{showTeam:false,pid:p.id}):'<p class="muted small">No games scheduled yet. Your coach adds them as they’re set.</p>'}${famPracList(p)}
   ${past.length?`<h3>Recent</h3>${gamesHTML(past,{showTeam:false})}`:''}`}
 // Directions: one address, three map apps.
 function mapLinks(addr){const q=encodeURIComponent(addr);
@@ -4832,6 +5041,7 @@ function luDetail(l){const ed=canEdit(l.team);const b=l.board&&S.boards.find(x=>
   ${l.address?`<div class="card luaddr"><strong>Address</strong><p style="margin:4px 0 8px">${esc(l.address)}</p>${mapLinks(l.address)}</div>`:''}
   <div class="noprint row wrapbtns"><button class="btn small" data-act="print-practice" data-v="lu">Print or save as PDF</button>${ed?`<button class="btn small ghost" data-act="lu-edit" data-id="${l.id}">Edit</button><button class="btn small ghost" data-act="lu-copy" data-id="${l.id}">Reuse for next game</button>`:''}</div>
   <div class="noprint">${editBadge(l.team)}</div>
+  <div class="noprint">${rsvpCard('game',l.id,l.team,`${team(l.team).name} vs ${l.opponent||'TBD'}, ${fmtDay(l.day)}${l.kickoff?' '+l.kickoff:''}`)}</div>
   ${sheetStatsCard(l)}
   <div class="gdboard lusheet"><section>${ed?'<p class="small muted noprint" style="margin:0 0 6px">Tap a position to pick its player.</p>':''}<div class="lupitch">${luLineupSVG(l,ed?'luv-tap':'',ui.luvPick&&ui.luvPick.id===l.id?ui.luvPick.i:null)}</div>
   ${ed&&ui.luvPick&&ui.luvPick.id===l.id?`<div class="noprint">${luPickerHTML(l.slots,ui.luvPick.i,luRoster(l.team),l.subs.map(x=>x.player_id),'luv-pickp')}</div>`:''}</section>
@@ -4977,8 +5187,11 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset&&el.dataset.cgroup!==undefined){const p=(S.campers||[]).find(x=>x.id===el.dataset.cgroup);if(p)camperUpdate(p.id,{group:el.value||null}).then(()=>{toast(`${p.name}: ${el.value?cgroupName(el.value):'no group'}`);tryKeep()}).catch(x=>toast('Could not save. '+x.message));return}
   if(el.dataset&&el.dataset.tteamadd!==undefined&&el.value){const t=tteam(el.dataset.tteamadd);if(t){const pl=[...t.players,el.value];sb.from('camp_tteams').update({players:pl}).eq('id',t.id).then(r=>{if(r.error){toast('Could not save. '+r.error.message);return}t.players=pl;tryKeep()})}return}
   if(el.dataset&&el.dataset.tteamname!==undefined){const t=tteam(el.dataset.tteamname),v=el.value.trim();if(t&&v&&v!==t.name)sb.from('camp_tteams').update({name:v}).eq('id',t.id).then(r=>{if(!r.error){t.name=v;toast('Team renamed');tryKeep()}});return}
+  if(el.dataset&&el.dataset.kidphoto&&el.files&&el.files[0]){const pid=el.dataset.kidphoto,fl=el.files[0];toast('Uploading photo\u2026');setKidPhoto(pid,fl).then(()=>toast('Photo saved')).catch(x=>toast(/photo_path|set_player_photo/.test(x.message||'')?'Run database step 35 first.':'Could not save the photo. '+(x.message||'')));return}
+  if(el.dataset&&el.dataset.season){seasonSync();tryKeep();return}
+  if(el.dataset&&el.dataset.camperplayer!==undefined){const c=(S.campers||[]).find(x=>x.id===el.dataset.camperplayer);if(c){(async()=>{chk(await sb.from('camp_campers').update({player_id:el.value||null}).eq('id',c.id));c.player=el.value||null;toast(el.value?'Linked. Camp days and wins now count toward their badges.':'Unlinked')})().catch(x=>toast(/player_id/.test(x.message||'')?'Run database step 35 first.':'Could not save. '+x.message))}return}
   if(el.dataset&&el.dataset.tteamcolor){const t=tteam(el.dataset.tteamcolor);if(t){(async()=>{chk(await sb.from('camp_tteams').update({color:el.value}).eq('id',t.id));t.color=el.value;tryKeep()})().catch(x=>toast('Could not save. '+x.message))}return}
-  if(el.dataset&&el.dataset.kowin!==undefined&&el.value){const g=(S.cgames||[]).find(x=>x.id===el.dataset.kowin);if(g)(async()=>{chk(await sb.from('camp_tgames').update({winner:el.value}).eq('id',g.id));g.winner=el.value;await tKoReset(g);await tAdvance(g.tour);tryKeep();toast('Saved')})().catch(x=>toast('Could not save. '+x.message));return}
+  if(el.dataset&&el.dataset.kowin!==undefined&&el.value){const g=(S.cgames||[]).find(x=>x.id===el.dataset.kowin);if(g)(async()=>{chk(await sb.from('camp_tgames').update({winner:el.value}).eq('id',g.id));g.winner=el.value;await tKoReset(g);await tAdvance(g.tour);await tSyncChamp(g.tour);tryKeep();toast('Saved')})().catch(x=>toast('Could not save. '+x.message));return}
   if(el.id==='camp-file'&&el.files&&el.files[0]){const f=el.files[0];(async()=>{try{const rows=/\.csv$/i.test(f.name)||/csv/.test(f.type)?csvRows(await f.text()):await xlsxRows(await f.arrayBuffer());const r=campImpParse(rows),ex=campersOf(ui.camp);
       r.rows.forEach(x=>x.dup=ex.some(p=>dupKey(p.name)===dupKey(x.name)));ui.campImp={file:f.name,rows:r.rows,miss:r.miss};render()}catch(x){toast('Could not read that file. '+(x.message||''))}})();return}
   if(el.dataset&&el.dataset.addpick!==undefined&&el.value){const t=el.dataset.addpick,[k,id]=el.value.split(':');
@@ -5046,7 +5259,7 @@ document.addEventListener('change',e=>{const el=e.target;
 const canEdit=t=>!!S.session&&S.session.role==='coach'&&(!S.practicesReady||S.session.approver||S.session.allTeams||S.teamCoaches.some(a=>a.team_id===t&&a.coach_id===S.session.uid));
 const coachName=id=>(S.coaches.find(c=>c.id===id)||{}).name||'';
 const fmtDay=d=>{const [y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
-const mapPractice=r=>({id:r.id,team:r.team_id,day:r.day,title:r.title||'',notes:r.notes||'',items:Array.isArray(r.items)?r.items:[],status:r.status||'planned',done:r.done_notes||'',by:r.created_by,upd:r.updated_by});
+const mapPractice=r=>({id:r.id,team:r.team_id,day:r.day,starts:r.starts||'',location:r.location||'',title:r.title||'',notes:r.notes||'',items:Array.isArray(r.items)?r.items:[],status:r.status||'planned',done:r.done_notes||'',by:r.created_by,upd:r.updated_by});
 const pMins=p=>p.items.reduce((n,i)=>n+(+i.minutes||0),0);
 // An exercise counts as done if it was ticked. Older practices marked done before ticks existed count every exercise as done.
 const itDone=(p,it)=>it.done!==undefined?!!it.done:p.status==='done';
@@ -5067,6 +5280,7 @@ function pillFor(p){const T=today(),n=pDoneN(p),k=p.items.length;
 
 function practicesView(){
   if(!S.practicesReady)return `<h2>Practices</h2><div class="card"><h3>One more database step</h3><p>Practices need a small addition to the club database. In Supabase, open the SQL Editor, start a new query, paste in the step 3 file (lobos-schema-3-practices.sql) and click Run once. Then refresh this page.</p></div>`;
+  if(ui.season)return seasonView();
   if(ui.pedit&&ui.draft)return practiceEditor();
   if(ui.practice){const p=S.practices.find(x=>x.id===ui.practice);if(p)return practiceDetail(p);ui.practice=null}
   if(!ui.team)ui.team=S.teams[0].id;if(ui.pAll===undefined)ui.pAll=true;
@@ -5078,8 +5292,8 @@ function practicesView(){
   const past=list.filter(p=>!(p.day>=T&&p.status!=='done')).sort((a,b)=>b.day.localeCompare(a.day));
   const card=p=>`<button class="pcard" data-act="open-practice" data-id="${p.id}"><span class="row between"><strong>${esc(fmtDay(p.day))}</strong>${pillFor(p)}</span>
     <span class="ptitle">${esc(p.title||p.items.map(i=>i.title).slice(0,2).join(', ')||'Practice')}</span>
-    <span class="meta">${p.items.length} exercise${p.items.length===1?'':'s'}, ${pMins(p)} min${p.by?'. Set by '+esc(coachName(p.by)):''}</span></button>`;
-  return `<div class="row between"><h2>Practices</h2>${canEdit(t)?'<button class="btn small" data-act="new-practice">New practice</button>':''}</div>
+    <span class="meta">${p.starts?esc(p.starts)+(p.location?' at '+esc(p.location):'')+'. ':''}${p.items.length?`${p.items.length} exercise${p.items.length===1?'':'s'}, ${pMins(p)} min`:'No plan yet'}${p.by?'. Set by '+esc(coachName(p.by)):''}</span></button>`;
+  return `<div class="row between"><h2>Practices</h2>${canEdit(t)?'<span class="row" style="gap:6px"><button class="btn small ghost" data-act="season-new">\u{1F4C5} Add a season</button><button class="btn small" data-act="new-practice">New practice</button></span>':''}</div>
   ${chips}${teamCoachLine(t)}${editBadge(t)}
   <h3>Coming up</h3>${up.length?`<div class="plist">${up.map(card).join('')}</div>`:'<p class="muted small">Nothing planned yet for this team.</p>'}
   <h3>History</h3>${past.length?`<div class="plist">${past.map(card).join('')}</div>`:'<p class="muted small">No past practices logged for this team.</p>'}`;
@@ -5087,7 +5301,7 @@ function practicesView(){
 
 function pCard(p,showTeam){return `<button class="pcard" data-act="open-practice" data-id="${p.id}"><span class="row between"><strong>${showTeam?esc(team(p.team).name):esc(fmtDay(p.day))}</strong>${pillFor(p)}</span>
     <span class="ptitle">${esc(p.title||p.items.map(i=>i.title).slice(0,2).join(', ')||'Practice')}</span>
-    <span class="meta">${p.items.length} exercise${p.items.length===1?'':'s'}, ${pMins(p)} min${p.by?'. Set by '+esc(coachName(p.by)):''}</span></button>`}
+    <span class="meta">${p.starts?esc(p.starts)+(p.location?' at '+esc(p.location):'')+'. ':''}${p.items.length?`${p.items.length} exercise${p.items.length===1?'':'s'}, ${pMins(p)} min`:'No plan yet'}${p.by?'. Set by '+esc(coachName(p.by)):''}</span></button>`}
 function pByDay(list,cap){const days=[];list.forEach(p=>{let d=days[days.length-1];if(!d||d.day!==p.day)days.push(d={day:p.day,ps:[]});d.ps.push(p)});
   const shown=cap?days.slice(0,cap):days;
   return shown.map(d=>`<div class="pday"><h4>${esc(fmtDay(d.day))}<span class="small muted"> ${d.ps.length} practice${d.ps.length===1?'':'s'}${d.day===today()?', today':''}</span></h4><div class="plist">${d.ps.map(p=>pCard(p,true)).join('')}</div></div>`).join('')
@@ -5098,7 +5312,7 @@ function practicesAllView(chips){const T=today(),all=S.practices.filter(p=>inSco
   const done=all.filter(p=>p.status==='done'),part=done.filter(pPartial).length,mon=T.slice(0,7),thisMon=all.filter(p=>p.day.slice(0,7)===mon).length;
   const teamsActive=new Set(all.map(p=>p.team)).size,exDone=all.reduce((n,p)=>n+pDoneN(p),0);
   const stat=(n,l)=>`<div class="pstat"><strong>${n}</strong><span>${l}</span></div>`;
-  return `<div class="row between"><h2>Practices</h2>${S.teams.some(x=>canEdit(x.id))?'<button class="btn small" data-act="new-practice">New practice</button>':''}</div>
+  return `<div class="row between"><h2>Practices</h2>${S.teams.some(x=>canEdit(x.id))?'<span class="row" style="gap:6px"><button class="btn small ghost" data-act="season-new">\u{1F4C5} Add a season</button><button class="btn small" data-act="new-practice">New practice</button></span>':''}</div>
   ${chips}
   <div class="pstats">${stat(all.length,'practices planned across the club')}${stat(done.length,'marked done'+(part?`, ${part} partly`:''))}${stat(thisMon,'this month')}${stat(teamsActive+' of '+S.teams.length,'teams with practices')}${stat(exDone,'exercises completed')}</div>
   <h3>Coming up</h3>${up.length?pByDay(up):'<p class="muted small">Nothing planned yet across the club.</p>'}
@@ -5118,7 +5332,9 @@ function practiceDetail(p){
   return `<div class="noprint"><button class="backbtn" data-act="practice-back">Practices</button></div>
   <p class="printhead small">Bayou City Lobos \u00B7 TekLab</p>
   <h2>${esc(team(p.team).name)}: ${esc(fmtDay(p.day))}</h2>
+  ${p.starts||p.location?`<p style="margin:0 0 4px"><strong>${esc([p.starts,p.location].filter(Boolean).join(' \u00B7 '))}</strong></p>`:''}
   <p class="meta">${p.title?esc(p.title)+'. ':''}${p.items.length} exercise${p.items.length===1?'':'s'}, ${pMins(p)} min total${p.by?'. Set by '+esc(coachName(p.by)):''}${p.status==='done'?(pDoneN(p)<p.items.length?`. Marked done, ${pDoneN(p)} of ${p.items.length} exercises completed`:'. Marked done'):(pDoneN(p)?`. ${pDoneN(p)} of ${p.items.length} exercises done so far`:'')}</p>
+  <div class="noprint">${rsvpCard('practice',p.id,p.team,`${team(p.team).name} practice, ${fmtDay(p.day)}${p.starts?' '+p.starts:''}`)}</div>
   ${p.notes?`<div class="card pnote"><strong>Notes from the coach</strong><p>${esc(p.notes)}</p></div>`:''}
   ${p.status==='done'&&p.done?`<div class="card pnote"><strong>How it went</strong><p>${esc(p.done)}</p></div>`:''}
   <div class="noprint row wrapbtns">
@@ -5159,7 +5375,7 @@ function rosPopHTML(){const r=S.roster.find(x=>x.id===ui.rosPop);if(!r)return ''
   const st=!r.active?'Not returning':r.awaiting?'Awaiting':'Returning';
   return `<div class="peek notepop" data-act="note-pop-close" data-bg="1"><div class="peeksheet" role="dialog" aria-modal="true" aria-label="${esc(r.name)}">
     <div class="peekhead"><div><h2>${esc(r.name)}${r.number?` <span class="muted">#${esc(r.number)}</span>`:''}</h2><p class="meta small muted">${esc(t?t.name:'')} · ${st}</p></div><button class="peekx" data-act="note-pop-close" aria-label="Close">×</button></div>
-    <div class="peekbody">${rosDups(r).length?`<p class="dupnote">⚠️ Possible duplicate: ${rosDups(r).map(x=>`<button class="tryname" data-act="reg-open" data-id="${x.id}">${esc(x.name)}</button> on ${esc(tryTeamName(x.team))}`).join(', ')}. If it’s the same child, delete the extra profile.</p>`:''}${regPanel(r,true)}${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('r',r.id,true)}</div>`:''}</div>
+    <div class="peekbody">${(()=>{const lp=(S.players||[]).find(x=>x.roster===r.id&&x.photo);return lp?`<div class="kidphoto">${avatar(lp.id,lp.name,'kav')}<span class="small muted">Photo added by the family</span><button class="link danger small" data-act="kidphoto-del" data-id="${lp.id}">Remove photo</button></div>`:''})()}${rosDups(r).length?`<p class="dupnote">⚠️ Possible duplicate: ${rosDups(r).map(x=>`<button class="tryname" data-act="reg-open" data-id="${x.id}">${esc(x.name)}</button> on ${esc(tryTeamName(x.team))}`).join(', ')}. If it’s the same child, delete the extra profile.</p>`:''}${regPanel(r,true)}${S.notesReady?`<div class="popsec"><h3>Coach notes</h3>${notePanel('r',r.id,true)}</div>`:''}</div>
     <div class="peekfoot row between"><button class="btn ghost small" data-act="note-pop-close">Close</button>${canEdit(r.team)?`<button class="link danger" data-act="ros-del" data-id="${r.id}">Delete this player</button>`:''}</div></div></div>`}
 function notePopHTML(){if(ui.camperPop)return camperPopHTML();if(ui.rosPop)return rosPopHTML();const p=ui.notePop&&S.tryouts.find(x=>x.id===ui.notePop);if(!p)return '';
   const sid=ui.trySess&&(S.trySess||[]).some(x=>x.id===ui.trySess&&(p.attended.includes(x.id)||p.planned.includes(x.id)||sessFits(x,p.age,p.gender)))?ui.trySess:null;
@@ -5224,6 +5440,7 @@ function practiceEditor(){
     <div class="chips" style="margin-top:6px">${['Check-in and pinnies','Dynamic warm-up','Scrimmage','Water break','Coaches huddle'].map(x=>`<button class="chip" data-act="tp-own-quick" data-v="${x}">${x}</button>`).join('')}</div></div>`:`<div class="card">
     <label for="pr-team">Team</label><select id="pr-team">${S.teams.filter(t=>canEdit(t.id)).map(t=>`<option value="${t.id}" ${t.id===d.team?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
     <label for="pr-day">Date</label><input id="pr-day" type="date" value="${esc(d.day)}">
+    <div class="row wrapbtns"><span style="flex:1 1 110px"><label for="pr-starts">Time</label><input id="pr-starts" value="${esc(d.starts||'')}" placeholder="5:30 PM"></span><span style="flex:2 1 160px"><label for="pr-loc">Place</label><input id="pr-loc" value="${esc(d.location||'')}" placeholder="Field or park"></span></div>
     <label for="pr-title">Focus (optional)</label><input id="pr-title" value="${esc(d.title)}" placeholder="Weak foot and finishing">
     <label for="pr-notes">Notes for whoever runs it (optional)</label><textarea id="pr-notes" placeholder="Anything the covering coach should know">${esc(d.notes)}</textarea>
    </div>`}
@@ -5244,7 +5461,7 @@ function practiceEditor(){
 }
 function syncDraft(){const d=ui.draft;if(!d)return;
   const g=id=>document.getElementById(id);
-  if(g('pr-team'))d.team=g('pr-team').value;if(g('pr-day'))d.day=g('pr-day').value;
+  if(g('pr-team'))d.team=g('pr-team').value;if(g('pr-day'))d.day=g('pr-day').value;if(g('pr-starts'))d.starts=g('pr-starts').value.trim();if(g('pr-loc'))d.location=g('pr-loc').value.trim();
   if(g('pr-title'))d.title=g('pr-title').value.trim();if(g('pr-notes'))d.notes=g('pr-notes').value.trim();
   if(d.kind==='tryout'&&document.querySelector('[data-tpsess]'))d.sessions=[...document.querySelectorAll('[data-tpsess]:checked')].map(x=>x.dataset.tpsess);
   document.querySelectorAll('[data-change="pi-min"]').forEach(el=>{const it=d.items[+el.dataset.i];if(it)it.minutes=Math.max(0,Math.min(180,parseInt(el.value)||0))})}
@@ -5262,8 +5479,8 @@ async function practiceAct(a,ds){
   const d=ui.draft;
   switch(a){
     case 'new-practice':ui.draft={team:canEdit(ui.team)?ui.team:((S.teams.find(x=>canEdit(x.id))||{}).id||ui.team),day:today(),title:'',notes:'',items:[]};ui.pedit='new';ui.pq='';render();window.scrollTo(0,0);break;
-    case 'edit-practice':{const p=S.practices.find(x=>x.id===ds.id);if(!p)return;ui.draft={id:p.id,team:p.team,day:p.day,title:p.title,notes:p.notes,items:p.items.map(i=>({...i}))};ui.pedit=p.id;ui.pq='';render();window.scrollTo(0,0);break;}
-    case 'copy-practice':{const p=S.practices.find(x=>x.id===ds.id);if(!p)return;ui.draft={team:p.team,day:today(),title:p.title,notes:p.notes,items:p.items.map(({done,...i})=>({...i}))};ui.pedit='new';ui.pq='';render();window.scrollTo(0,0);toast('Copied. Pick a date and save.');break;}
+    case 'edit-practice':{const p=S.practices.find(x=>x.id===ds.id);if(!p)return;ui.draft={id:p.id,team:p.team,day:p.day,starts:p.starts,location:p.location,title:p.title,notes:p.notes,items:p.items.map(i=>({...i}))};ui.pedit=p.id;ui.pq='';render();window.scrollTo(0,0);break;}
+    case 'copy-practice':{const p=S.practices.find(x=>x.id===ds.id);if(!p)return;ui.draft={team:p.team,day:today(),starts:p.starts,location:p.location,title:p.title,notes:p.notes,items:p.items.map(({done,...i})=>({...i}))};ui.pedit='new';ui.pq='';render();window.scrollTo(0,0);toast('Copied. Pick a date and save.');break;}
     case 'practice-cancel':ui.pedit=null;ui.draft=null;render();break;
     case 'pf-clear':{ui.pband=ui.psrc=ui.ptheme='All';ui.pq='';const q=document.getElementById('pq');if(q)q.value='';pickRefresh();break;}
     case 'pf-band':ui.pband=ds.v;pickRefresh();break;
@@ -5285,8 +5502,9 @@ async function practiceAct(a,ds){
       if(!d.items.length)return err('Add at least one exercise.');
       if(busy)return;busy=true;
       try{const now=new Date().toISOString();
-        const row={team_id:d.team,day:d.day,title:d.title||null,notes:d.notes||null,items:d.items,updated_by:S.session.uid,updated_at:now};
-        const saved=d.id?chk(await sb.from('practices').update(row).eq('id',d.id).select().single()):chk(await sb.from('practices').insert({...row,created_by:S.session.uid}).select().single());
+        const row={team_id:d.team,day:d.day,title:d.title||null,notes:d.notes||null,items:d.items,updated_by:S.session.uid,updated_at:now,starts:d.starts||null,location:d.location||null};
+        const go=r=>d.id?sb.from('practices').update(r).eq('id',d.id).select().single():sb.from('practices').insert({...r,created_by:S.session.uid}).select().single();
+        let res=await go(row);if(res.error&&/starts|location/.test(res.error.message||'')){delete row.starts;delete row.location;res=await go(row)}const saved=chk(res);
         const p=mapPractice(saved);S.practices=[p,...S.practices.filter(x=>x.id!==p.id)];
         ui.team=p.team;ui.practice=p.id;ui.pedit=null;ui.draft=null;render();window.scrollTo(0,0);toast('Practice saved');
       }finally{busy=false}break;}
@@ -5520,20 +5738,20 @@ async function practiceAct(a,ds){
     case 'tf-fmt':tourFormSync();ui.tourForm.format=ds.v;render();break;
     case 'tour-cancel':ui.tourForm=null;render();break;
     case 'tour-save':{tourFormSync();const f=ui.tourForm,c=campOf(ds.id);if(!f||!c)break;
-      try{const sv=chk(await sb.from('camp_tourneys').insert({camp_id:c.id,name:f.name||'Camp tournament',format:f.format,day:f.day||campDay(c),...(f.third&&f.format!=='rr'?{third_place:true}:{})}).select().single());const tr=mapTour(sv);S.ctours.push(tr);
+      try{const sv=chk(await sb.from('camp_tourneys').insert({camp_id:c.id,name:f.name||(f.cup?'Lobos Cup':'Camp tournament'),format:f.format,day:f.day||campDay(c),...(f.third&&f.format!=='rr'?{third_place:true}:{}),...(f.cup?{is_cup:true}:{})}).select().single());const tr=mapTour(sv);S.ctours.push(tr);
         const teams=chk(await sb.from('camp_tteams').insert(TCOLORS.slice(0,+f.n||4).map(([n,col],i)=>({tourney_id:tr.id,name:n,color:col,sort:i}))).select());S.cteams.push(...(teams||[]).map(mapTTeam));
         ui.tourForm=null;ui.tour=tr.id;render();window.scrollTo(0,0);toast('Tournament created. Add players to each team.')}catch(x){toast('Could not create it. '+x.message)}break;}
-    case 'te-open':{const t=S.ctours.find(x=>x.id===ds.id);if(!t)break;ui.tourEdit={id:t.id,name:t.name,day:t.day,format:t.format,third:t.third};render();window.scrollTo(0,0);break;}
+    case 'te-open':{const t=S.ctours.find(x=>x.id===ds.id);if(!t)break;ui.tourEdit={id:t.id,name:t.name,day:t.day,format:t.format,third:t.third,cup:t.cup};render();window.scrollTo(0,0);break;}
     case 'te-fmt':teSync();ui.tourEdit.format=ds.v;tryKeep();break;
     case 'te-cancel':ui.tourEdit=null;tryKeep();break;
     case 'te-save':{teSync();const e=ui.tourEdit,t=S.ctours.find(x=>x.id===ds.id);if(!e||!t)break;const G=tgamesOf(t.id);if(e.format==='rr')e.third=false;
       const famChange=tFam(e.format)!==tFam(t.format),playoffChange=e.format!==t.format||!!e.third!==!!t.third;
       if(famChange&&G.some(gPlayed)&&!confirm('Switch formats? This remakes the schedule and clears every score.'))break;
       if(!famChange&&playoffChange&&G.some(g=>g.stage!=='group'&&gPlayed(g))&&!confirm('Change the format? Playoff scores (semifinals, final, third place) will be cleared. League scores stay.'))break;
-      try{const patch={name:e.name||t.name,format:e.format,...(e.day?{day:e.day}:{})};if(!!e.third!==!!t.third)patch.third_place=!!e.third;
-        chk(await sb.from('camp_tourneys').update(patch).eq('id',t.id));t.name=patch.name;t.format=e.format;if(e.day)t.day=e.day;t.third=!!e.third;
+      try{const patch={name:e.name||t.name,format:e.format,...(e.day?{day:e.day}:{})};if(!!e.third!==!!t.third)patch.third_place=!!e.third;if(!!e.cup!==!!t.cup)patch.is_cup=!!e.cup;
+        chk(await sb.from('camp_tourneys').update(patch).eq('id',t.id));t.name=patch.name;t.format=e.format;if(e.day)t.day=e.day;t.third=!!e.third;t.cup=!!e.cup;
         if(famChange&&G.length)await tMake(t.id);else if(playoffChange){await tClearPlayoffs(t.id);await tAdvance(t.id)}
-        ui.tourEdit=null;tryKeep();toast('Tournament updated')}catch(x){toast('Could not save. '+friendly(x))}break;}
+        await tSyncChamp(t.id);ui.tourEdit=null;tryKeep();toast('Tournament updated')}catch(x){toast('Could not save. '+friendly(x))}break;}
     case 'tteam-color':{const t=tteam(ds.id);if(!t)break;const isDefault=TPAL.some(([n])=>n===t.name),patch={color:ds.v};if(isDefault)patch.name=ds.n;
       chk(await sb.from('camp_tteams').update(patch).eq('id',t.id));t.color=ds.v;if(isDefault)t.name=ds.n;tryKeep();break;}
     case 'tteam-fold':{ui.tOpen=ui.tOpen||{};tteamsOf(ds.id).forEach(t=>ui.tOpen[t.id]=ds.v==='1');tryKeep();break;}
@@ -5546,10 +5764,10 @@ async function practiceAct(a,ds){
     case 'tteam-del':{const t=tteam(ds.id);if(!t||!confirm(`Remove ${t.name}${tgamesOf(t.tour).length?' and its games':''}?`))break;
       chk(await sb.from('camp_tteams').delete().eq('id',t.id));S.cteams=S.cteams.filter(x=>x.id!==t.id);S.cgames=S.cgames.filter(g=>g.home!==t.id&&g.away!==t.id);tryKeep();break;}
     case 'tteam-rm':{const t=tteam(ds.id);if(!t)break;const pl=t.players.filter(i=>i!==ds.v);chk(await sb.from('camp_tteams').update({players:pl}).eq('id',t.id));t.players=pl;tryKeep();break;}
-    case 'tour-make':{if(tgamesOf(ds.id).some(gPlayed)&&!confirm('Remake the schedule? This clears every score.'))break;try{await tMake(ds.id);tryKeep();toast('Schedule ready')}catch(x){toast('Could not make the schedule. '+x.message)}break;}
+    case 'tour-make':{if(tgamesOf(ds.id).some(gPlayed)&&!confirm('Remake the schedule? This clears every score.'))break;try{await tMake(ds.id);await tSyncChamp(ds.id);tryKeep();toast('Schedule ready')}catch(x){toast('Could not make the schedule. '+x.message)}break;}
     case 'tgame-save':{const g=S.cgames.find(x=>x.id===ds.id);if(!g)break;const h=val('gs-h-'+g.id).replace(/\D/g,''),w=val('gs-a-'+g.id).replace(/\D/g,'');if(h===''||w===''){toast('Enter both scores.');break}
       const hs=+h,as=+w,patch={home_score:hs,away_score:as};if(hs!==as)patch.winner=null;
-      try{chk(await sb.from('camp_tgames').update(patch).eq('id',g.id));g.hs=hs;g.as=as;if(hs!==as)g.winner=null;await tKoReset(g);await tAdvance(g.tour);tryKeep();
+      try{chk(await sb.from('camp_tgames').update(patch).eq('id',g.id));g.hs=hs;g.as=as;if(hs!==as)g.winner=null;await tKoReset(g);await tAdvance(g.tour);await tSyncChamp(g.tour);tryKeep();
         toast(hs===as&&g.stage!=='group'?'Tied. Pick who wins on penalties.':'Score saved')}catch(x){toast('Could not save. '+x.message)}break;}
     case 'pc-pick':ui.pc={...(ui.pc||{}),camp:ds.id};render();window.scrollTo(0,0);break;
     case 'pc-again':{const u=ui.pc||{};ui.pc={camp:u.camp,parent:u.parent,email:u.email,phone:u.phone,last:u.last};render();window.scrollTo(0,0);break;}
@@ -5588,6 +5806,31 @@ async function practiceAct(a,ds){
     case 'a2hs-later':try{localStorage.setItem('tk-a2hs',String(Date.now()+7*864e5))}catch(e){}ui.a2hsOpen=false;tryKeep();toast('No problem. We\u2019ll remind you next week.');break;
     case 'a2hs-done':try{localStorage.setItem('tk-a2hs','done')}catch(e){}tryKeep();toast('Nice! Open TekLab from your Home Screen from now on.');break;
     case 'a2hs-install':if(A2HS_EVT){A2HS_EVT.prompt();try{const r=await A2HS_EVT.userChoice;if(r&&r.outcome==='accepted'){try{localStorage.setItem('tk-a2hs','done')}catch(e){}}}catch(e){}A2HS_EVT=null;tryKeep()}break;
+    case 'rsvp':{const k=ds.k,id=ds.id,p=ds.p,cur=rGet(k,id,p),nv=cur===ds.v?'':ds.v;
+      try{if(nv){chk(await sb.from('event_rsvps').upsert({kind:k,event_id:id,player_id:p,status:nv,updated_by:S.session.uid,updated_at:new Date().toISOString()},{onConflict:'kind,event_id,player_id'}));S.rsvp[rKey(k,id,p)]=nv}
+        else{chk(await sb.from('event_rsvps').delete().match({kind:k,event_id:id,player_id:p}));delete S.rsvp[rKey(k,id,p)]}
+        tryKeep();if(ui.view==='today'||ui.view==='home')wRefresh();toast(nv==='going'?'\u2705 Marked going':nv==='not_going'?'Marked not going. Thanks for letting the coach know.':'Back to pending')}catch(x){toast('Could not save. '+friendly(x))}break;}
+    case 'rsvp-cycle':{const k=ds.k,id=ds.id,p=ds.p,cur=rGet(k,id,p),nv=cur===''?'going':cur==='going'?'not_going':'';
+      try{if(nv){chk(await sb.from('event_rsvps').upsert({kind:k,event_id:id,player_id:p,status:nv,updated_by:S.session.uid,updated_at:new Date().toISOString()},{onConflict:'kind,event_id,player_id'}));S.rsvp[rKey(k,id,p)]=nv}
+        else{chk(await sb.from('event_rsvps').delete().match({kind:k,event_id:id,player_id:p}));delete S.rsvp[rKey(k,id,p)]}tryKeep()}catch(x){toast('Could not save. '+friendly(x))}break;}
+    case 'rsvp-remind':{const c=rsvpCounts(ds.k,ds.id,ds.t),gids=new Set();c.q.forEach(p=>{if(p.guardian)gids.add(p.guardian);(S.coGuard||[]).filter(x=>x.player_id===p.id).forEach(x=>gids.add(x.guardian_id))});
+      if(!gids.size){toast('No families to remind.');break}if(!confirm(`Send a phone alert to ${gids.size} famil${gids.size===1?'y':'ies'} who haven\u2019t answered?`))break;
+      try{chk(await sb.from('push_outbox').insert({user_ids:[...gids],title:'Are you coming?',body:`${ds.l}. Tap to answer Going or Not going.`,url:'/?rsvp=1'}));toast(`Reminder sent to ${gids.size} famil${gids.size===1?'y':'ies'}. Families with phone alerts on will get it.`)}catch(x){toast('Could not send. '+friendly(x))}break;}
+    case 'season-new':{const t=canEdit(ui.team)?ui.team:((S.teams.find(x=>canEdit(x.id))||{}).id);if(!t)break;ui.season={team:t,from:today(),to:addDays(today(),84),rows:[{dow:2,time:'5:30 PM',loc:''},{dow:4,time:'5:30 PM',loc:''}],skip:[]};render();window.scrollTo(0,0);break;}
+    case 'season-cancel':ui.season=null;render();break;
+    case 'season-addday':seasonSync();ui.season.rows.push({dow:6,time:'9:00 AM',loc:''});tryKeep();break;
+    case 'season-rm':seasonSync();ui.season.rows.splice(+ds.v,1);tryKeep();break;
+    case 'season-skip':{seasonSync();const s=ui.season.skip,i=s.indexOf(ds.v);if(i>=0)s.splice(i,1);else s.push(ds.v);tryKeep();break;}
+    case 'season-save':{seasonSync();const f=ui.season;if(!f||!canEdit(f.team))return err('Pick a team you\u2019re assigned to.');const have=new Set(S.practices.filter(p=>p.team===f.team).map(p=>p.day));
+      const L=seasonDates(f).filter(x=>!f.skip.includes(x.day)&&!have.has(x.day));if(!L.length)return err('No dates to add.');if(busy)return;busy=true;
+      try{const rows=L.map(x=>({team_id:f.team,day:x.day,starts:x.starts||null,location:x.location||null,items:[],created_by:S.session.uid,updated_by:S.session.uid}));const out=[];
+        for(let i=0;i<rows.length;i+=100){const r=await sb.from('practices').insert(rows.slice(i,i+100)).select();if(r.error&&/starts|location/.test(r.error.message||''))throw new Error('Run database step 35 first so practices can have a time and place.');out.push(...chk(r))}
+        S.practices=[...out.map(mapPractice),...S.practices];ui.team=f.team;ui.pAll=false;ui.season=null;render();window.scrollTo(0,0);toast(`${out.length} practices added for ${team(f.team).name}`)}catch(x){err(friendly(x))}finally{busy=false}break;}
+    case 'gname-save':{const nm=cleanParentName(val('gn-first'),val('gn-last'));if(!nm){toast('Add your first name.');break}
+      try{chk(await sb.from('guardians').update({display_name:nm}).eq('id',S.session.uid));S.guardian.display_name=nm;render();toast('Thanks, '+nm.split(' ')[0]+'!')}catch(x){toast(/display_name/.test(x.message||'')?'One more database step is needed first. Your club admin will finish it soon.':'Could not save. '+friendly(x))}break;}
+    case 'inv-add':{try{const em=await sendInvite(ds.id,'ap-'+ds.id);if(!em){toast('Add their email.');break}await loadParents();tryKeep();toast(`Done. When ${em} signs in to TekLab they\u2019ll be linked.`)}catch(x){toast(x.message||'Could not add them.')}break;}
+    case 'inv-del':{if(!confirm('Cancel this invite?'))break;try{chk(await sb.from('guardian_invites').delete().match({player_id:ds.id,email:ds.v}));await loadParents();tryKeep()}catch(x){toast('Could not cancel. '+friendly(x))}break;}
+    case 'kidphoto-del':{if(!confirm('Remove this photo?'))break;try{await setKidPhoto(ds.id,null);toast('Photo removed')}catch(x){toast('Could not remove it. '+friendly(x))}break;}
     case 'chat-open':await chatOpenThread(ds.v);break;
     case 'chat-team':ui.view='chat';ui.chatTeam=ds.v;ui.chatTh=null;ui.more=false;render();window.scrollTo(0,0);break;
     case 'chat-back':ui.chatTeam=null;ui.chatTh=null;render();window.scrollTo(0,0);break;
@@ -5747,7 +5990,10 @@ async function act(a,ds){
 
     /* guardian */
     case 'consent':{if(!document.getElementById('consent')?.checked)return err('Please tick the box to agree before continuing.');
-      S.guardian=chk(await sb.from('guardians').insert({id:S.session.uid,consent_at:new Date().toISOString()}).select().single());render();break;}
+      {const inv=(S.invites||[])[0],nm=cleanParentName(val('cs-pfirst'),val('cs-plast'))||(inv&&inv.display_name)||'';if(!nm)return err('Please add your first name so coaches know who you are.');
+       const row={id:S.session.uid,consent_at:new Date().toISOString(),display_name:nm};let r=await sb.from('guardians').insert(row).select().single();
+       if(r.error&&/display_name/.test(r.error.message||'')){delete row.display_name;r=await sb.from('guardians').insert(row).select().single()}S.guardian=chk(r);
+       try{await sb.rpc('claim_invites')}catch(e){}await loadFamily();try{await chatLoad()}catch(e){}ui.view='today';render();if(S.children.length)toast('You\u2019re linked to '+S.children.map(c=>c.name).join(' and '));break;}}
     case 'ch-pick':{const hid=document.getElementById('ch-roster'),on=hid.value!==ds.id;hid.value=on?ds.id:'';
       document.querySelectorAll('[data-act="ch-pick"]').forEach(b=>b.setAttribute('aria-pressed',String(on&&b.dataset.id===ds.id)));
       const n=document.getElementById('ch-name');if(n)n.value=on?ds.name:'';break;}
@@ -5756,9 +6002,10 @@ async function act(a,ds){
       if(!t)return err('Choose a team.');if(!name)return err('Tap your child\u2019s name, or enter first name and last initial, like Mateo R.');
       if(busy)return;busy=true;
       try{const row={guardian_id:S.session.uid,team_id:t,requested_team_id:t,display_name:name};if(picked)row.roster_id=rid;
-        const {error}=await sb.from('players').insert(row);
+        const {data:newP,error}=await sb.from('players').insert(row).select().single();
         if(error){if(/duplicate|unique/i.test(error.message||''))return err(name+' has already been picked by another family. Ask your coach to check.');throw error}clearJoin();
-        await loadFamily();const n=S.children.at(-1);if(n)ui.child=n.id;ui.view='today';render();toast(name+' added. Waiting for coach approval.')}finally{busy=false}break;}
+        let invited=null;try{invited=await sendInvite(newP.id,'ch')}catch(x){toast(x.message||'Could not add the second parent. You can add them later on the Family tab.')}
+        await loadFamily();const n=S.children.find(c=>c.id===newP.id)||S.children.at(-1);if(n)ui.child=n.id;ui.view='today';render();toast(name+' added. Waiting for coach approval.'+(invited?' We\u2019ll link '+invited+' when they sign in.':''))}finally{busy=false}break;}
     case 'child':ui.child=ds.v;await loadBoard();render();break;
     case 'child-remove':{const c=S.children.find(c=>c.id===ds.id);if(!c||!confirm(`Remove ${c.name}? This deletes their training history and can\u2019t be undone.`))return;
       chk(await sb.from('players').delete().eq('id',c.id));if(ui.child===c.id)ui.child=null;await loadFamily();render();toast(c.name+' removed');break;}
