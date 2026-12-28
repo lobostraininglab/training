@@ -9,9 +9,9 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F4F2">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080808">
 <meta name="description" content="Training, tryouts and game day for Bayou City Lobos.">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-2.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-2.png?v=3">
-<link rel="apple-touch-icon" href="/apple-touch-icon-2.png?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-3.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-3.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-3.png">
 <link rel="manifest" href="/manifest.webmanifest?v=3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TekLab">
@@ -750,6 +750,17 @@ html,body{overscroll-behavior-y:contain}
 .ctag{background:var(--gold);color:#0A0A0A}
 .wact.go,.wday.now,.wseg button[aria-pressed="true"],.wsizes button[aria-pressed="true"]{color:#0A0A0A}
 .wordmark{display:inline-flex;flex-direction:column;align-items:center}
+
+/* tournaments r79 */
+details.tteam{padding:0}details.tteam>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:10px 12px}details.tteam>summary::-webkit-details-marker{display:none}
+details.tteam>summary::after{content:'\25BE';margin-left:auto;color:var(--muted);transition:transform .15s}details.tteam:not([open])>summary::after{transform:rotate(-90deg)}
+details.tteam .tbody{padding:0 12px 12px}
+.tcolors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tcol{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;position:relative}
+.tcol[aria-pressed="true"]{outline:3px solid var(--acc);outline-offset:2px}.tcustom{display:grid;place-items:center;overflow:hidden;background-image:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)!important}.tcustom input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.bracket{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px;align-items:center}.bcol{display:flex;flex-direction:column;gap:10px;justify-content:space-around;min-width:150px;flex:0 0 auto}
+.bct{margin:0;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand)}
+.bx{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}.bx.tbd{border-style:dashed}.bxr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;font-size:.88rem}
+.bxr+.bxr{border-top:1px solid var(--line)}.bxr b{min-width:16px;text-align:right}.bxr.win{background:rgba(200,212,0,.22);font-weight:700}
 </style>
 </head>
 <body>
@@ -3125,7 +3136,7 @@ function inviteMailto(i){return 'mailto:'+i.email+'?subject='+encodeURIComponent
 const mapCamp=r=>({id:r.id,name:r.name,kind:r.kind||'camp',start:r.start_day,end:r.end_day||r.start_day,starts:r.starts||'',ends:r.ends||'',location:r.location||'',address:r.address||'',amin:r.age_min==null?null:+r.age_min,amax:r.age_max==null?null:+r.age_max,gender:r.gender||'All',cap:r.capacity==null?null:+r.capacity,notes:r.notes||'',open:r.open!==false});
 const mapCamper=r=>({id:r.id,camp:r.camp_id,name:r.name,age:r.age_group||'',gender:r.gender||'',dob:r.birth_date||'',parent:r.parent_name||'',email:r.parent_email||'',phone:r.parent_phone||'',notes:r.notes||'',source:r.source||'coach',group:r.group_id||null,days:Array.isArray(r.days)?r.days:[],bib:r.bib==null?null:+r.bib,created:r.created_at||''});
 const mapCGroup=r=>({id:r.id,camp:r.camp_id,name:r.name,coach:r.coach||'',sort:r.sort||0});
-const mapTour=r=>({id:r.id,camp:r.camp_id,name:r.name,format:r.format||'rr_final',day:r.day||''});
+const mapTour=r=>({id:r.id,camp:r.camp_id,name:r.name,format:r.format||'rr_final',day:r.day||'',third:!!r.third_place});
 const mapTTeam=r=>({id:r.id,tour:r.tourney_id,name:r.name,color:r.color||'',players:Array.isArray(r.players)?r.players:[],sort:r.sort||0});
 const mapTGame=r=>({id:r.id,tour:r.tourney_id,stage:r.stage||'group',round:r.round||1,slot:r.slot||0,home:r.home||null,away:r.away||null,hs:r.home_score==null?null:+r.home_score,as:r.away_score==null?null:+r.away_score,winner:r.winner||null});
 async function campLoad(){S.campReady=false;S.camps=[];S.campers=[];S.cgroups=[];S.ctours=[];S.cteams=[];S.cgames=[];
@@ -3198,7 +3209,7 @@ const campHit=p=>{const q=String(ui.campQ||'').trim().toLowerCase().replace(/^#/
 function camperRow(p,c,d,opt){const here=p.days.includes(d),g=cgroupName(p.group),nN=notesFor('c',p.id).length;
   return `<div class="tryhit ${here?'here':''}"><span><button class="tryname" data-act="camper-open" data-id="${p.id}">${esc(p.name)}</button> <span class="small muted">${[opt&&opt.noAge?'':esc(p.age+(p.gender?' '+p.gender:'')),opt&&opt.noGroup?'':esc(g),nN?'\u{1F4DD} '+nN:'',p.source==='parent'&&opt&&opt.src?'Signed up online':''].filter(Boolean).join(' \u00B7 ')}</span></span>
     <span class="tryhitb">${opt&&opt.check?campArrBtn(p,d):`<span class="small muted">${p.days.length?p.days.length+' day'+(p.days.length===1?'':'s'):'Not yet'}</span>`}</span></div>`}
-function campArrBtn(p,d){const on=p.days.includes(d);return `<span class="arrw">${on?(p.bib!=null?`<button class="bib" data-act="cbib" data-id="${p.id}" aria-label="Pinnie number ${p.bib}">#${p.bib}</button>`:`<button class="bib add" data-act="cbib" data-id="${p.id}" aria-label="Add a pinnie number">+ #</button>`):''}<button class="tryarr" data-act="camp-arr" data-id="${p.id}" data-v="${d}" aria-pressed="${on}">${on?'\u2705 Here':'Check in'}</button></span>`}
+function campArrBtn(p,d){const on=p.days.includes(d);return `<span class="arrw"><button class="tryarr" data-act="camp-arr" data-id="${p.id}" data-v="${d}" aria-pressed="${on}">${on?'\u2705 Here':'Check in'}</button></span>`}
 function campGroupsOfList(c,L,row){const gs=cgroupsOf(c.id);const by=a=>[...a].sort((p,q)=>p.name.localeCompare(q.name));
   if(gs.length){const parts=gs.map(g=>[g.name+(g.coach?' \u00B7 '+g.coach:''),L.filter(p=>p.group===g.id)]);const none=L.filter(p=>!p.group||!gs.some(g=>g.id===p.group));if(none.length)parts.push(['No group yet',none]);
     return parts.filter(x=>x[1].length).map(([k,a])=>`<div class="sgrp"><div class="sghead" style="cursor:default"><span><strong>${esc(k)}</strong> (${a.length})</span></div>${by(a).map(row).join('')}</div>`).join('')}
@@ -3251,17 +3262,12 @@ const toursOf=cid=>(S.ctours||[]).filter(t=>t.camp===cid);
 const tteamsOf=tid=>(S.cteams||[]).filter(t=>t.tour===tid).sort((a,b)=>a.sort-b.sort);
 const tgamesOf=tid=>(S.cgames||[]).filter(g=>g.tour===tid).sort((a,b)=>(a.stage==='final')-(b.stage==='final')||a.round-b.round||a.slot-b.slot);
 const tteam=id=>(S.cteams||[]).find(t=>t.id===id);
-const FMT={rr_final:'Round robin, then a final',rr:'Round robin',ko:'Knockout bracket'};
 const gPlayed=g=>g.hs!=null&&g.as!=null;
 const gWinner=g=>g.winner||(gPlayed(g)?(g.hs>g.as?g.home:g.as>g.hs?g.away:null):null);
 function tStandings(tid){const T=tteamsOf(tid),R={};T.forEach(t=>R[t.id]={t,P:0,W:0,D:0,L:0,GF:0,GA:0,Pts:0});
   tgamesOf(tid).filter(g=>g.stage==='group'&&gPlayed(g)&&R[g.home]&&R[g.away]).forEach(g=>{const h=R[g.home],a=R[g.away];h.P++;a.P++;h.GF+=g.hs;h.GA+=g.as;a.GF+=g.as;a.GA+=g.hs;
     if(g.hs>g.as){h.W++;a.L++;h.Pts+=3}else if(g.hs<g.as){a.W++;h.L++;a.Pts+=3}else{h.D++;a.D++;h.Pts++;a.Pts++}});
   return Object.values(R).sort((x,y)=>y.Pts-x.Pts||(y.GF-y.GA)-(x.GF-x.GA)||y.GF-x.GF||x.t.sort-y.t.sort)}
-function tChamp(tr){const G=tgamesOf(tr.id);if(!G.length)return null;
-  if(tr.format==='rr'){const gg=G.filter(g=>g.stage==='group');return gg.length&&gg.every(gPlayed)?(tStandings(tr.id)[0]||{}).t:null}
-  if(tr.format==='rr_final'){const f=G.find(g=>g.stage==='final');return f&&gWinner(f)?tteam(gWinner(f)):null}
-  const mx=Math.max(...G.map(g=>g.round)),last=G.filter(g=>g.round===mx);return last.length===1&&gWinner(last[0])&&G.filter(g=>g.round===1).length>1?tteam(gWinner(last[0])):null}
 function tourneyTab(c){const T=toursOf(c.id),tr=ui.tour&&T.find(t=>t.id===ui.tour);if(tr)return tourView(c,tr);
   const f=ui.tourForm;
   return `${T.length?T.map(t=>{const ch=tChamp(t),n=tteamsOf(t.id).length;return `<button class="card campcard" data-act="tour-open" data-id="${t.id}"><strong class="campname">${esc(t.name)}</strong><span class="small muted">${esc(FMT[t.format])} \u00B7 ${n} team${n===1?'':'s'}${t.day?' \u00B7 '+dayTxt(t.day):''}</span>${ch?`<span class="small">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong></span>`:''}</button>`}).join(''):''}
@@ -3269,34 +3275,98 @@ function tourneyTab(c){const T=toursOf(c.id),tr=ui.tour&&T.find(t=>t.id===ui.tou
       <label>Format</label><div class="chips" role="group" aria-label="Format">${Object.entries(FMT).map(([v,l])=>`<button class="chip" data-act="tf-fmt" data-v="${v}" aria-pressed="${f.format===v}">${l}</button>`).join('')}</div>
       <div class="row wrapbtns"><span style="flex:1 1 120px"><label for="tf-n">Number of teams</label><select id="tf-n">${[2,3,4,5,6,7,8].map(n=>`<option ${+f.n===n?'selected':''}>${n}</option>`).join('')}</select></span>
       ${campDays(c).length>1?`<span style="flex:1 1 140px"><label for="tf-day">Day</label><select id="tf-day">${campDays(c).map(x=>`<option value="${x}" ${x===(f.day||campDay(c))?'selected':''}>${dayTxt(x)}</option>`).join('')}</select></span>`:''}</div>
-      <p class="small muted">Teams start as Red, Blue, Green and so on. You pick the players for each team next.</p><div class="row"><button class="btn" data-act="tour-save" data-id="${c.id}">Create tournament</button><button class="link" data-act="tour-cancel">Cancel</button></div></div>`
+      ${f.format!=='rr'?`<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="tf-third" ${f.third?'checked':''} style="width:auto"> Play a third place game (4+ teams)</label>`:''}
+      ${f.format==='rr_semi'&&+f.n<4?'<p class="small late">Semifinals need at least 4 teams.</p>':''}
+      <p class="small muted">Teams start as Red, Blue, Green and so on. You can change names and pinnie colors after.</p><div class="row"><button class="btn" data-act="tour-save" data-id="${c.id}">Create tournament</button><button class="link" data-act="tour-cancel">Cancel</button></div></div>`
     :`<button class="btn" data-act="tour-new">+ New tournament</button>`}
     ${!T.length&&!f?'<p class="small muted">Run a small tournament with the campers: pick the format, build the teams by hand, then enter scores as games finish.</p>':''}`}
-function tourView(c,tr){const T=tteamsOf(tr.id),G=tgamesOf(tr.id),ps=campersOf(c.id),d=tr.day||campDay(c),taken=new Set(T.flatMap(t=>t.players)),ch=tChamp(tr);
+const FMT={rr:'Round robin (league)',rr_final:'Round robin, then a final',rr_semi:'Round robin, then semifinals and a final',ko:'Knockout bracket'};
+const TPAL=[['Red','#D64545'],['Blue','#2F6FD6'],['Green','#2E8B57'],['Yellow','#E0B000'],['Orange','#E07A1F'],['Purple','#7A4BC8'],['Pink','#E85A9B'],['Black','#333333'],['White','#BFC6D0'],['Gray','#8A8F98'],['Light blue','#5BB6E8'],['Navy','#1F3A6B'],['Teal','#1A9E9E'],['Maroon','#8B1E3F'],['Lime','#A6C800']];
+const tKO=tid=>tgamesOf(tid).filter(g=>g.stage==='ko');
+const gLoser=g=>{const w=gWinner(g);return w&&g.home&&g.away?(w===g.home?g.away:g.home):null};
+const tFam=f=>f==='ko'?'ko':'rr';
+function tChamp(tr){const G=tgamesOf(tr.id);if(!G.length)return null;
+  if(tr.format==='rr'){const gg=G.filter(g=>g.stage==='group');return gg.length&&gg.every(gPlayed)?(tStandings(tr.id)[0]||{}).t:null}
+  if(tr.format==='rr_final'||tr.format==='rr_semi'){const f=G.find(g=>g.stage==='final');return f&&gWinner(f)?tteam(gWinner(f)):null}
+  const K=tKO(tr.id);if(!K.length)return null;const mx=Math.max(...K.map(g=>g.round)),last=K.filter(g=>g.round===mx);return last.length===1&&gWinner(last[0])&&K.filter(g=>g.round===1).length>1?tteam(gWinner(last[0])):null}
+function tThird(tr){const g=tgamesOf(tr.id).find(x=>x.stage==='third');return g&&gWinner(g)?tteam(gWinner(g)):null}
+/* make sure a playoff game exists with these two teams (only changes it if it hasn't been played) */
+async function tEnsure(tid,stage,slot,home,away){const g=tgamesOf(tid).find(x=>x.stage===stage&&x.slot===slot);const round={semi:90,final:99,third:98}[stage]||1;
+  if(!g){await tInsertGames([{tourney_id:tid,stage,round,slot,home,away}]);return}
+  if(!gPlayed(g)&&(g.home!==home||g.away!==away)){chk(await sb.from('camp_tgames').update({home,away,winner:null}).eq('id',g.id));g.home=home;g.away=away;g.winner=null}}
+async function tAdvance(tid){const tr=(S.ctours||[]).find(t=>t.id===tid);if(!tr)return;
+  if(tFam(tr.format)==='rr'){if(tr.format==='rr')return;const G=tgamesOf(tid),gr=G.filter(g=>g.stage==='group');if(!gr.length||!gr.every(gPlayed))return;const st=tStandings(tid).map(r=>r.t.id);
+    if(tr.format==='rr_final'){if(st.length<2)return;await tEnsure(tid,'final',0,st[0],st[1]);if(tr.third&&st.length>=4)await tEnsure(tid,'third',0,st[2],st[3]);return}
+    if(st.length<4){if(st.length>=2)await tEnsure(tid,'final',0,st[0],st[1]);return}
+    await tEnsure(tid,'semi',0,st[0],st[3]);await tEnsure(tid,'semi',1,st[1],st[2]);
+    const S2=tgamesOf(tid).filter(g=>g.stage==='semi').sort((a,b)=>a.slot-b.slot);if(S2.length<2||!gWinner(S2[0])||!gWinner(S2[1]))return;
+    await tEnsure(tid,'final',0,gWinner(S2[0]),gWinner(S2[1]));if(tr.third)await tEnsure(tid,'third',0,gLoser(S2[0]),gLoser(S2[1]));return}
+  for(let guard=0;guard<6;guard++){const G=tKO(tid),mx=Math.max(...G.map(g=>g.round));const rg=G.filter(g=>g.round===mx).sort((a,b)=>a.slot-b.slot);if(rg.length<2)break;const rows=[];let ok=true;
+    for(let k=0;k<rg.length;k+=2){const a=rg[k],b=rg[k+1];if(!b){rows.push({tourney_id:tid,stage:'ko',round:mx+1,slot:k/2,home:gWinner(a),away:null,winner:gWinner(a)});continue}
+      if(!gWinner(a)||!gWinner(b)){ok=false;break}rows.push({tourney_id:tid,stage:'ko',round:mx+1,slot:k/2,home:gWinner(a),away:gWinner(b)})}
+    if(!ok||rows.some(r=>!r.home))break;await tInsertGames(rows)}
+  if(tr.third){const K=tKO(tid),mx=Math.max(...K.map(g=>g.round)),fin=K.filter(g=>g.round===mx),semis=K.filter(g=>g.round===mx-1).sort((a,b)=>a.slot-b.slot);
+    if(fin.length===1&&semis.length===2&&semis.every(g=>g.home&&g.away&&gWinner(g)))await tEnsure(tid,'third',0,gLoser(semis[0]),gLoser(semis[1]))}}
+async function tKoReset(g){if(g.stage!=='ko'&&g.stage!=='semi')return;
+  const later=S.cgames.filter(x=>x.tour===g.tour&&!gPlayed(x)&&(g.stage==='ko'?(x.stage==='ko'&&x.round>g.round)||x.stage==='third':(x.stage==='final'||x.stage==='third')));if(!later.length)return;
+  chk(await sb.from('camp_tgames').delete().in('id',later.map(x=>x.id)));S.cgames=S.cgames.filter(x=>!later.includes(x))}
+/* clear the playoff games (keeps the league games and their scores) */
+async function tClearPlayoffs(tid){const P=tgamesOf(tid).filter(g=>g.stage!=='group');if(!P.length)return;chk(await sb.from('camp_tgames').delete().in('id',P.map(g=>g.id)));S.cgames=S.cgames.filter(g=>!P.includes(g))}
+
+function tourView(c,tr){const T=tteamsOf(tr.id),G=tgamesOf(tr.id),ps=campersOf(c.id),d=tr.day||campDay(c),taken=new Set(T.flatMap(t=>t.players)),ch=tChamp(tr),th=tThird(tr);
   const pname=id=>{const p=ps.find(x=>x.id===id);return p?p.name:'(removed)'};
   const free=ps.filter(p=>!taken.has(p.id)).sort((a,b)=>ageN(a.age)-ageN(b.age)||a.name.localeCompare(b.name)),fHere=free.filter(p=>p.days.includes(d)),fOther=free.filter(p=>!p.days.includes(d));
-  const teamCard=t=>`<div class="tteam" style="border-left:6px solid ${esc(t.color||'#999')}"><div class="row between"><input class="tname" data-tteamname="${t.id}" value="${esc(t.name)}" aria-label="Team name"><button class="link danger small" data-act="tteam-del" data-id="${t.id}">Remove team</button></div>
-    <div class="tplayers">${t.players.map(id=>`<span class="tchip">${esc(pname(id))}<button data-act="tteam-rm" data-id="${t.id}" data-v="${id}" aria-label="Take ${esc(pname(id))} off ${esc(t.name)}">\u00D7</button></span>`).join('')||'<span class="small muted">No players yet</span>'}</div>
-    ${free.length?`<select class="movesel" data-tteamadd="${t.id}" aria-label="Add a player to ${esc(t.name)}"><option value="">+ Add a player\u2026</option>${fHere.length?`<optgroup label="Checked in ${d===todayISO()?'today':dayTxt(d)}">${fHere.map(p=>`<option value="${p.id}">${esc(p.name)} \u00B7 ${esc(p.age)}</option>`).join('')}</optgroup>`:''}${fOther.length?`<optgroup label="Other campers">${fOther.map(p=>`<option value="${p.id}">${esc(p.name)} \u00B7 ${esc(p.age)}</option>`).join('')}</optgroup>`:''}</select>`:''}
-    <span class="small muted">${t.players.length} player${t.players.length===1?'':'s'}</span></div>`;
   const nm=id=>{const t=tteam(id);return t?`<span class="tdot" style="background:${esc(t.color||'#999')}"></span>${esc(t.name)}`:'<span class="muted">TBD</span>'};
-  const gameRow=g=>{const bye=!g.away||!g.home;if(bye)return `<div class="tgame"><span>${nm(g.home||g.away)} <span class="small muted">gets a bye</span></span></div>`;
+  ui.tOpen=ui.tOpen||{};
+  const teamCard=t=>{const open=ui.tOpen[t.id]!=null?ui.tOpen[t.id]:!G.length;
+    return `<details class="tteam" data-tteam="${t.id}" style="border-left:6px solid ${esc(t.color||'#999')}" ${open?'open':''}><summary><span class="tdot" style="background:${esc(t.color||'#999')}"></span><strong>${esc(t.name)}</strong><span class="small muted">${t.players.length} player${t.players.length===1?'':'s'}</span></summary>
+    <div class="tbody"><div class="row between"><input class="tname" data-tteamname="${t.id}" value="${esc(t.name)}" aria-label="Team name"><button class="link danger small" data-act="tteam-del" data-id="${t.id}">Remove team</button></div>
+    <div class="tcolors" role="group" aria-label="Pinnie color for ${esc(t.name)}">${TPAL.map(([n,col])=>`<button class="tcol" data-act="tteam-color" data-id="${t.id}" data-v="${col}" data-n="${esc(n)}" style="background:${col}" aria-label="${esc(n)}" aria-pressed="${(t.color||'').toLowerCase()===col.toLowerCase()}"></button>`).join('')}<label class="tcol tcustom" aria-label="Pick any color" style="background:${esc(t.color||'#999')}"><input type="color" data-tteamcolor="${t.id}" value="${esc(/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#999999')}"></label></div>
+    <div class="tplayers">${t.players.map(id=>`<span class="tchip">${esc(pname(id))}<button data-act="tteam-rm" data-id="${t.id}" data-v="${id}" aria-label="Take ${esc(pname(id))} off ${esc(t.name)}">\u00D7</button></span>`).join('')||'<span class="small muted">No players yet</span>'}</div>
+    ${free.length?`<select class="movesel" data-tteamadd="${t.id}" aria-label="Add a player to ${esc(t.name)}"><option value="">+ Add a player\u2026</option>${fHere.length?`<optgroup label="Checked in ${d===todayISO()?'today':dayTxt(d)}">${fHere.map(p=>`<option value="${p.id}">${esc(p.name)} \u00B7 ${esc(p.age)}</option>`).join('')}</optgroup>`:''}${fOther.length?`<optgroup label="Other campers">${fOther.map(p=>`<option value="${p.id}">${esc(p.name)} \u00B7 ${esc(p.age)}</option>`).join('')}</optgroup>`:''}</select>`:''}</div></details>`};
+  const gameRow=(g,label)=>{const bye=!g.away||!g.home;if(bye)return `<div class="tgame"><span>${nm(g.home||g.away)} <span class="small muted">gets a bye</span></span></div>`;
     const tie=gPlayed(g)&&g.hs===g.as&&g.stage!=='group';
-    return `<div class="tgame ${gPlayed(g)?'done':''}"><span class="tg-t">${nm(g.home)}</span><input id="gs-h-${g.id}" class="tscore" type="text" inputmode="numeric" pattern="[0-9]*" value="${g.hs??''}" aria-label="Score"><span>\u2013</span><input id="gs-a-${g.id}" class="tscore" type="text" inputmode="numeric" pattern="[0-9]*" value="${g.as??''}" aria-label="Score"><span class="tg-t">${nm(g.away)}</span>
+    return `${label?`<p class="tglabel">${label}</p>`:''}<div class="tgame ${gPlayed(g)?'done':''}"><span class="tg-t">${nm(g.home)}</span><input id="gs-h-${g.id}" class="tscore" type="text" inputmode="numeric" pattern="[0-9]*" value="${g.hs??''}" aria-label="Score"><span>\u2013</span><input id="gs-a-${g.id}" class="tscore" type="text" inputmode="numeric" pattern="[0-9]*" value="${g.as??''}" aria-label="Score"><span class="tg-t">${nm(g.away)}</span>
       <button class="btn small ${gPlayed(g)?'ghost':''}" data-act="tgame-save" data-id="${g.id}">${gPlayed(g)?'Update':'Save'}</button>${tie||(g.stage!=='group'&&gPlayed(g)&&g.winner)?`<select class="movesel" data-kowin="${g.id}" aria-label="Who goes through"><option value="">Tied: who wins on penalties?</option>${[g.home,g.away].map(id=>`<option value="${id}" ${g.winner===id?'selected':''}>${esc((tteam(id)||{}).name||'')}</option>`).join('')}</select>`:''}</div>`};
+  /* bracket boxes */
+  const box=(g,ph)=>{if(!g)return `<div class="bx tbd">${(ph||['TBD','TBD']).map(x=>`<div class="bxr"><span class="muted">${esc(x)}</span><b></b></div>`).join('')}</div>`;
+    const w=gWinner(g);return `<div class="bx ${gPlayed(g)?'done':''}">${[['home','hs'],['away','as']].map(([k,s])=>`<div class="bxr ${w&&w===g[k]?'win':''}"><span>${g[k]?nm(g[k]):'<span class="muted">Bye</span>'}</span><b>${g[s]??''}</b></div>`).join('')}</div>`};
+  const col=(title,inner)=>`<div class="bcol"><p class="bct">${title}</p>${inner}</div>`;
+  const P=G.filter(g=>g.stage!=='group'),gs=(st,sl)=>P.find(g=>g.stage===st&&g.slot===sl);
+  let bracket='';
+  if(tr.format==='ko'){const K=tKO(tr.id),N=Math.pow(2,Math.ceil(Math.log2(Math.max(2,T.length)))),R=Math.round(Math.log2(N));const lbl=r=>{const left=N/Math.pow(2,r-1);return left===2?'Final':left===4?'Semifinals':left===8?'Quarterfinals':'Round '+r};
+    let cols='';for(let r=1;r<=R;r++){const n=N/Math.pow(2,r);let inner='';for(let s=0;s<n;s++)inner+=box(K.find(g=>g.round===r&&g.slot===s));cols+=col(lbl(r),inner)}
+    if(tr.third&&T.length>=4)cols+=col('\u{1F949} Third place',box(gs('third',0),['Semi loser','Semi loser']));bracket=G.length?`<div class="bracket">${cols}</div>`:''}
+  else if(tr.format==='rr_semi'){bracket=`<div class="bracket">${col('Semifinals',box(gs('semi',0),['1st','4th'])+box(gs('semi',1),['2nd','3rd']))}${col('\u{1F3C6} Final',box(gs('final',0),['Winner','Winner']))}${tr.third?col('\u{1F949} Third place',box(gs('third',0),['Loser','Loser'])):''}</div>`}
+  else if(tr.format==='rr_final'){bracket=`<div class="bracket">${col('\u{1F3C6} Final',box(gs('final',0),['1st','2nd']))}${tr.third&&T.length>=4?col('\u{1F949} Third place',box(gs('third',0),['3rd','4th'])):''}</div>`}
+  const table=tFam(tr.format)==='rr'&&G.length?`<table class="tstand"><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${tStandings(tr.id).map((r,i)=>`<tr><td>${i+1}</td><td>${nm(r.t.id)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF}</td><td>${r.GA}</td><td>${r.GF-r.GA}</td><td><strong>${r.Pts}</strong></td></tr>`).join('')}</tbody></table><p class="small muted" style="margin:6px 0 0">Win 3, draw 1. Ties broken by goal difference, then goals scored.</p>`:'';
+  /* score entry */
   let games='';
-  if(G.length){if(tr.format==='ko'){const mx=Math.max(...G.map(g=>g.round));const left=n=>n===1?'Final':n===2?'Semifinals':n<=4?'Quarterfinals':'Round';
-      for(let r=1;r<=mx;r++){const rg=G.filter(g=>g.round===r);const remain=Math.pow(2,Math.ceil(Math.log2(Math.max(2,T.length))))/Math.pow(2,r-1);games+=`<h4 style="margin:12px 0 4px">${left(remain/2)}${left(remain/2)==='Round'?' '+r:''}</h4>${rg.map(gameRow).join('')}`}}
-    else{const gr=G.filter(g=>g.stage==='group');const rounds=[...new Set(gr.map(g=>g.round))];games=rounds.map(r=>`<h4 style="margin:12px 0 4px">Round ${r}</h4>${gr.filter(g=>g.round===r).map(gameRow).join('')}`).join('');
-      const f=G.find(g=>g.stage==='final');if(tr.format==='rr_final')games+=`<h4 style="margin:14px 0 4px">\u{1F3C6} Final</h4>${f?gameRow(f):'<p class="small muted">The final (1st vs 2nd) appears when every round-robin game has a score.</p>'}`}}
-  const table=tr.format!=='ko'&&G.length?`<div class="card"><h3 style="margin-top:0">Standings</h3><table class="tstand"><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${tStandings(tr.id).map((r,i)=>`<tr><td>${i+1}</td><td>${nm(r.t.id)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF}</td><td>${r.GA}</td><td>${r.GF-r.GA}</td><td><strong>${r.Pts}</strong></td></tr>`).join('')}</tbody></table><p class="small muted" style="margin:6px 0 0">Win 3, draw 1. Ties broken by goal difference, then goals scored.</p></div>`:'';
+  if(G.length){if(tr.format==='ko'){const K=tKO(tr.id),N=Math.pow(2,Math.ceil(Math.log2(Math.max(2,T.length)))),mx=Math.max(...K.map(g=>g.round));const lbl=r=>{const left=N/Math.pow(2,r-1);return left===2?'\u{1F3C6} Final':left===4?'Semifinals':left===8?'Quarterfinals':'Round '+r};
+      for(let r=1;r<=mx;r++)games+=`<h4 style="margin:12px 0 4px">${lbl(r)}</h4>${K.filter(g=>g.round===r).sort((a,b)=>a.slot-b.slot).map(g=>gameRow(g)).join('')}`}
+    else{const gr=G.filter(g=>g.stage==='group');const rounds=[...new Set(gr.map(g=>g.round))].sort((a,b)=>a-b);games=rounds.map(r=>`<h4 style="margin:12px 0 4px">Round ${r}</h4>${gr.filter(g=>g.round===r).map(g=>gameRow(g)).join('')}`).join('');
+      const semis=P.filter(g=>g.stage==='semi').sort((a,b)=>a.slot-b.slot);if(semis.length)games+=`<h4 style="margin:14px 0 4px">Semifinals</h4>${semis.map(g=>gameRow(g)).join('')}`;
+      if(tr.format!=='rr'&&!P.length)games+=`<p class="small muted">${tr.format==='rr_semi'&&T.length>=4?'The semifinals (1st v 4th, 2nd v 3rd)':'The final (1st v 2nd)'} appear when every league game has a score.</p>`}
+    const fin=gs('final',0),thd=gs('third',0);if(thd)games+=`<h4 style="margin:14px 0 4px">\u{1F949} Third place</h4>${gameRow(thd)}`;if(fin)games+=`<h4 style="margin:14px 0 4px">\u{1F3C6} Final</h4>${gameRow(fin)}`}
+  const e=ui.tourEdit&&ui.tourEdit.id===tr.id?ui.tourEdit:null;
+  const editCard=e?`<div class="card"><h3 style="margin-top:0">Edit tournament</h3><label for="te-name">Name</label><input id="te-name" value="${esc(e.name)}">
+      ${campDays(c).length>1?`<label for="te-day">Day</label><select id="te-day">${campDays(c).map(x=>`<option value="${x}" ${x===e.day?'selected':''}>${dayTxt(x)}</option>`).join('')}</select>`:''}
+      <label>Format</label><div class="chips" role="group" aria-label="Format">${Object.entries(FMT).map(([v,l])=>`<button class="chip" data-act="te-fmt" data-v="${v}" aria-pressed="${e.format===v}">${l}</button>`).join('')}</div>
+      ${e.format!=='rr'?`<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="te-third" ${e.third?'checked':''} style="width:auto"> Play a third place game</label>`:''}
+      ${tFam(e.format)!==tFam(tr.format)&&G.length?'<p class="small late">Switching between knockout and round robin remakes the schedule and clears every score.</p>':e.format!==tr.format||e.third!==tr.third?'<p class="small muted">League scores stay. Playoff games (semifinals, final, third place) are rebuilt for the new format.</p>':''}
+      ${e.format==='rr_semi'&&T.length<4?'<p class="small late">Semifinals need at least 4 teams.</p>':''}
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="te-save" data-id="${tr.id}">Save changes</button><button class="link" data-act="te-cancel">Cancel</button></div></div>`:'';
   return `<button class="link" data-act="tour-back">\u2190 Tournaments</button>
-    <div class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(tr.name)}</h2><p class="small muted" style="margin:2px 0 0">${esc(FMT[tr.format])}${tr.day?' \u00B7 '+dayTxt(tr.day):''}</p></div><button class="link danger small" data-act="tour-del" data-id="${tr.id}">Delete</button></div>
-    ${ch?`<p class="tchamp">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong></p>`:''}</div>
-    <div class="card"><h3 style="margin-top:0">Teams</h3>${T.map(teamCard).join('')}
+    <div class="card"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(tr.name)}</h2><p class="small muted" style="margin:2px 0 0">${esc(FMT[tr.format]||'')}${tr.third?' \u00B7 third place game':''}${tr.day?' \u00B7 '+dayTxt(tr.day):''}</p></div>
+      <span class="row" style="gap:10px">${e?'':`<button class="link small" data-act="te-open" data-id="${tr.id}">\u270F\uFE0F Edit</button>`}<button class="link danger small" data-act="tour-del" data-id="${tr.id}">Delete</button></span></div>
+    ${ch?`<p class="tchamp">\u{1F3C6} Champion: <strong>${esc(ch.name)}</strong>${th?` <span class="small">\u00B7 \u{1F949} Third: <strong>${esc(th.name)}</strong></span>`:''}</p>`:''}</div>
+    ${editCard}
+    ${G.length?`<div class="card"><h3 style="margin-top:0">${tFam(tr.format)==='rr'?(tr.format==='rr'?'Standings':'Standings and bracket'):'Bracket'}</h3>${table}${bracket?`<div style="margin-top:${table?'14px':'0'}">${bracket}</div>`:''}</div>
+      <div class="card"><h3 style="margin-top:0">Scores</h3>${games}</div>`:''}
+    <div class="card"><div class="row between"><h3 style="margin:0">Teams</h3>${T.length?`<span class="row" style="gap:10px"><button class="link small" data-act="tteam-fold" data-id="${tr.id}" data-v="1">Open all</button><button class="link small" data-act="tteam-fold" data-id="${tr.id}" data-v="0">Close all</button></span>`:''}</div>${T.map(teamCard).join('')}
       <div class="row wrapbtns" style="margin-top:8px">${T.length<8?`<button class="btn small ghost" data-act="tteam-add" data-id="${tr.id}">+ Add a team</button>`:''}<button class="btn small" data-act="tour-make" data-id="${tr.id}" ${T.length<2?'disabled':''}>${G.length?'Remake schedule':'Make the schedule'}</button></div>
-      ${G.length?'<p class="small muted" style="margin:6px 0 0">Changing players doesn\u2019t touch the schedule. Remake it only if you add or remove a team; it clears the scores.</p>':''}</div>
-    ${G.length?`<div class="card"><h3 style="margin-top:0">Games</h3>${games}</div>${table}`:''}`}
+      ${G.length?'<p class="small muted" style="margin:6px 0 0">Changing players doesn\u2019t touch the schedule. Remake it only if you add or remove a team; it clears the scores.</p>':''}</div>`}
+
 function rrRounds(ids){const t=[...ids];if(t.length%2)t.push(null);const n=t.length,R=[];for(let r=0;r<n-1;r++){const pr=[];for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];if(a&&b)pr.push(r%2?[b,a]:[a,b])}R.push(pr);t.splice(1,0,t.pop())}return R}
 function koOrder(P){let o=[0];while(o.length<P){const m=o.length*2;o=o.flatMap(x=>[x,m-1-x])}return o}
 async function tInsertGames(rows){if(!rows.length)return [];const saved=chk(await sb.from('camp_tgames').insert(rows).select());const g=(saved||[]).map(mapTGame);S.cgames.push(...g);return g}
@@ -3306,16 +3376,6 @@ async function tMake(tid){const tr=(S.ctours||[]).find(t=>t.id===tid),T=tteamsOf
       rows.push({tourney_id:tid,stage:'ko',round:1,slot:i/2,home:(a||b).id,away:a&&b?b.id:null,winner:a&&b?null:(a||b).id})}
     await tInsertGames(rows);await tAdvance(tid)}
   else{const rows=[];rrRounds(T.map(t=>t.id)).forEach((pr,r)=>pr.forEach((p,i)=>rows.push({tourney_id:tid,stage:'group',round:r+1,slot:i,home:p[0],away:p[1]})));await tInsertGames(rows)}}
-async function tAdvance(tid){const tr=(S.ctours||[]).find(t=>t.id===tid);if(!tr)return;
-  if(tr.format==='rr_final'){const G=tgamesOf(tid),gr=G.filter(g=>g.stage==='group');if(!gr.length||!gr.every(gPlayed))return;const st=tStandings(tid);if(st.length<2)return;
-    const f=G.find(g=>g.stage==='final');if(!f)await tInsertGames([{tourney_id:tid,stage:'final',round:99,slot:0,home:st[0].t.id,away:st[1].t.id}]);
-    else if(!gPlayed(f)&&(f.home!==st[0].t.id||f.away!==st[1].t.id)){chk(await sb.from('camp_tgames').update({home:st[0].t.id,away:st[1].t.id}).eq('id',f.id));f.home=st[0].t.id;f.away=st[1].t.id}return}
-  if(tr.format!=='ko')return;
-  for(let guard=0;guard<6;guard++){const G=tgamesOf(tid),mx=Math.max(...G.map(g=>g.round));const rg=G.filter(g=>g.round===mx).sort((a,b)=>a.slot-b.slot);if(rg.length<2)return;const rows=[];
-    for(let k=0;k<rg.length;k+=2){const a=rg[k],b=rg[k+1];if(!b){rows.push({tourney_id:tid,stage:'ko',round:mx+1,slot:k/2,home:gWinner(a),away:null,winner:gWinner(a)});continue}
-      if(!gWinner(a)||!gWinner(b))return;rows.push({tourney_id:tid,stage:'ko',round:mx+1,slot:k/2,home:gWinner(a),away:gWinner(b)})}
-    if(rows.some(r=>!r.home))return;await tInsertGames(rows)}}
-
 /* ----- parent sign-up page (?camp=<id>) ----- */
 const PUB_CAMP_ID=new URLSearchParams(location.search).get('camp');
 async function pubCampLoad(){ui.pc=ui.pc||{};try{const {data,error}=await sb.from('camps').select('*').order('start_day');S.pubCamps=error?null:(data||[]).map(mapCamp).filter(c=>c.open&&c.end>=todayISO())}catch(e){S.pubCamps=null}BOOT.state='ready';render()}
@@ -3351,9 +3411,9 @@ function campImpParse(rows){if(!rows.length)return {rows:[],miss:'The file looks
 function campFormSync(){const f=ui.campForm;if(!f)return;const g=id=>{const el=document.getElementById(id);return el?el.value.trim():undefined};
   [['name','cf-name'],['start','cf-start'],['end','cf-end'],['starts','cf-starts'],['ends','cf-ends'],['location','cf-loc'],['address','cf-addr'],['amin','cf-amin'],['amax','cf-amax'],['gender','cf-gender'],['cap','cf-cap'],['notes','cf-notes']].forEach(([k,id])=>{const v=g(id);if(v!==undefined)f[k]=v});
   const o=document.getElementById('cf-open');if(o)f.open=o.checked}
-function tourFormSync(){const f=ui.tourForm;if(!f)return;const n=document.getElementById('tf-name');if(n)f.name=n.value.trim();const k=document.getElementById('tf-n');if(k)f.n=k.value;const d=document.getElementById('tf-day');if(d)f.day=d.value}
-async function tKoReset(g){if(g.stage!=='ko')return;const later=S.cgames.filter(x=>x.tour===g.tour&&x.round>g.round&&!gPlayed(x));if(!later.length)return;
-  chk(await sb.from('camp_tgames').delete().in('id',later.map(x=>x.id)));S.cgames=S.cgames.filter(x=>!later.includes(x))}
+function teSync(){const e=ui.tourEdit;if(!e)return;const n=document.getElementById('te-name');if(n)e.name=n.value.trim();const d=document.getElementById('te-day');if(d)e.day=d.value;const t=document.getElementById('te-third');if(t)e.third=t.checked}
+function tourFormSync(){const f=ui.tourForm;if(!f)return;const n=document.getElementById('tf-name');if(n)f.name=n.value.trim();const k=document.getElementById('tf-n');if(k)f.n=k.value;const d=document.getElementById('tf-day');if(d)f.day=d.value;const t3=document.getElementById('tf-third');if(t3)f.third=t3.checked}
+
 
 /* Find any player by name (or jersey number) across every roster, plus tryout players. */
 function findCard(){return `<div class="card findcard"><input id="ros-q" type="search" placeholder="\u{1F50D} Find a player by name" value="${esc(ui.rosQ||'')}" autocomplete="off" aria-label="Find a player by name"><div id="ros-res">${findResults()}</div></div>`}
@@ -3808,7 +3868,7 @@ function installCard(){const os=a2hsOS();if(!os||a2hsInstalled())return '';let s
   if(st==='done'||(st&&+st>Date.now()))return '';const open=ui.a2hsOpen;
   const steps=os==='ios'?`<ol><li>Tap <b>Share</b> <span class="a2ico">\u2B06\uFE0E</span> (bottom of Safari, or top right in Chrome)</li><li>Scroll down and tap <b>Add to Home Screen</b> <span class="a2ico">\u2795</span></li><li>Tap <b>Add</b>, then open TekLab from your Home Screen</li></ol>`
     :`<ol><li>Tap the <b>\u22EE menu</b> at the top right of Chrome</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b></li><li>Tap <b>Install</b></li></ol>`;
-  return `<div class="a2hs" role="note"><div class="a2top"><span class="a2app"><img src="/icon-192-2.png" alt=""></span><div class="a2txt"><strong>Add TekLab to your Home Screen</strong><span>Opens like an app${os==='ios'?' and lets you get chat alerts':', faster, with chat alerts'}.</span></div>
+  return `<div class="a2hs" role="note"><div class="a2top"><span class="a2app"><img src="/icon-192-3.png" alt=""></span><div class="a2txt"><strong>Add TekLab to your Home Screen</strong><span>Opens like an app${os==='ios'?' and lets you get chat alerts':', faster, with chat alerts'}.</span></div>
     <button class="a2x" data-act="a2hs-later" aria-label="Not now">\u00D7</button></div>
     ${open?steps:''}<div class="a2btns">${os==='android'&&A2HS_EVT?`<button class="wact go" data-act="a2hs-install">Install</button>`:`<button class="wact go" data-act="a2hs-how">${open?'Hide steps':'Show me how'}</button>`}${open?`<button class="link small" data-act="a2hs-done">I did it</button>`:''}</div></div>`}
 
@@ -4917,6 +4977,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset&&el.dataset.cgroup!==undefined){const p=(S.campers||[]).find(x=>x.id===el.dataset.cgroup);if(p)camperUpdate(p.id,{group:el.value||null}).then(()=>{toast(`${p.name}: ${el.value?cgroupName(el.value):'no group'}`);tryKeep()}).catch(x=>toast('Could not save. '+x.message));return}
   if(el.dataset&&el.dataset.tteamadd!==undefined&&el.value){const t=tteam(el.dataset.tteamadd);if(t){const pl=[...t.players,el.value];sb.from('camp_tteams').update({players:pl}).eq('id',t.id).then(r=>{if(r.error){toast('Could not save. '+r.error.message);return}t.players=pl;tryKeep()})}return}
   if(el.dataset&&el.dataset.tteamname!==undefined){const t=tteam(el.dataset.tteamname),v=el.value.trim();if(t&&v&&v!==t.name)sb.from('camp_tteams').update({name:v}).eq('id',t.id).then(r=>{if(!r.error){t.name=v;toast('Team renamed');tryKeep()}});return}
+  if(el.dataset&&el.dataset.tteamcolor){const t=tteam(el.dataset.tteamcolor);if(t){(async()=>{chk(await sb.from('camp_tteams').update({color:el.value}).eq('id',t.id));t.color=el.value;tryKeep()})().catch(x=>toast('Could not save. '+x.message))}return}
   if(el.dataset&&el.dataset.kowin!==undefined&&el.value){const g=(S.cgames||[]).find(x=>x.id===el.dataset.kowin);if(g)(async()=>{chk(await sb.from('camp_tgames').update({winner:el.value}).eq('id',g.id));g.winner=el.value;await tKoReset(g);await tAdvance(g.tour);tryKeep();toast('Saved')})().catch(x=>toast('Could not save. '+x.message));return}
   if(el.id==='camp-file'&&el.files&&el.files[0]){const f=el.files[0];(async()=>{try{const rows=/\.csv$/i.test(f.name)||/csv/.test(f.type)?csvRows(await f.text()):await xlsxRows(await f.arrayBuffer());const r=campImpParse(rows),ex=campersOf(ui.camp);
       r.rows.forEach(x=>x.dup=ex.some(p=>dupKey(p.name)===dupKey(x.name)));ui.campImp={file:f.name,rows:r.rows,miss:r.miss};render()}catch(x){toast('Could not read that file. '+(x.message||''))}})();return}
@@ -5444,9 +5505,8 @@ async function practiceAct(a,ds){
     case 'camp-arr':{const p=S.campers.find(x=>x.id===ds.id);if(!p)break;const d=ds.v,on=p.days.includes(d);
       if(on&&!confirm(`Undo ${p.name}\u2019s check-in for ${dayTxt(d)}?`))break;
       const patch={days:on?p.days.filter(x=>x!==d):[...p.days,d]};
-      if(!on&&p.bib==null){patch.bib=campBibNext(p);ui.bibPop={id:p.id,kind:'c',chk:1,v:patch.bib};bibPopDraw()}
       const upd=camperUpdate(p.id,patch);if(ui.bibPop&&ui.bibPop.id===p.id)ui.bibPop.wait=upd;try{await upd}catch(x){toast('Could not save. '+x.message)}
-      tryKeep();if(!on&&!ui.bibPop)toast(`${p.name} checked in${p.bib!=null?' as #'+p.bib:''}`);break;}
+      tryKeep();if(!on)toast(`${p.name} checked in`);break;}
     case 'cbib':{const p=S.campers.find(x=>x.id===ds.id);if(!p)break;ui.bibPop={id:p.id,kind:'c',chk:0,v:p.bib!=null?p.bib:campBibNext(p)};bibPopDraw();break;}
     case 'cgroup-add':{const name=val('cg-name').trim(),coach=val('cg-coach').trim();if(!name){toast('Give the group a name.');break}
       const sv=chk(await sb.from('camp_groups').insert({camp_id:ds.id,name,coach:coach||null,sort:cgroupsOf(ds.id).length}).select().single());S.cgroups.push(mapCGroup(sv));tryKeep();toast(`${name} added`);break;}
@@ -5460,14 +5520,28 @@ async function practiceAct(a,ds){
     case 'tf-fmt':tourFormSync();ui.tourForm.format=ds.v;render();break;
     case 'tour-cancel':ui.tourForm=null;render();break;
     case 'tour-save':{tourFormSync();const f=ui.tourForm,c=campOf(ds.id);if(!f||!c)break;
-      try{const sv=chk(await sb.from('camp_tourneys').insert({camp_id:c.id,name:f.name||'Camp tournament',format:f.format,day:f.day||campDay(c)}).select().single());const tr=mapTour(sv);S.ctours.push(tr);
+      try{const sv=chk(await sb.from('camp_tourneys').insert({camp_id:c.id,name:f.name||'Camp tournament',format:f.format,day:f.day||campDay(c),...(f.third&&f.format!=='rr'?{third_place:true}:{})}).select().single());const tr=mapTour(sv);S.ctours.push(tr);
         const teams=chk(await sb.from('camp_tteams').insert(TCOLORS.slice(0,+f.n||4).map(([n,col],i)=>({tourney_id:tr.id,name:n,color:col,sort:i}))).select());S.cteams.push(...(teams||[]).map(mapTTeam));
         ui.tourForm=null;ui.tour=tr.id;render();window.scrollTo(0,0);toast('Tournament created. Add players to each team.')}catch(x){toast('Could not create it. '+x.message)}break;}
+    case 'te-open':{const t=S.ctours.find(x=>x.id===ds.id);if(!t)break;ui.tourEdit={id:t.id,name:t.name,day:t.day,format:t.format,third:t.third};render();window.scrollTo(0,0);break;}
+    case 'te-fmt':teSync();ui.tourEdit.format=ds.v;tryKeep();break;
+    case 'te-cancel':ui.tourEdit=null;tryKeep();break;
+    case 'te-save':{teSync();const e=ui.tourEdit,t=S.ctours.find(x=>x.id===ds.id);if(!e||!t)break;const G=tgamesOf(t.id);if(e.format==='rr')e.third=false;
+      const famChange=tFam(e.format)!==tFam(t.format),playoffChange=e.format!==t.format||!!e.third!==!!t.third;
+      if(famChange&&G.some(gPlayed)&&!confirm('Switch formats? This remakes the schedule and clears every score.'))break;
+      if(!famChange&&playoffChange&&G.some(g=>g.stage!=='group'&&gPlayed(g))&&!confirm('Change the format? Playoff scores (semifinals, final, third place) will be cleared. League scores stay.'))break;
+      try{const patch={name:e.name||t.name,format:e.format,...(e.day?{day:e.day}:{})};if(!!e.third!==!!t.third)patch.third_place=!!e.third;
+        chk(await sb.from('camp_tourneys').update(patch).eq('id',t.id));t.name=patch.name;t.format=e.format;if(e.day)t.day=e.day;t.third=!!e.third;
+        if(famChange&&G.length)await tMake(t.id);else if(playoffChange){await tClearPlayoffs(t.id);await tAdvance(t.id)}
+        ui.tourEdit=null;tryKeep();toast('Tournament updated')}catch(x){toast('Could not save. '+friendly(x))}break;}
+    case 'tteam-color':{const t=tteam(ds.id);if(!t)break;const isDefault=TPAL.some(([n])=>n===t.name),patch={color:ds.v};if(isDefault)patch.name=ds.n;
+      chk(await sb.from('camp_tteams').update(patch).eq('id',t.id));t.color=ds.v;if(isDefault)t.name=ds.n;tryKeep();break;}
+    case 'tteam-fold':{ui.tOpen=ui.tOpen||{};tteamsOf(ds.id).forEach(t=>ui.tOpen[t.id]=ds.v==='1');tryKeep();break;}
     case 'tour-open':ui.tour=ds.id;render();window.scrollTo(0,0);break;
     case 'tour-back':ui.tour=null;render();break;
     case 'tour-del':{const t=S.ctours.find(x=>x.id===ds.id);if(!t||!confirm(`Delete ${t.name} with its teams and scores?`))break;
       chk(await sb.from('camp_tourneys').delete().eq('id',t.id));S.ctours=S.ctours.filter(x=>x.id!==t.id);S.cteams=S.cteams.filter(x=>x.tour!==t.id);S.cgames=S.cgames.filter(x=>x.tour!==t.id);ui.tour=null;render();break;}
-    case 'tteam-add':{const T=tteamsOf(ds.id),c=TCOLORS.find(([n])=>!T.some(t=>t.name===n))||['Team '+(T.length+1),'#999999'];
+    case 'tteam-add':{const T=tteamsOf(ds.id),c=TPAL.find(([n,col])=>!T.some(t=>t.name===n||(t.color||'').toLowerCase()===col.toLowerCase()))||['Team '+(T.length+1),'#999999'];
       const sv=chk(await sb.from('camp_tteams').insert({tourney_id:ds.id,name:c[0],color:c[1],sort:T.length}).select().single());S.cteams.push(mapTTeam(sv));tryKeep();break;}
     case 'tteam-del':{const t=tteam(ds.id);if(!t||!confirm(`Remove ${t.name}${tgamesOf(t.tour).length?' and its games':''}?`))break;
       chk(await sb.from('camp_tteams').delete().eq('id',t.id));S.cteams=S.cteams.filter(x=>x.id!==t.id);S.cgames=S.cgames.filter(g=>g.home!==t.id&&g.away!==t.id);tryKeep();break;}
@@ -5813,6 +5887,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(el.id==='scan-file'){const file=el.files&&el.files[0];if(file)runScan(file);return}
   if(el.dataset.change==='hw-target'){const h=S.homework[ui.team][+el.dataset.i];const v=el.value.trim();
     try{chk(await sb.from('homework').update({target:v}).match({team_id:ui.team,drill_id:h.d}));h.target=v;toast('Target updated')}catch(x){toast(friendly(x))}}});
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('details[data-tteam]>summary');if(s){const d=s.parentElement;ui.tOpen=ui.tOpen||{};ui.tOpen[d.dataset.tteam]=!d.open}},true);
 document.addEventListener('input',e=>{if(e.target.id==='wchat-in'){ui.wChatDraft=e.target.value;return}if(e.target.id==='news-body'&&e.target.closest('#wgrid')){ui.wNewsDraft=e.target.value;return}if(e.target.id==='chat-in'){ui.chatDraft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px';return}if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(PUB_CAMP&&e.target.id&&e.target.id.startsWith('pc-')){ui.pc=ui.pc||{};ui.pc[e.target.id.slice(3)]=e.target.value;return}
   if(e.target.id==='camp-q'||e.target.id==='cin-q'){ui.campQ=e.target.value;const c=campOf(ui.camp),bid=e.target.id==='camp-q'?'camp-list':'cin-list',box=document.getElementById(bid);if(c&&box){const tmp=document.createElement('div');tmp.innerHTML=e.target.id==='camp-q'?campersTab(c):checkinTab(c);const nb=tmp.querySelector('#'+bid);if(nb)box.innerHTML=nb.innerHTML}return}if(e.target.id==='try-q'){ui.tryQ=e.target.value;const r=document.getElementById('try-res');if(r)r.innerHTML=tryResults();return}if(e.target.id==='ros-q'){ui.rosQ=e.target.value;const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}if(e.target.id==='dg-cap'){const d=dgCur();if(d)d.cap=e.target.value;return}if(e.target.id==='pq'){ui.pq=e.target.value;pickRefresh();return}if(e.target.id==='q'){ui.q=e.target.value;document.getElementById('planlist').innerHTML=planList(filterPlans())}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lemail')act('send-link',{})});
