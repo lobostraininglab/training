@@ -105,11 +105,11 @@ textarea{min-height:84px;resize:vertical}
 .wordmark .wmsub{display:block;color:var(--muted);font-size:1.6rem;font-weight:600;margin-top:6px}
 .wordmark .tklogo{font-size:4.2rem}
 /* TekLab logo: white and volt on dark, navy with a volt highlighter on light */
-:root{--tek:#0A0A0A;--lab:#0A0A0A;--labhl:#C8D400}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tek:#FFFFFF;--lab:#C8D400;--labhl:transparent}}
-:root[data-theme="dark"]{--tek:#FFFFFF;--lab:#C8D400;--labhl:transparent}
+:root{--tek:#0A0A0A;--lab:#B8942A;--labhl:#C8D400}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tek:#FFFFFF;--lab:#D4B040;--labhl:#C8D400}}
+:root[data-theme="dark"]{--tek:#FFFFFF;--lab:#D4B040;--labhl:#C8D400}
 .tklogo{font-family:Anton,Oswald,sans-serif;font-style:italic;font-weight:400;display:inline-block;line-height:1;letter-spacing:.01em;transform:skewX(-6deg);filter:url(#tkgrit);white-space:nowrap}
-.tklogo .tek{color:var(--tek)}.tklogo .lab{color:var(--lab);background:linear-gradient(transparent 60%,var(--labhl) 60%,var(--labhl) 92%,transparent 92%);padding-right:.04em}
+.tklogo .tek{color:var(--tek)}.tklogo .lab{color:var(--lab);background:linear-gradient(transparent 80%,var(--labhl) 80%,var(--labhl) 92%,transparent 92%);padding-right:.04em}
 .top h1 .tklogo{font-size:1.75rem}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin:22px 0 4px}
 .seg button{border:0;background:var(--surface);padding:11px;font-weight:600;color:var(--muted)}
