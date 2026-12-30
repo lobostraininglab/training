@@ -165,7 +165,7 @@ ol.kp li::before{content:counter(kp);width:22px;height:22px;border-radius:50%;ba
 .bands{display:flex;gap:16px;flex-wrap:wrap}
 .bands label{display:flex;align-items:center;gap:6px;font-weight:500;margin:4px 0}
 .bands input{width:auto}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:10px;font-weight:600;z-index:5000;max-width:90vw;text-align:center}
 
 /* ===== Live screens ===== */
 .login.wide{max-width:640px}
@@ -823,6 +823,84 @@ details.tteam .tbody{padding:0 12px 12px}
 .bltable{overflow-x:auto;padding:8px}.blrow{display:grid;grid-template-columns:34px minmax(110px,1fr) repeat(5,58px);gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);min-width:470px}
 .blrow input{padding:6px;text-align:center;font-size:16px}.blhead span{font-size:.7rem;font-weight:800;text-transform:uppercase;text-align:center}.blname{display:flex;flex-direction:column;line-height:1.2}.blname small{color:var(--muted);font-size:.72rem}
 .blsh{width:30px;height:34px}
+
+/* r83 settings */
+.langsw{display:inline-flex;background:rgba(var(--fg),.07);border-radius:999px;padding:3px;gap:3px}.langsw button{border:0;background:none;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.langsw button[aria-pressed="true"]{background:var(--acc);color:#0A0A0A}.langsw.pubsw{display:flex;width:max-content;margin:0 0 10px auto}
+.calcard .btn{text-decoration:none}
+.wrapchips{flex-wrap:wrap;overflow:visible}.seticon .ic{color:inherit}
+.setsearch input{width:100%;border-radius:999px;padding:10px 16px;margin:0 0 12px}
+.setlist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.setrow:first-child{border-top:0}.setrow:active{background:rgba(var(--fg),.05)}
+.seticon{width:36px;height:36px;border-radius:10px;background:var(--acc);color:#0A0A0A;display:grid;place-items:center;font-size:1.05rem;flex:0 0 auto}
+.settx{flex:1;min-width:0;display:flex;flex-direction:column}.settx small{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setchev{color:var(--muted);font-size:1.5rem;line-height:1}
+.seg3{display:flex;background:rgba(var(--fg),.07);border-radius:12px;padding:3px;gap:3px}.seg3 button{flex:1;border:0;background:none;border-radius:9px;padding:9px 6px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.seg3 button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.venrow{display:grid;grid-template-columns:minmax(100px,1fr) 2fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+@media (max-width:520px){.venrow{grid-template-columns:1fr auto}.venrow strong{grid-column:1/-1}}
+.joincode{font-family:Oswald,sans-serif;font-size:1.8rem;letter-spacing:.18em;font-weight:700;background:rgba(200,212,0,.18);border-radius:10px;padding:4px 14px}
+.obx{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:4000;background:#1C1C1C;color:#fff;border:2px solid var(--acc);padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;max-width:92vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.pmode{position:fixed;inset:0;z-index:900;background:var(--paper);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.pmode .pmtop{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:720px;margin:0 auto}
+.pmode .pmbody{max-width:720px;margin:0 auto}
+.pmtabs{display:flex;gap:6px;max-width:720px;margin:8px auto 12px;background:var(--soft);padding:4px;border-radius:12px}
+.pmtabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.pmtabs button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.pmcount{font-weight:600;opacity:.7;font-size:.9em}
+.pmstep{margin:4px 0 0;text-align:center;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pmtitle{text-align:center;margin:4px 0 6px;font-size:26px}
+.pmclockwrap{text-align:center;margin:4px 0 10px}
+.pmclock{font-family:Oswald,Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(72px,24vw,140px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.pmclock.over{color:#C0392B}
+.pmtrack{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px auto 6px;max-width:420px}
+.pmtrack span{display:block;height:100%;background:var(--acc);transition:width .25s linear}
+.pmctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin:6px 0}
+.pmctl .btn{padding:16px 8px;font-size:17px;min-height:56px}
+.pmplay{font-size:20px!important}
+.pmpts .kp li{font-size:18px}
+.pmnext{text-align:center;margin-top:12px}
+.rhint{font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.rhint.go{background:rgba(200,212,0,.25)}.rhint.no{background:rgba(192,57,43,.14);color:#a03024}
+.nschk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:8px;font-weight:400}
+.nschk input{width:auto;margin-top:3px}
+.nsrow select{width:auto}
+.supanel{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.suhead{display:inline-flex;align-items:center;gap:6px}.suhead .ic{width:18px;height:18px}
+.surow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.07);font-size:15px}
+.surow:last-child{border-bottom:0}.suseat{font-size:13px;font-weight:700;background:rgba(200,212,0,.3);padding:1px 7px;border-radius:99px;margin-left:4px}
+.suact{margin-top:6px}.suact select{width:auto;padding:6px 8px}
+.surole{padding:6px 0}.susep{height:1px;background:rgba(0,0,0,.12);margin:8px 0}
+.sutoggle{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}
+.sutoggle{flex-wrap:wrap}.sutoggle>span:first-of-type{font-weight:700;flex:1}.sutoggle .small{order:3;flex-basis:100%;padding-left:26px;margin-top:-2px}.sutoggle .ic{width:18px;height:18px}
+.fweek h3{font-size:18px}.fwline{margin-top:8px}
+.fwday{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--soft)}
+.fwday:first-child{border-top:0}
+.fwdate{text-align:center;line-height:1.1}.fwdate b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.fwdate span{font-family:Oswald,Inter,sans-serif;font-size:26px;font-weight:700}
+.fwitem{border-left:4px solid var(--lab);padding:2px 0 6px 10px;margin-bottom:6px}.fwitem.game{border-left-color:var(--acc)}
+.fwitem strong{display:inline-flex;align-items:center;gap:6px}.fwitem .ic{width:18px;height:18px}
+.gscore{font-weight:800;margin:4px 0}.gscore.big{font-family:Oswald,Inter,sans-serif;font-size:22px}
+.kpboard{display:flex;align-items:center;justify-content:space-around;gap:8px;text-align:center}
+.kpteam .small{display:block;font-weight:700;margin-bottom:4px}.kpsc{display:flex;align-items:center;gap:10px}
+.kpsc b{font-family:Oswald,Inter,sans-serif;font-size:48px;min-width:44px}.kpvs{font-weight:700;color:var(--muted)}
+.stb.big{width:44px;height:44px;font-size:24px}.kpv{display:inline-block;min-width:24px;text-align:center;font-size:18px}
+html[data-theme="dark"] .supanel{background:#1b1b1b}
+.chcard h3{margin:6px 0 4px}.chtag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--lab)}.chtag .ic{width:16px;height:16px}
+.chme{background:var(--soft);border-radius:12px;padding:10px;margin:6px 0 8px}.chin{gap:6px;margin-top:4px;flex-wrap:nowrap}.chin input{width:90px;text-align:center;font-size:20px;font-weight:700}.chin .stb.big{width:auto;padding:0 10px;font-size:16px}
+.chboard{margin-top:4px}.chrow{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--soft)}
+.chrow.me{background:rgba(200,212,0,.18);border-radius:8px}.chrk{font-weight:800;text-align:center;border-radius:99px;width:26px;height:26px;line-height:26px;font-size:14px}
+.chrk.r1{background:#D4AF37;color:#000}.chrk.r2{background:#C0C6CC;color:#000}.chrk.r3{background:#C07A3A;color:#fff}
+.chnm{display:flex;flex-direction:column;line-height:1.15}.chnm small{color:var(--muted);font-size:12px}.chamt{font-family:Oswald,Inter,sans-serif;font-weight:700;font-size:20px}.chgap{text-align:center;color:var(--muted);line-height:1}
+.lvlwrap{position:fixed;inset:0;z-index:4500;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;animation:lvfade .25s ease}
+.lvlbox{position:relative;text-align:center;color:#fff;max-width:420px;animation:lvpop .5s cubic-bezier(.2,1.4,.4,1)}
+.lvlbox h2{color:#fff;margin:6px 0}.lvlk{font-family:Anton,Oswald,sans-serif;font-style:italic;font-size:40px;color:#C8D400;margin:0;letter-spacing:.02em;text-transform:uppercase}
+.lvlshield{width:150px;height:174px;filter:drop-shadow(0 0 24px rgba(200,212,0,.45));animation:lvspin 1s ease .15s both}
+.conf{position:absolute;inset:0;pointer-events:none}.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:lvfall linear infinite}
+@keyframes lvfall{to{top:110%;transform:rotate(720deg)}}@keyframes lvpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes lvspin{from{transform:rotateY(180deg) scale(.5)}to{transform:none}}@keyframes lvfade{from{opacity:0}}
+.btn.ghost.light{color:#fff;border-color:rgba(255,255,255,.6)}
+.pcbox{max-width:440px;width:100%}.pcimg{width:100%;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:block}
+@media (prefers-reduced-motion:reduce){.conf{display:none}.lvlbox,.lvlshield{animation:none}}
 </style>
 </head>
 <body>
@@ -1650,7 +1728,7 @@ function seed(){
 /* ===== Scoring ===== */
 const player=id=>S.players.find(p=>p.id===id);
 const drill=id=>S.drills.find(d=>d.id===id);
-const team=id=>S.teams.find(t=>t.id===id);
+const team=id=>(S.allTeams||S.teams).find(t=>t.id===id);
 function dayset(pid){return new Set(S.days[pid]||[])}
 function streak(pid){const s=dayset(pid);let d=today();if(!s.has(d))d=addDays(d,-1);let n=0;while(s.has(d)){n++;d=addDays(d,-1)}return n}
 function bestStreak(pid){const arr=[...(S.days[pid]||[])].sort();let best=0,run=0,prev=null;for(const d of arr){run=(prev&&addDays(prev,1)===d)?run+1:1;best=Math.max(best,run);prev=d}return best}
@@ -1676,7 +1754,7 @@ function todayView(){
   const n=hw.filter(h=>done.has(h.d)).length;
   const st=streak(p.id),ds=dayset(p.id);
   const msg=ds.has(T)?'Today is done. See you tomorrow.':st>0?'Finish today\u2019s reps to keep it going.':'Finish today\u2019s reps to start a streak.';
-  const letters=['S','M','T','W','T','F','S'];
+  const letters=i18nOn()?['D','L','M','X','J','V','S']:['S','M','T','W','T','F','S'];
   const week=[...Array(7)].map((_,i)=>{const d=addDays(T,i-6);const [y,m,dd]=d.split('-').map(Number);const wd=new Date(y,m-1,dd).getDay();
     return `<div class="day ${ds.has(d)?'on':''} ${d===T?'today':''}"><i></i>${letters[wd]}</div>`}).join('');
   return `<div class="tsplit"><section class="tstat"><section class="hero" aria-label="Streak"><div class="big">${st}</div><div><h2>day streak</h2><p class="muted">${msg}</p></div></section>
@@ -1735,7 +1813,7 @@ function rsvpCard(kind,id,teamId,label){if(!S.rsvpReady)return '';const c=rsvpCo
     ${ed&&c.q.length?`<button class="btn small ghost" data-act="rsvp-remind" data-k="${kind}" data-id="${id}" data-t="${teamId}" data-l="${esc(label)}" style="margin-top:8px">\u{1F514} Remind ${c.q.length} pending famil${c.q.length===1?'y':'ies'}</button>`:''}
     <p class="small muted" style="margin:6px 0 0">${ed?'Tap a name to change their answer. ':''}Only players whose families use TekLab are listed.</p></div>`}
 function famPracList(p){const T=today(),L=(S.famPrac||[]).filter(x=>x.team_id===p.team&&x.day>=T).slice(0,6);if(!L.length)return '';
-  return `<h3>Practices</h3>${L.map(x=>`<div class="card game"><div class="row between"><strong>${esc(fmtDay(x.day))}</strong>${x.starts?`<span>${esc(x.starts)}</span>`:''}</div>${x.location?`<div class="small muted">${esc(x.location)}</div>`:''}${x.title&&x.title!=='Practice'?`<div class="small">${esc(x.title)}</div>`:''}${rsvpBtns('practice',x.id,p.id)}</div>`).join('')}`}
+  return `<h3>Practices</h3>${L.map(x=>`<div class="card game"><div class="row between"><strong>${esc(fmtDay(x.day))}</strong>${x.starts?`<span>${esc(x.starts)}</span>`:''}</div>${x.location?`<div class="small muted">${esc(x.location)}</div>`:''}${x.title&&x.title!=='Practice'?`<div class="small">${esc(x.title)}</div>`:''}${rsvpBtns('practice',x.id,p.id)}${suToggle('practice',x.id,p.team,p.id)}</div>`).join('')}`}
 
 /* ----- season of practices ----- */
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -1805,7 +1883,7 @@ const BADGES=BADGE_TYPES.flatMap(b=>TIERS.map((T,i)=>({type:b,icon:b.icon,name:`
 function badgesView(){
   const pid=ui.child;if(!player(pid))return pendingView(S.children.find(c=>c.id===pid));
   const got=BADGES.filter(b=>b.test(pid)).length,dia=BADGE_TYPES.filter(b=>bTier(b,pid)>=5).length,gold=BADGE_TYPES.filter(b=>bTier(b,pid)>=3).length;
-  return `<h2>Badges</h2><p class="muted small">${got} of ${BADGES.length} levels \u00B7 ${gold} Gold or better \u00B7 ${dia} Diamond \u00B7 best streak ${bestStreak(pid)} days</p>
+  return `<div class="row between"><h2>Badges</h2><button class="btn small" data-act="pc-open" data-id="${pid}">${ic('user')} Player card</button></div><p class="muted small">${got} of ${BADGES.length} levels \u00B7 ${gold} Gold or better \u00B7 ${dia} Diamond \u00B7 best streak ${bestStreak(pid)} days</p>
   <div class="tierkey">${TIERS.map((T,i)=>`<span>${badgeShield('starfill',i+1,'tk')}${T[0]}</span>`).join('')}</div>
   <div class="bgrid">${BADGE_TYPES.map(b=>{const v=b.v(pid)||0,ts=tiersFor(b,pid),tr=bTier(b,pid),next=ts[tr],prev=tr?ts[tr-1]:0,pct=next?Math.max(0,Math.min(100,Math.round((v-prev)/(next-prev)*100))):100;
     return `<div class="bcard ${tr?'t'+tr:'locked'}" ${tr?`style="--tc:${TIERS[tr-1][1]}"`:''}>${badgeShield(b.icon,tr,'bmedal')}<div class="binfo"><h3>${esc(b.name)}</h3>
@@ -1817,11 +1895,14 @@ function badgesView(){
 /* ----- coach loads ----- */
 async function coachExtraLoad(){S.rsvpReady=false;S.rsvp={};S.coGuard=[];
   try{const rows=await all(()=>sb.from('event_rsvps').select('*'));S.rsvpReady=true;setRsvps(rows)}catch(e){}
-  try{S.coGuard=await all(()=>sb.from('player_guardians').select('*'))}catch(e){S.coGuard=[]}}
+  try{S.coGuard=await all(()=>sb.from('player_guardians').select('*'))}catch(e){S.coGuard=[]}
+  await suLoad();await chLoad()}
 async function familyExtraLoad(ids){S.rsvpReady=false;S.rsvp={};S.campStats={};
   try{const q=sb.from('event_rsvps').select('*');const {data,error}=ids.length?await q.in('player_id',ids):await q.limit(0);if(!error){S.rsvpReady=true;setRsvps(data)}}catch(e){}
   await Promise.all(ids.map(async id=>{try{const {data,error}=await sb.rpc('player_camp_stats',{p_player:id});if(!error&&data&&data[0])S.campStats[id]=data[0]}catch(e){}}));
-  try{await loadParents()}catch(e){}}
+  try{await loadParents()}catch(e){}
+  await suLoad();await chLoad();
+  try{const ts=[...new Set((S.players||[]).map(p=>p.team))];if(ts.length){const {data,error}=await sb.from('stat_games').select('*').in('team_id',ts);if(!error)S.famSG=data||[]}}catch(e){}}
 /* ----- camps: link campers to TekLab players, champions ----- */
 async function campAutoLink(){if(!S.campReady||S.session.role!=='coach')return;const act=(S.players||[]).filter(p=>p.status==='active');const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
   const todo=(S.campers||[]).filter(c=>!c.player&&c.name).map(c=>{const m=act.filter(p=>norm(p.name)===norm(c.name));return m.length===1?[c,m[0]]:null}).filter(Boolean);
@@ -2020,6 +2101,7 @@ const PRIVACY_HTML=`<h3>Privacy note for parents and guardians</h3>
 <p><strong>Camps and clinics.</strong> When you sign your child up for a camp or clinic we store their first name and last initial, date of birth, boys or girls, and any note you add, plus your name, email and phone. Coaches record daily check-ins, groups, notes and tournament teams. Only club coaches see this.</p>
 <p><strong>Team chat.</strong> Team chat is for parents and coaches only. Players never get a chat login. A coach or the club admin approves each family, and each family is tied to their own player on that team. In the chat we store your messages and any photos you send, your child\u2019s first name (shown as \u201cName\u2019s parent\u201d) and when you last read each chat. Photos are kept private and only people in that chat can open them. Coaches can delete messages and photos, pause or remove a family, and set quiet hours. Private chats with a coach can be viewed by the club admin if ever needed, for everyone\u2019s safety. If you turn on phone notifications, we store your device\u2019s notification address so we can alert you to new messages. You can turn them off in your phone or browser settings at any time.</p>
 <p><strong>Parent names and Going / Not going.</strong> We store your first name and last initial (like Maria G.) so coaches and other parents know who is chatting. If you add a second parent or guardian, we keep their email only to link them to your child when they sign in; after that, they have their own login. Going / Not going. When you answer whether your child is coming to a game or practice, we save that answer so the coach can plan. Coaches can send a reminder to families who haven\u2019t answered. Player photos. You can add a photo of your child for the team leaderboard. It is stored privately and only that team\u2019s families and coaches can see it. You can change or remove it any time, and coaches can remove it too.</p>
+<p><strong>Rides, helpers and challenges.</strong> When you offer or ask for a ride, or sign up to help at a game, families and coaches on that team see your first name and last initial (and your child’s first name if you ask for a ride). A parent stat keeper can enter the score and stats for one game only, after a coach approves them. In the weekly club challenge, the club-wide leaderboard shows your child’s first name, last initial, team and number. Photos never appear there.</p>
 <p><strong>Your choices.</strong> You can correct your child\u2019s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, or tryout information for a child who does not join the club, contact the club.</p>
 <p><strong>Changes.</strong> We\u2019ll update this note as TekLab grows. If we start collecting new information about your child, or use it in a new way, we\u2019ll tell families before that change takes effect.</p>`;
 
@@ -2060,13 +2142,13 @@ async function loadForUser(user){
   try{
     const isCoach=chk(await sb.rpc('claim_coach'));
     const teams=await all(()=>sb.from('teams').select('*'));
-    S.teams=teams.sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));
+    S.allTeams=teams.sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));S.teams=S.allTeams.filter(t=>!t.archived);
     S.drills=(await all(()=>sb.from('drills').select('*').order('name'))).map(mapDrill);
     if(isCoach){
       S.coaches=await all(()=>sb.from('coaches').select('*'));
       const me=S.coaches.find(c=>c.id===user.id)||{name:'Coach',is_approver:false};
       S.session={role:'coach',uid:user.id,name:me.name,approver:!!me.is_approver,allTeams:!!me.all_teams,email:user.email};
-      await loadCoachData();await coachExtraLoad();await loadBadgeTiers();try{await campAutoLink()}catch(e){}
+      await loadCoachData();await coachExtraLoad();await loadBadgeTiers();await loadCfg();try{await campAutoLink()}catch(e){}
     }else{
       S.session={role:'guardian',uid:user.id,email:user.email};
       S.guardian=chk(await sb.from('guardians').select('*').eq('id',user.id).maybeSingle());
@@ -2192,7 +2274,7 @@ const TKLOGO=`<span class="tklogo" role="img" aria-label="TekLab"><span class="t
 const WORDMARK=`<h1 class="wordmark">${TKLOGO}</h1>`;
 function loginView(){
   const j=joinCode();
-  if(ui.linkSent)return `<div class="login">${WORDMARK}<h2>Check your email</h2>
+  if(ui.linkSent)return `<div class="login">${langSwitch('pubsw')}${WORDMARK}<h2>Check your email</h2>
     <p>We sent a sign-in link to <strong>${esc(ui.linkSent)}</strong>. Open it on this phone or computer to sign in. It can take a minute, so check your spam folder too.</p>
     <button class="link" data-act="link-again">Use a different email</button></div>`;
   return `<div class="login">${WORDMARK}
@@ -2208,7 +2290,7 @@ function loginView(){
 }
 function consentView(){
   const inv=S.invites||[];
-  return `<div class="login wide">${WORDMARK}<h2>${inv.length?'Welcome to TekLab':'Before you add your player'}</h2>
+  return `<div class="login wide">${langSwitch('pubsw')}${WORDMARK}<h2>${inv.length?'Welcome to TekLab':'Before you add your player'}</h2>
     ${inv.length?`<div class="card pubok"><p style="margin:0">You\u2019ve been added as a parent or guardian for <strong>${inv.map(x=>esc(x.player_name)+' ('+esc(x.team_name)+')').join(', ')}</strong>. Accept the privacy note below and you\u2019re in.</p></div>`:''}
     <div class="card">${parentFields('cs')}</div>
     <div class="card privacy">${PRIVACY_HTML}</div>
@@ -2247,6 +2329,8 @@ function familyView(){
   return `<h2>Family</h2><div class="split"><section>
     <div class="card">${S.children.map(c=>`<div class="squad"><span><strong>${esc(c.name)}</strong><br><span class="small muted">${esc((team(c.status==='active'?c.team:c.req)||{}).name||'')}${c.status==='pending'?', waiting for approval':''}</span></span>
       <span></span>${c.guardian===S.session.uid?`<button class="link" data-act="child-remove" data-id="${c.id}">Remove</button>`:''}</div>${kidPhotoRow(c)}${parentsList(c)}`).join('')}</div>
+    ${S.children.some(c=>c.status==='active')?calendarCard():''}
+    <div class="card"><h3 style="margin-top:0">Language</h3>${langSwitch()}</div>
     <div class="card"><h3>Add another player</h3>${childForm()}</div></section>
     <section><details class="card"><summary><strong>Privacy note</strong></summary><div class="privacy">${PRIVACY_HTML}</div></details>
     <p class="small muted">Signed in as ${esc(S.session.email)}.</p></section></div>`;
@@ -2280,13 +2364,13 @@ function shortName(v){const w=String(v||'').replace(/\(.*?\)/g,' ').trim().split
   const cap=x=>x===x.toUpperCase()?x:x.split('-').map(y=>y.charAt(0).toUpperCase()+y.slice(1)).join('-');if(w.length===1)return cap(w[0]);return w.slice(0,-1).map(cap).join(' ')+' '+w[w.length-1].charAt(0).toUpperCase()+'.'}
 const attDays=t=>[...new Set(Object.entries(S.att).filter(([k,v])=>v.team===t).map(([k])=>k.split('|')[1]))].sort().reverse();
 function attRate(r,days){let n=0,c=0;days.forEach(d=>{const a=S.att[r.id+'|'+d];if(!a||a.status==='excused')return;n++;if(a.status!=='absent')c++});return {n,c}}
-function attSheet(t,day,where){const ed=canEdit(t),rs=rosterOf(t);
+function attSheet(t,day,where,hint){const ed=canEdit(t),rs=rosterOf(t);hint=hint||{};
   if(!rs.length)return `<p class="muted small">No roster yet for ${esc(team(t).name)}. ${ed?'Add players in the Squad tab.':''}</p>`;
   const cnt={};ATT.forEach(([k])=>cnt[k]=0);let un=0;rs.forEach(r=>{const a=S.att[r.id+'|'+day];if(a)cnt[a.status]++;else un++});
   return `<div class="attsum">${ATT.map(([k,l])=>`<span class="attpill ${k}">${cnt[k]} ${l.toLowerCase()}</span>`).join('')}${un?`<span class="attpill">${un} not marked</span>`:''}</div>
   ${ed&&un?`<button class="btn small ghost" data-act="att-allhere" data-t="${t}" data-day="${day}">Mark everyone else here</button>`:''}
   <div class="attlist">${rs.map(r=>{const a=S.att[r.id+'|'+day],st=a&&a.status;
-    return `<div class="attrow"><span class="attname">${r.number?`<span class="jn">${esc(r.number)}</span>`:''}${esc(r.name)}${r.guest?' <span class="gtag">Guest</span>':''}</span>
+    return `<div class="attrow"><span class="attname">${r.number?`<span class="jn">${esc(r.number)}</span>`:''}${esc(r.name)}${r.guest?' <span class="gtag">Guest</span>':''}${hint[r.id]?` <span class="rhint ${hint[r.id]==='going'?'go':'no'}">${hint[r.id]==='going'?'Said going':'Said not going'}</span>`:''}</span>
     <span class="attbtns" role="group" aria-label="${esc(r.name)}">${ATT.map(([k,l])=>`<button class="attb ${k}" ${ed?`data-act="att-set" data-id="${r.id}" data-t="${t}" data-day="${day}" data-v="${k}"`:'disabled'} aria-pressed="${st===k}">${l}</button>`).join('')}</span></div>`}).join('')}</div>
   ${ed?'':'<p class="small muted">View only. Only this team\u2019s coaches can take attendance.</p>'}`}
 /* Pick players for this team from its age group: tryout players, and kids on the other teams of the same age and gender (for A/B splits). */
@@ -2326,12 +2410,16 @@ function rosterCard(t){const ed=canEdit(t),rs=rosterOf(t),days=attDays(t).slice(
     <div class="row"><input id="ros-name" placeholder="Albert M." style="flex:1 1 160px"><input id="ros-num" placeholder="No." inputmode="numeric" style="width:80px"><button class="btn small" data-act="roster-add" data-t="${t}">Add</button></div><p class="err" id="err-ros"></p>`:''}</div>`}
 async function attAct(a,ds){const keep=()=>{const y=window.scrollY;ui.attOpen=!!document.querySelector('.attcard[open]');render();window.scrollTo(0,y)};
   if(a==='att-set'){const k=ds.id+'|'+ds.day,cur=S.att[k];if(!canEdit(ds.t))return;
-    if(cur&&cur.status===ds.v){chk(await sb.from('attendance').delete().match({roster_id:ds.id,day:ds.day}));delete S.att[k]}
-    else{chk(await sb.from('attendance').upsert({roster_id:ds.id,day:ds.day,team_id:ds.t,status:ds.v,marked_by:S.session.uid,updated_at:new Date().toISOString()},{onConflict:'roster_id,day'}));S.att[k]={status:ds.v,team:ds.t}}
+    const ok='attendance|'+ds.id+'|'+ds.day;let q;
+    if(cur&&cur.status===ds.v){q=await safeWrite({t:'attendance',op:'delete',m:{roster_id:ds.id,day:ds.day},k:ok});delete S.att[k]}
+    else{q=await safeWrite({t:'attendance',op:'upsert',row:{roster_id:ds.id,day:ds.day,team_id:ds.t,status:ds.v,marked_by:S.session.uid,updated_at:new Date().toISOString()},oc:'roster_id,day',k:ok});S.att[k]={status:ds.v,team:ds.t}}
+    if(q==='queued'&&!S.obxTold){S.obxTold=1;toast('No signal. Saved on this phone and it sends when you have signal.')}
     return keep()}
   if(a==='att-allhere'){const rs=rosterOf(ds.t).filter(r=>!S.att[r.id+'|'+ds.day]);if(!rs.length)return;
-    chk(await sb.from('attendance').upsert(rs.map(r=>({roster_id:r.id,day:ds.day,team_id:ds.t,status:'present',marked_by:S.session.uid,updated_at:new Date().toISOString()})),{onConflict:'roster_id,day'}));
-    rs.forEach(r=>S.att[r.id+'|'+ds.day]={status:'present',team:ds.t});toast(rs.length+' marked here');return keep()}
+    let q=0;for(const r of rs){const row={roster_id:r.id,day:ds.day,team_id:ds.t,status:'present',marked_by:S.session.uid,updated_at:new Date().toISOString()};
+      if(!q&&navigator.onLine){try{await obxRun({t:'attendance',op:'upsert',row:rs.map(x=>({...row,roster_id:x.id})),oc:'roster_id,day'});break}catch(e){if(!netErr(e))throw e}}
+      q++;obxAdd({t:'attendance',op:'upsert',row,oc:'roster_id,day',k:'attendance|'+r.id+'|'+ds.day})}
+    rs.forEach(r=>S.att[r.id+'|'+ds.day]={status:'present',team:ds.t});toast(q?rs.length+' marked here. Saved on this phone until you have signal.':rs.length+' marked here');return keep()}
   if(a==='roster-add'){const name=shortName(val('ros-name')),num=val('ros-num').replace(/[^0-9]/g,'').slice(0,3);
     if(!name)return err('Add the player\u2019s first name and last initial.','err-ros');
     const dup=S.roster.find(r=>r.team===ds.t&&r.name.toLowerCase()===name.toLowerCase());
@@ -2814,7 +2902,7 @@ function pubSessOpts(ss,age){const keys={};
   return out}
 function pubPick(ss,v){if(!v)return {gender:'',sel:[],list:[]};const [g,ids]=v.split('|');const sel=(ids||'').split(',').filter(Boolean);return {gender:g,sel,list:(ss||[]).filter(x=>sel.includes(x.id))}}
 function pubTryView(){const u=ui.pub||(ui.pub={sel:[]}),ss=S.pubSess;
-  const head=`<div class="pubhead">${WORDMARK}<h2>Tryout sign-up</h2><p class="muted">Bayou City Lobos. Tell us which tryout your child is coming to.</p></div>`;
+  const head=`<div class="pubhead">${langSwitch('pubsw')}${WORDMARK}<h2>Tryout sign-up</h2><p class="muted">Bayou City Lobos. Tell us which tryout your child is coming to.</p></div>`;
   if(BOOT.state==='loading'||ss===undefined)return `<div class="pub">${head}<p class="muted">Loading\u2026</p></div>`;
   if(ss===null)return `<div class="pub">${head}<div class="card"><p>Tryout sign-up isn\u2019t open right now. Please contact your coach.</p></div></div>`;
   if(u.done){const mine=ss.filter(x=>u.done.sel.includes(x.id));return `<div class="pub">${head}<div class="card pubok"><h3 style="margin-top:0">\u2705 ${esc(u.done.name)} is signed up</h3>
@@ -3292,27 +3380,121 @@ function squadView(){
   ${S.practicesReady?teamCoachesCard(t.id):''}${newsCard(t.id)}${ap?`<button class="btn ghost" data-act="nav" data-v="settings">\u2699\uFE0F Coaches and club settings</button>`:''}</section></div>`;
 }
 /* ----- Settings (approver only): coaches, who coaches which team, join codes, tryout shortcuts ----- */
-function settingsView(){if(!S.session.approver)return `<h2>Settings</h2><p class="muted">Only the club director can change settings.</p>`;
-  const q=(ui.setQ||'').toLowerCase();
-  const rows=favTeams().map(t=>{const on=S.teamCoaches.filter(a=>a.team_id===t.id),off=S.coaches.filter(c=>!on.some(a=>a.coach_id===c.id));
-    return `<div class="setteam"><div class="row between"><strong>${esc(t.name)}</strong><span class="small muted">Join code <strong>${esc(t.code||'')}</strong></span></div>
-      <div class="chips">${on.map(a=>`<span class="chip setc">${esc(coachName(a.coach_id))}<button class="setx" data-act="set-tc-del" data-t="${t.id}" data-id="${a.coach_id}" aria-label="Remove ${esc(coachName(a.coach_id))} from ${esc(t.name)}">×</button></span>`).join('')||'<span class="small muted">No coaches assigned</span>'}</div>
-      ${off.length?`<div class="row" style="margin-top:6px"><select id="stc-${t.id}" aria-label="Add a coach to ${esc(t.name)}" style="flex:1"><option value="">Add a coach…</option>${off.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button class="btn small" data-act="set-tc-add" data-t="${t.id}">Add</button></div>`:''}</div>`});
-  return `<h2>Settings</h2>
-  <div class="chips setnav"><button class="chip" data-act="set-jump" data-v="set-coaches">Coaches</button><button class="chip" data-act="set-jump" data-v="set-teams">Team coaches</button>${S.tryReady?'<button class="chip" data-act="set-jump" data-v="set-try">Tryouts</button>':''}</div>
-  <div id="set-coaches">${coachesCard()}</div>
-  <div class="card" id="set-teams"><h3 style="margin-top:0">Team coaches and join codes</h3><p class="small muted" style="margin:0 0 8px">Assigned coaches can plan practices, take attendance and set reps for that team. Families use the join code to connect to their team.</p>
-    ${rows.join('')}
-    <h3 style="margin:16px 0 4px">Add a team</h3><p class="small muted" style="margin:0 0 6px">Name it like <strong>U11 Girls</strong> or <strong>U10 Boys B</strong> so TekLab knows the age group and boys or girls. A join code is made for you.</p>
+/* ===================== r83: Settings revamp ===================== */
+const cfg=k=>(S.cfg||{})[k]||'';
+async function loadCfg(){S.cfg={};try{const {data,error}=await sb.from('app_config').select('*');if(!error)(data||[]).forEach(r=>S.cfg[r.key]=r.value)}catch(e){}}
+async function saveCfg(rows){chk(await sb.from('app_config').upsert(rows.map(([key,value])=>({key,value:String(value??'')})),{onConflict:'key'}));rows.forEach(([k,v])=>S.cfg[k]=String(v??''))}
+/* appearance is per device */
+function applyTheme(){let t='auto';try{t=localStorage.getItem('tk-theme')||'auto'}catch(e){}if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  const m=document.querySelectorAll('meta[name="theme-color"]');if(t!=='auto')m.forEach(x=>x.setAttribute('content',t==='dark'?'#080808':'#F4F4F2'))}
+applyTheme();
+const themeNow=()=>{try{return localStorage.getItem('tk-theme')||'auto'}catch(e){return 'auto'}};
+function appearanceCard(){const t=themeNow();return `<div class="card"><h3 style="margin-top:0">\u{1F319} Appearance</h3><p class="small muted" style="margin:0 0 8px">Just for this phone.</p>
+  <div class="seg3" role="group" aria-label="Appearance">${[['auto','Match my phone'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button data-act="set-theme" data-v="${v}" aria-pressed="${t===v}">${l}</button>`).join('')}</div></div>`}
+
+const SET_SECS=[
+  {id:'club',ic:'\u26BD',t:'Club',d:'Club name, season dates, fields and addresses',admin:1,k:'name season dates fields venues address park'},
+  {id:'teams',ic:'\u{1F465}',t:'Teams',d:'Coaches, join codes, rename, archive, add a team',admin:1,k:'team join code rename archive add coaches'},
+  {id:'coaches',ic:'\u{1F464}',t:'Coaches',d:'Roles, team assignments, invite a coach',admin:1,k:'coach invite email role all teams assign'},
+  {id:'families',ic:'\u{1F46A}',t:'Families',d:'Approvals, chat quiet hours, privacy note',admin:1,k:'approve player parent family chat quiet hours privacy'},
+  {id:'badges',ic:'\u{1F3C5}',t:'Badges and rewards',d:'Badge levels for each age group',admin:1,k:'badge tiers bronze diamond levels reward'},
+  {id:'events',ic:'\u{1F3AF}',t:'Tryouts and camps',d:'Tryout dates and sign-up links',admin:1,k:'tryout camp clinic sign up link dates'},
+  {id:'alerts',ic:'\u{1F514}',t:'Notifications',d:'Phone alerts, test alert',admin:0,k:'push phone alert notification test keys'},
+  {id:'app',ic:'\u2699\uFE0F',t:'App',d:'Light or dark, Home widgets, export to a spreadsheet',admin:0,k:'theme dark light widgets home export csv spreadsheet download'}];
+function settingsView(){const adm=!!S.session.approver,secs=SET_SECS.filter(s=>adm||!s.admin);
+  if(ui.setSec&&secs.some(s=>s.id===ui.setSec))return setSection(ui.setSec);
+  const q=(ui.setQ||'').trim().toLowerCase(),L=q?secs.filter(s=>(s.t+' '+s.d+' '+s.k).toLowerCase().includes(q)):secs;
+  return `<h2>Settings</h2><div class="setsearch"><input id="set-q" type="search" placeholder="Search settings" value="${esc(ui.setQ||'')}" aria-label="Search settings" autocomplete="off"></div>
+  <div class="setlist">${L.map(s=>`<button class="setrow" data-act="set-sec" data-v="${s.id}"><span class="seticon">${s.ic}</span><span class="settx"><strong>${s.t}</strong><small>${s.d}</small></span><span class="setchev" aria-hidden="true">\u203A</span></button>`).join('')||'<p class="muted small">Nothing matches.</p>'}</div>
+  ${adm?'':'<p class="small muted">Club settings are managed by the club admin.</p>'}`}
+function setBack(label){return `<button class="backbtn" data-act="set-sec" data-v="">${label||'Settings'}</button>`}
+function setSection(id){const s=SET_SECS.find(x=>x.id===id);const h=`${setBack()}<h2>${s.t}</h2>`;
+  if(id==='club')return h+clubSec();if(id==='teams')return ui.setTeam?teamDetail(ui.setTeam):h+teamsSec();if(id==='coaches')return ui.setCoach?coachDetail(ui.setCoach):h+coachesSec();
+  if(id==='families')return h+familiesSec();if(id==='badges')return h+`<div class="card"><p style="margin-top:0">Set how many it takes to reach Bronze, Silver, Gold, Platinum and Diamond for each badge. Younger age groups can have lower numbers.</p><button class="btn" data-act="nav" data-v="blevels">Open badge levels</button></div>`;
+  if(id==='events')return h+eventsSec();if(id==='alerts')return h+alertsSec();if(id==='app')return h+appSec();return h}
+/* club */
+function clubSec(){const V=Object.entries(S.venues||{}).sort((a,b)=>a[0].localeCompare(b[0]));
+  return `<div class="card"><label for="cl-name">Club name</label><input id="cl-name" value="${esc(cfg('club_name')||'Bayou City Lobos')}">
+    <div class="row wrapbtns"><span style="flex:1 1 140px"><label for="cl-ss">Season starts</label><input id="cl-ss" type="date" value="${esc(cfg('season_start'))}"></span><span style="flex:1 1 140px"><label for="cl-se">Season ends</label><input id="cl-se" type="date" value="${esc(cfg('season_end'))}"></span></div>
+    <p class="small muted">Season dates set what "All season" means on leaderboards and in exports.</p><p class="err" id="err"></p><button class="btn small" data-act="cl-save">Save</button></div>
+  <div class="card"><h3 style="margin-top:0">Fields and addresses</h3><p class="small muted" style="margin:0 0 8px">Used for directions on game day and practices. TekLab also learns these when you import a schedule.</p>
+    ${V.map(([k,a],i)=>`<div class="venrow"><strong>${esc((S.venueNames||{})[k]||k)}</strong><input id="vn-${i}" data-vk="${esc(k)}" value="${esc(a)}" aria-label="Address"><button class="link small" data-act="vn-save" data-v="${i}">Save</button></div>`).join('')||'<p class="small muted">No fields saved yet.</p>'}
+    <h4 style="margin:12px 0 4px">Add a field</h4><div class="row wrapbtns"><input id="vn-new-name" placeholder="Christ the King, Field 2" style="flex:1 1 160px"><input id="vn-new-addr" placeholder="Street address" style="flex:2 1 200px"><button class="btn small" data-act="vn-add">Add</button></div></div>`}
+/* teams */
+function teamsSec(){if(ui.ns)return newSeasonView();const q=(ui.teamQ||'').toLowerCase(),all=teamsInOrder(S.allTeams||S.teams),L=all.filter(t=>!q||t.name.toLowerCase().includes(q)),act=L.filter(t=>!t.archived),arc=L.filter(t=>t.archived);
+  const row=t=>{const cs=S.teamCoaches.filter(a=>a.team_id===t.id).map(a=>coachName(a.coach_id));return `<button class="setrow" data-act="set-team" data-v="${t.id}"><span class="settx"><strong>${esc(t.name)}</strong><small>${cs.length?esc(cs.join(', ')):'No coaches yet'} \u00B7 code ${esc(t.code||'')}</small></span><span class="setchev">\u203A</span></button>`};
+  return `<div class="card"><h3 style="margin-top:0">Add a team</h3><p class="small muted" style="margin:0 0 6px">Name it like <strong>U11 Girls</strong> or <strong>U10 Boys B</strong>. A join code is made for you.</p>
     <div class="row wrapbtns"><input id="nt-name" placeholder="U11 Girls" autocomplete="off" style="flex:1;min-width:160px"><button class="btn small" data-act="team-add">Add team</button></div><p class="err" id="err-nt"></p></div>
-  ${S.tryReady?`<div class="card" id="set-try"><h3 style="margin-top:0">Tryouts</h3><div class="row wrapbtns">${S.trySessReady?'<button class="btn small ghost" data-act="set-go-dates">Edit tryout dates</button><button class="btn small ghost" data-act="sess-link">Copy parent sign-up link</button>':''}<button class="btn small ghost" data-act="set-go-try">Open Tryouts</button></div>
-    ${ui.sessLink?`<p class="small" style="margin:8px 0 0">${esc(location.origin+location.pathname+'?tryout')}</p>`:''}</div>`:''}`}
+  ${S.teams.length?`<div class="card"><h3 style="margin-top:0">New season</h3><p class="small muted" style="margin:0 0 8px">${S.cfg&&S.cfg.season?'Now: <strong>'+esc(S.cfg.season)+'</strong>. ':''}Move teams up an age group, archive old ones and reset rosters in one go. History is kept.</p><button class="btn small ghost" data-act="ns-open">Start a new season</button></div>`:''}
+  <div class="setsearch"><input id="team-q" type="search" placeholder="Find a team" value="${esc(ui.teamQ||'')}" aria-label="Find a team" autocomplete="off"></div>
+  <div class="setlist">${act.map(row).join('')||'<p class="muted small">No teams match.</p>'}</div>
+  ${arc.length?`<details class="card"><summary><strong>Archived (${arc.length})</strong></summary><div class="setlist">${arc.map(row).join('')}</div></details>`:''}`}
+function teamDetail(id){const t=(S.allTeams||S.teams).find(x=>x.id===id);if(!t){ui.setTeam=null;return teamsSec()}
+  const on=S.teamCoaches.filter(a=>a.team_id===t.id),off=S.coaches.filter(c=>!on.some(a=>a.coach_id===c.id)),kids=(S.players||[]).filter(p=>p.team===t.id&&p.status==='active').length,ros=(S.roster||[]).filter(r=>r.team===t.id&&r.active).length;
+  return `<button class="backbtn" data-act="set-team" data-v="">Teams</button><h2>${esc(t.name)}${t.archived?' <span class="rtag wait">Archived</span>':''}</h2>
+  <p class="small muted">${ros} on the roster \u00B7 ${kids} famil${kids===1?'y':'ies'} using TekLab</p>
+  <div class="card"><h3 style="margin-top:0">Coaches</h3><div class="chips">${on.map(a=>`<span class="chip setc">${esc(coachName(a.coach_id))}<button class="setx" data-act="set-tc-del" data-t="${t.id}" data-id="${a.coach_id}" aria-label="Remove ${esc(coachName(a.coach_id))}">\u00D7</button></span>`).join('')||'<span class="small muted">No coaches assigned</span>'}</div>
+    ${off.length?`<div class="row" style="margin-top:8px"><select id="stc-${t.id}" aria-label="Add a coach" style="flex:1"><option value="">Add a coach\u2026</option>${off.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button class="btn small" data-act="set-tc-add" data-t="${t.id}">Add</button></div>`:''}</div>
+  <div class="card"><h3 style="margin-top:0">Join code</h3><p style="margin:0 0 8px"><span class="joincode">${esc(t.code||'')}</span></p><p class="small muted" style="margin:0 0 8px">Families type this to connect to ${esc(t.name)}.</p><button class="btn small ghost" data-act="copy" data-v="${esc(t.code||'')}">Copy code</button></div>
+  <div class="card"><label for="tr-name">Team name</label><div class="row"><input id="tr-name" value="${esc(t.name)}" style="flex:1"><button class="btn small" data-act="team-rename" data-id="${t.id}">Rename</button></div>
+    <p class="small muted">Keep the age and boys or girls in the name (like U10 Boys B) so the team sorts in the right place.</p></div>
+  <div class="card"><h3 style="margin-top:0">${t.archived?'Bring this team back':'Archive this team'}</h3><p class="small muted" style="margin:0 0 8px">${t.archived?'It goes back into the team lists and wheels.':'Archived teams leave the team lists and wheels but keep all their history. Nothing is deleted.'}</p>
+    <button class="btn small ${t.archived?'':'ghost'}" data-act="team-archive" data-id="${t.id}" data-v="${t.archived?'0':'1'}">${t.archived?'Unarchive':'Archive'}</button></div>`}
+/* coaches */
+function coachesSec(){const role=c=>c.is_approver?'Club admin':c.all_teams?'All teams':'Assigned teams';
+  return `<div class="setlist">${S.coaches.map(c=>{const n=S.teamCoaches.filter(a=>a.coach_id===c.id).length;return `<button class="setrow" data-act="set-coach" data-v="${c.id}"><span class="av ini lav" style="background:${AVC[[...c.id].reduce((s,x)=>s+x.charCodeAt(0),0)%AVC.length]}">${esc(c.name.slice(0,1).toUpperCase())}</span><span class="settx"><strong>${esc(c.name)}</strong><small>${role(c)}${c.is_approver||c.all_teams?'':` \u00B7 ${n} team${n===1?'':'s'}`}</small></span><span class="setchev">\u203A</span></button>`}).join('')}</div>
+  ${inviteCard()}`}
+function coachDetail(id){const c=S.coaches.find(x=>x.id===id);if(!c){ui.setCoach=null;return coachesSec()}const mine=new Set(S.teamCoaches.filter(a=>a.coach_id===c.id).map(a=>a.team_id));
+  return `<button class="backbtn" data-act="set-coach" data-v="">Coaches</button><h2>${esc(c.name)}</h2>
+  <div class="card"><h3 style="margin-top:0">What they can edit</h3>${c.is_approver?'<p style="margin:0">Club admin: everything, including Settings.</p>':`
+    <div class="seg3" role="group" aria-label="Access"><button data-act="coach-all" data-id="${c.id}" data-v="0" aria-pressed="${!c.all_teams}">Assigned teams</button><button data-act="coach-all" data-id="${c.id}" data-v="1" aria-pressed="${!!c.all_teams}">All teams</button></div>
+    <p class="small muted" style="margin:6px 0 0">Everyone can see every team. This is about who can change practices, game day sheets, rosters and attendance.</p>`}</div>
+  ${c.is_approver?'':`<div class="card"><h3 style="margin-top:0">Teams</h3><p class="small muted" style="margin:0 0 6px">Tap to assign or remove.</p><div class="chips wrapchips">${teamsInOrder(S.teams).map(t=>`<button class="chip" data-act="coach-team" data-id="${c.id}" data-t="${t.id}" aria-pressed="${mine.has(t.id)}">${esc(t.name)}</button>`).join('')}</div></div>`}`}
+/* families */
+function familiesSec(){const pend=(S.pending||[]).length,cq=(cfg('chat_quiet_default')||'1,1320,360').split(',').map(Number),hrs=[...Array(48)].map((_,i)=>i*30);
+  return `<div class="card"><div class="row between"><span><strong>Players waiting for approval</strong><br><span class="small muted">${pend?pend+' waiting':'All caught up'}</span></span><button class="btn small ${pend?'':'ghost'}" data-act="home-go" data-v="roster">Open</button></div></div>
+  <div class="card"><h3 style="margin-top:0">Team chat quiet hours</h3><p class="small muted" style="margin:0 0 8px">Parents can\u2019t post during these hours. Applies to every team that hasn\u2019t set its own. Coaches can still post.</p>
+    <label class="row" style="gap:8px"><input type="checkbox" id="cq-def-on" ${cq[0]?'checked':''} style="width:auto"> Quiet hours on</label>
+    <div class="row wrapbtns" style="margin-top:6px"><span>From <select id="cq-def-s">${hrs.map(x=>`<option value="${x}" ${x===cq[1]?'selected':''}>${hm(x)}</option>`).join('')}</select></span><span>to <select id="cq-def-e">${hrs.map(x=>`<option value="${x}" ${x===cq[2]?'selected':''}>${hm(x)}</option>`).join('')}</select></span></div>
+    <button class="btn small" data-act="cq-def-save" style="margin-top:8px">Save for all teams</button></div>
+  <div class="card"><div class="row between"><span><strong>Privacy note</strong><br><span class="small muted">What families agree to when they sign up</span></span><a class="btn small ghost" href="privacy.html" target="_blank" rel="noopener">View</a></div></div>`}
+/* events */
+function eventsSec(){return `${S.tryReady?`<div class="card"><h3 style="margin-top:0">Tryouts</h3><div class="row wrapbtns">${S.trySessReady?'<button class="btn small ghost" data-act="set-go-dates">Edit tryout dates</button><button class="btn small ghost" data-act="sess-link">Copy parent sign-up link</button>':''}<button class="btn small ghost" data-act="set-go-try">Open Tryouts</button></div>
+    ${ui.sessLink?`<p class="small" style="margin:8px 0 0">${esc(location.origin+location.pathname+'?tryout')}</p>`:''}</div>`:''}
+  <div class="card"><h3 style="margin-top:0">Camps and clinics</h3><p class="small muted" style="margin:0 0 8px">Each camp has its own parent sign-up link on its page.</p><button class="btn small ghost" data-act="nav" data-v="events">Open Events</button></div>`}
+/* notifications */
+function alertsSec(){const sup='serviceWorker' in navigator&&'PushManager' in window;
+  return `<div class="card"><h3 style="margin-top:0">This phone</h3>${!sup?'<p class="small" style="margin:0">This browser can\u2019t get alerts. On iPhone, add TekLab to your Home Screen and open it from there.</p>':S.pushOn?`<p style="margin:0 0 8px">\u2705 Alerts are on for this phone.</p>${S.session.approver?'<button class="btn small ghost" data-act="push-test">Send me a test alert</button>':''}`:S.vapid?'<p style="margin:0 0 8px">Alerts are off for this phone.</p><button class="btn small" data-act="push-on">Turn on alerts</button>':'<p class="small muted" style="margin:0">Phone alerts aren\u2019t set up for the club yet.</p>'}</div>
+  ${S.session.approver?pushSetupCard():''}`}
+/* app */
+function appSec(){return `${appearanceCard()}${calendarCard()}
+  <div class="card"><div class="row between"><span><strong>Home screen widgets</strong><br><span class="small muted">Put your Home screen back to the default widgets</span></span><button class="btn small ghost" data-act="w-reset">Reset</button></div></div>
+  ${S.session.approver?`<div class="card"><h3 style="margin-top:0">Export to a spreadsheet</h3><p class="small muted" style="margin:0 0 8px">Downloads a CSV file that opens in Excel, Numbers or Google Sheets.</p>
+    <div class="row wrapbtns"><button class="btn small ghost" data-act="csv" data-v="roster">Rosters</button><button class="btn small ghost" data-act="csv" data-v="att">Attendance</button><button class="btn small ghost" data-act="csv" data-v="families">Families using TekLab</button></div></div>`:''}
+  <p class="small muted">TekLab \u00B7 teklab.club</p>`}
+function csvDownload(name,rows){const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const txt='\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
+function csvExport(kind){const tn=id=>(team(id)||{}).name||id,from=cfg('season_start')||'',d=today();
+  if(kind==='roster')return csvDownload(`teklab-rosters-${d}.csv`,[['Team','Player','Number','Status','Guest'],...teamsInOrder(S.allTeams||S.teams).flatMap(t=>(S.roster||[]).filter(r=>r.team===t.id).map(r=>[t.name,r.name,r.number,!r.active?'Not returning':r.awaiting?'Awaiting':'Returning',r.guest?'Yes':'']))]);
+  if(kind==='att'){const rows=[['Team','Player','Present','Late','Excused','Absent','Attendance points']];teamsInOrder(S.allTeams||S.teams).forEach(t=>(S.roster||[]).filter(r=>r.team===t.id).forEach(r=>{const c={present:0,late:0,excused:0,absent:0};
+      for(const k in S.att||{}){const i=k.indexOf('|');if(k.slice(0,i)!==r.id)continue;if(from&&k.slice(i+1)<from)continue;const st=S.att[k].status;if(c[st]!=null)c[st]++}rows.push([t.name,r.name,c.present,c.late,c.excused,c.absent,attPoints(r.id,from).pts])}));
+    return csvDownload(`teklab-attendance-${d}.csv`,rows)}
+  if(kind==='families')return csvDownload(`teklab-families-${d}.csv`,[['Team','Player','Status'],...(S.players||[]).map(p=>[tn(p.team),p.name,p.status])]);}
+
 function coachesCard(){
   return `<div class="card"><h3>Coaches</h3>
     <p class="small muted" style="margin:0 0 4px">All teams: can edit practices, game day sheets, rosters and attendance for every team. Otherwise only the teams they\u2019re assigned to.</p>
     ${S.coaches.map(c=>`<div class="squad"><span><strong>${esc(c.name)}</strong><br><span class="small muted">${c.is_approver?'Approver, all teams':c.all_teams?'All teams':'Assigned teams only'}</span></span><span></span>
       ${c.is_approver||c.all_teams===undefined?'<span></span>':`<button class="btn small ${c.all_teams?'ghost':''}" data-act="coach-all" data-id="${c.id}" data-v="${c.all_teams?'0':'1'}">${c.all_teams?'Limit to assigned':'Give all teams'}</button>`}</div>`).join('')}
     ${S.invites.length?`<p class="small muted" style="margin:10px 0 0">Not signed in yet. Tap <strong>Email</strong> or <strong>Text</strong> to send them their sign-in steps.</p>`:''}
+    ${S.invites.map(i=>`<div class="squad${ui.justInvited===i.email?' fresh':''}"><span><strong>${esc(i.name)}</strong><br><span class="small muted">Invited: ${esc(i.email)}</span></span><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn small" href="${inviteMailto(i)}">Email</a><button class="btn small ghost" data-act="invite-share" data-email="${esc(i.email)}">Text / copy</button></span><button class="link" data-act="invite-remove" data-email="${esc(i.email)}">Cancel</button></div>`).join('')}
+    <h3 style="margin-top:14px">Invite a coach</h3><p class="small muted">Add their name and the exact email they will sign in with (a Gmail is easiest). Then tap <strong>Email</strong> next to their name to send the sign-in steps from your own mail app.</p>
+    <label for="inv-name">Name</label><input id="inv-name" placeholder="Tori">
+    <label for="inv-email">Email</label><input id="inv-email" type="email" placeholder="coach@example.com">
+    <p class="err" id="err-inv"></p><button class="btn small" data-act="invite">Add coach</button></div>`;
+}
+function inviteCard(){
+  return `<div class="card">${S.invites.length?`<p class="small muted" style="margin:10px 0 0">Not signed in yet. Tap <strong>Email</strong> or <strong>Text</strong> to send them their sign-in steps.</p>`:''}
     ${S.invites.map(i=>`<div class="squad${ui.justInvited===i.email?' fresh':''}"><span><strong>${esc(i.name)}</strong><br><span class="small muted">Invited: ${esc(i.email)}</span></span><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn small" href="${inviteMailto(i)}">Email</a><button class="btn small ghost" data-act="invite-share" data-email="${esc(i.email)}">Text / copy</button></span><button class="link" data-act="invite-remove" data-email="${esc(i.email)}">Cancel</button></div>`).join('')}
     <h3 style="margin-top:14px">Invite a coach</h3><p class="small muted">Add their name and the exact email they will sign in with (a Gmail is easiest). Then tap <strong>Email</strong> next to their name to send the sign-in steps from your own mail app.</p>
     <label for="inv-name">Name</label><input id="inv-name" placeholder="Tori">
@@ -3352,7 +3534,7 @@ const campOf=id=>(S.camps||[]).find(c=>c.id===id);
 const campersOf=cid=>(S.campers||[]).filter(p=>p.camp===cid);
 const cgroupsOf=cid=>(S.cgroups||[]).filter(g=>g.camp===cid).sort((a,b)=>a.sort-b.sort||a.name.localeCompare(b.name));
 const cgroupName=id=>((S.cgroups||[]).find(g=>g.id===id)||{}).name||'';
-const dayTxt=(iso,o)=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',o||{weekday:'short',month:'short',day:'numeric'}):'';
+const dayTxt=(iso,o)=>iso?new Date(iso+'T12:00:00').toLocaleDateString(i18nOn()?'es-US':'en-US',o||{weekday:'short',month:'short',day:'numeric'}):'';
 function campDays(c){const out=[];if(!c||!c.start)return out;let d=new Date(c.start+'T12:00:00');const e=new Date((c.end||c.start)+'T12:00:00');let n=0;
   while(d<=e&&n<31){out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);d.setDate(d.getDate()+1);n++}return out}
 function campDay(c){const ds=campDays(c);if(ui.campDay&&ds.includes(ui.campDay))return ui.campDay;const t=todayISO();return ds.includes(t)?t:t<ds[0]?ds[0]:ds[ds.length-1]||t}
@@ -3584,7 +3766,7 @@ async function tMake(tid){const tr=(S.ctours||[]).find(t=>t.id===tid),T=tteamsOf
 /* ----- parent sign-up page (?camp=<id>) ----- */
 const PUB_CAMP_ID=new URLSearchParams(location.search).get('camp');
 async function pubCampLoad(){ui.pc=ui.pc||{};try{const {data,error}=await sb.from('camps').select('*').order('start_day');S.pubCamps=error?null:(data||[]).map(mapCamp).filter(c=>c.open&&c.end>=todayISO())}catch(e){S.pubCamps=null}BOOT.state='ready';render()}
-function pubCampView(){const u=ui.pc||(ui.pc={}),L=S.pubCamps;const head=`<div class="pubhead">${WORDMARK}<h2>Camp sign-up</h2><p class="muted">Bayou City Lobos camps and clinics.</p></div>`;
+function pubCampView(){const u=ui.pc||(ui.pc={}),L=S.pubCamps;const head=`<div class="pubhead">${langSwitch('pubsw')}${WORDMARK}<h2>Camp sign-up</h2><p class="muted">Bayou City Lobos camps and clinics.</p></div>`;
   if(BOOT.state==='loading'||L===undefined)return `<div class="pub">${head}<p class="muted">Loading\u2026</p></div>`;
   const c=(L||[]).find(x=>x.id===(u.camp||PUB_CAMP_ID));
   if(!c){const open=(L||[]);return `<div class="pub">${head}${open.length?`<div class="card"><h3 style="margin-top:0">Pick a camp</h3>${open.map(x=>`<button class="findrow" data-act="pc-pick" data-id="${x.id}"><strong>${esc(x.name)}</strong><span class="small muted">${esc(campWhen(x))} \u00B7 ${esc(campAges(x))}${x.location?' \u00B7 '+esc(x.location):''}</span></button>`).join('')}</div>`:'<div class="card"><p style="margin:0">Sign-up isn\u2019t open for any camp right now. Please contact the club.</p></div>'}</div>`}
@@ -3789,7 +3971,7 @@ function wRefresh(){const g=document.getElementById('wgrid');if(!g||ui.wEdit)ret
 setInterval(()=>{if(document.hidden||!S.session)return;if(ui.view==='home'||ui.view==='today')wRefresh();if(S.wx&&Date.now()-S.wx.at>15*60000&&document.getElementById('wgrid'))wxLoad()},60000);
 function familyHome(){const p=player(ui.child);if(!p)return pendingView(S.children.find(c=>c.id===ui.child));const hr=new Date().getHours();
   return `<section class="tkhero"><p class="hd">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}, ${esc(parentFirst()||p.name.split(' ')[0])}</h2>
-    <div class="hstats"><span class="hstat"><b>${streak(p.id)}</b> day streak</span><span class="hstat"><b>${points(p.id,7)}</b> pts this week</span><span class="hstat">${esc(p.name)} · ${esc((team(p.team)||{}).name||'')}</span></div></section>${nameCard()}${widgetGrid()}`}
+    <div class="hstats"><span class="hstat"><b>${streak(p.id)}</b> day streak</span><span class="hstat"><b>${points(p.id,7)}</b> pts this week</span><span class="hstat">${esc(p.name)} · ${esc((team(p.team)||{}).name||'')}</span></div></section>${nameCard()}${famWeek(p)}${chCard(p)}${widgetGrid()}`}
 function newsCard(t){if(!S.newsReady)return '';const L=(S.news||[]).filter(n=>n.team_id===t).slice(0,5);
   return `<div class="card"><h3 style="margin-top:0">\u{1F4E3} Team news</h3><p class="small muted" style="margin:0 0 6px">Short updates families see on their Home screen.</p>
     <textarea id="news-body" rows="2" maxlength="600" placeholder="e.g. Bring white and navy jerseys Saturday. Arrive 45 min early."></textarea><div class="row" style="margin-top:6px"><button class="btn small" data-act="news-post" data-id="${t}">Post to families</button></div>
@@ -3827,7 +4009,7 @@ function coachTiles(){const pend=S.pending.length,kids=(S.roster||[]).filter(r=>
 function homeView(){const name=(S.session.name||'Coach').split(' ')[0],items=todayItems(),nx=items.length?null:nextUp(),hr=new Date().getHours();
   const hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',kids=(S.roster||[]).filter(r=>r.active).length,wk=addDays(todayISO(),7),games=(S.lineups||[]).filter(l=>l.day>=todayISO()&&l.day<=wk&&myTeamIds().includes(l.team)).length;
   return `<section class="tkhero"><p class="hd">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h2>${hi}, ${esc(name)}</h2>
-    <div class="hstats"><span class="hstat"><b>${items.length}</b> today</span><span class="hstat"><b>${games}</b> game${games===1?'':'s'} this week</span><span class="hstat"><b>${kids}</b> players</span>${S.pending.length?`<button class="hstat hpend" data-act="home-go" data-v="roster"><b>${S.pending.length}</b> waiting</button>`:''}</div></section>${widgetGrid()}`}
+    <div class="hstats"><span class="hstat"><b>${items.length}</b> today</span><span class="hstat"><b>${games}</b> game${games===1?'':'s'} this week</span><span class="hstat"><b>${kids}</b> players</span>${S.pending.length?`<button class="hstat hpend" data-act="home-go" data-v="roster"><b>${S.pending.length}</b> waiting</button>`:''}</div></section>${chCoachCard()}${widgetGrid()}`}
 function eventsView(){const t=todayISO(),ss=S.trySessReady?(S.trySess||[]).slice().sort((a,b)=>(a.day+a.starts).localeCompare(b.day+b.starts)):[],todayS=ss.filter(x=>x.day===t),nextS=ss.find(x=>x.day>t);
   const und=S.tryReady?S.tryouts.filter(p=>p.status==='pool'&&!isNoShow(p)).length:0,ns=S.tryReady?S.tryouts.filter(isNoShow).length:0,acc=S.tryReady?S.tryouts.filter(p=>p.status==='placed').length:0;
   const camps=S.campReady?S.camps.filter(c=>c.end>=t).sort((a,b)=>a.start.localeCompare(b.start)):[];
@@ -4129,6 +4311,174 @@ function kidPhotoRow(c){if(c.status!=='active')return '';setTimeout(()=>ensurePh
   return `<div class="kidphoto">${avatar(c.id,c.name,'kav')}<span class="row" style="gap:10px;flex-wrap:wrap"><label class="btn small ghost" style="cursor:pointer">\u{1F4F7} ${c.photo?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-kidphoto="${c.id}" hidden></label>${c.photo?`<button class="link danger small" data-act="kidphoto-del" data-id="${c.id}">Remove</button>`:''}</span></div>
     <p class="small muted" style="margin:2px 0 8px">Shown on the team leaderboard. Only ${esc((team(c.team)||{}).name||'team')} families and coaches can see it.</p>`}
 
+/* ===================== r84: Español for families and players ===================== */
+const LANG=(()=>{try{const s=localStorage.getItem('tk-lang');if(s)return s}catch(e){}return /^es/i.test(navigator.language||'')?'es':'en'})();
+const TIER_ES={Bronze:'Bronce',Silver:'Plata',Gold:'Oro',Platinum:'Platino',Diamond:'Diamante'};
+const BADGE_ES={'On Fire':'En Racha','Grinder':'Incansable','Point Machine':'Máquina de Puntos','Rep Machine':'Máquina de Repeticiones','Weekend Warrior':'Guerrero de Fin de Semana','Ever Present':'Siempre Presente','On Time':'Puntual','Reliable':'Confiable','Iron':'De Hierro','Sniper':'Goleador','Playmaker':'Creador de Juego','Brace':'Doblete','Hat Trick Hero':'Rey del Hat Trick','Double Threat':'Doble Amenaza','Vision':'Visión','The Wall':'La Muralla','Lockdown':'Candado','Camper':'Campista','Camp Regular':'Fijo de Campamento','Champion':'Campeón','Lobos Cup':'Copa Lobos','All-Rounder':'Completo','Legend':'Leyenda'};
+const UNIT_ES={'day streak':'días seguidos','full days of reps':'días completos de repeticiones','points':'puntos','drills ticked off':'ejercicios completados','weekend days of reps':'días de fin de semana con repeticiones','practices attended':'prácticas asistidas','practices on time':'prácticas a tiempo','Going / Not going answers':'respuestas de Va / No va','games played':'partidos jugados','goals':'goles','assists':'asistencias','games with 2+ goals':'partidos con 2+ goles','hat tricks':'hat tricks','games with a goal and an assist':'partidos con gol y asistencia','assists before the assist':'pases previos a la asistencia','saves':'atajadas','recoveries and blocks':'recuperaciones y bloqueos','camp days':'días de campamento','camps':'campamentos','camp tournament wins':'torneos de campamento ganados','Lobos Cup wins':'Copas Lobos ganadas','different badges earned':'insignias distintas ganadas','Diamond badges':'insignias Diamante'};
+const ES={
+'(optional)':'(opcional)','+ Add a second parent or guardian':'+ Agregar otro padre, madre o tutor','A new player only appears on a roster once a club coach approves them.':'Un jugador nuevo aparece en el equipo solo cuando un entrenador del club lo aprueba.',
+'A parent or guardian creates the account and signs in with their own email. Children do not sign up themselves.':'Un padre, madre o tutor crea la cuenta e inicia sesión con su propio correo. Los niños no se registran solos.',
+'Add a photo':'Agregar una foto','Change photo':'Cambiar foto','Add another player':'Agregar otro jugador','Add player':'Agregar jugador','Add to calendar':'Agregar al calendario','Add your player':'Agrega a tu jugador','Add your player first, then ask to join their team chat.':'Primero agrega a tu jugador y luego pide unirte al chat de su equipo.',
+'All tryout dates':'Todas las fechas de pruebas','Anything the coaches should know? (optional)':'¿Algo que deban saber los entrenadores? (opcional)','Approval.':'Aprobación.',
+'At the club’s discretion, players 13 and over may get their own login. You keep full access and can turn it off at any time.':'A criterio del club, los jugadores de 13 años o más pueden tener su propio acceso. Tú mantienes acceso completo y puedes desactivarlo cuando quieras.',
+'Badges':'Insignias','Board':'Tabla','Before you add your player':'Antes de agregar a tu jugador','Boys':'Niños','Girls':'Niñas','Boys or girls':'Niño o niña','Calendar':'Calendario','Calendar link isn’t available right now.':'El enlace del calendario no está disponible ahora.',
+'Camp':'Campamento','Camp sign-up':'Inscripción al campamento','Camps & tryouts':'Campamentos y pruebas','Camps and clinics.':'Campamentos y clínicas.','Changes.':'Cambios.','Chat':'Chat','Choose a team':'Elige un equipo','Choose…':'Elige…',
+'Club coaching staff see your child’s name, team and training activity. Families on the same team see first name, last initial and points on the team leaderboard. Nothing is sold or shared outside the club.':'Los entrenadores del club ven el nombre de tu hijo, su equipo y su actividad de entrenamiento. Las familias del mismo equipo ven el nombre, la inicial del apellido y los puntos en la tabla del equipo. Nada se vende ni se comparte fuera del club.',
+'Coaches and other parents see your first name and last initial, like Maria G.':'Los entrenadores y otros padres ven tu nombre y la inicial de tu apellido, como Maria G.','Coming up':'Próximos','Continue':'Continuar','Date of birth':'Fecha de nacimiento',
+'Earn points':'Gana puntos','Edit Home screen':'Editar Inicio','Email':'Correo','Family':'Familia','Finish today’s reps to start a streak.':'Termina las repeticiones de hoy para empezar una racha.','First name':'Nombre','Last name':'Apellido',
+'First name and last initial, their team, and which training reps they complete. From the club registration form we also keep their date of birth, jersey number, shirt size, school, skill level and photo permission, plus your name, phone and email. Tryouts collect a little more, listed below.':'Nombre e inicial del apellido, su equipo y qué repeticiones de entrenamiento completa. Del formulario de inscripción del club también guardamos su fecha de nacimiento, número de camiseta, talla, escuela, nivel y permiso de fotos, además de tu nombre, teléfono y correo. Las pruebas piden un poco más, como se explica abajo.',
+'Games':'Partidos','Going':'Va','Not going':'No va','Pending':'Pendiente','Home':'Inicio','Team chat':'Chat del equipo','Leaderboard':'Tabla','Streak':'Racha','Team news':'Noticias del equipo','Next game':'Próximo partido','Next practice':'Próxima práctica','Weather':'Clima','Practices':'Prácticas','Practice attendance':'Asistencia a prácticas',
+'I am the parent or legal guardian, and I agree to the privacy note above.':'Soy el padre, la madre o el tutor legal y acepto el aviso de privacidad de arriba.',
+'If you report a medical condition, physician or emergency contact on the registration form, or sign the waiver there, we keep those too. Registration details, including these, are seen only by your child’s own team coaches and the club director.':'Si en el formulario de inscripción reportas una condición médica, un médico o un contacto de emergencia, o firmas la exención, también lo guardamos. Esos datos de inscripción solo los ven los entrenadores del equipo de tu hijo y el director del club.',
+'Is there a second parent or guardian?':'¿Hay otro padre, madre o tutor?','Last 7 days':'Últimos 7 días','Medical and emergency details.':'Datos médicos y de emergencia.','Message':'Mensaje','Message all the coaches':'Escribir a todos los entrenadores','Message options':'Opciones del mensaje',
+'No news from the coach yet.':'Aún no hay noticias del entrenador.','No points yet for this period. Be the first.':'Aún no hay puntos en este período. ¡Sé el primero!','No points yet this week.':'Aún no hay puntos esta semana.','No practices marked yet. Coaches take attendance at each practice.':'Aún no hay prácticas registradas. Los entrenadores toman asistencia en cada práctica.',
+'No sign-ups open right now.':'No hay inscripciones abiertas ahora.','No tryout dates are open right now.':'No hay fechas de pruebas abiertas ahora.','Nothing else to do for now. Check back later.':'Nada más por hacer ahora. Vuelve más tarde.','Older players.':'Jugadores mayores.',
+'Only players whose families use the app are listed.':'Solo aparecen los jugadores cuyas familias usan la app.','Only the club’s coaches see this. It sets the age group.':'Solo lo ven los entrenadores del club. Define la categoría de edad.','Only this team’s coaches see it':'Solo lo ven los entrenadores de este equipo',
+'Open Badges':'Abrir Insignias','Open Leaderboard':'Abrir Tabla','Open Next game':'Abrir Próximo partido','Open Streak':'Abrir Racha','Open Team chat':'Abrir Chat del equipo','Parent (you)':'Padre/madre (tú)','Parent names and Going / Not going.':'Nombres de los padres y Va / No va.',
+'Parent or guardian':'Padre, madre o tutor','Phone':'Teléfono','Player first name':'Nombre del jugador','Player last name':'Apellido del jugador','Player’s first name and last initial':'Nombre del jugador e inicial del apellido','Privacy note':'Aviso de privacidad','Privacy note for parents and guardians':'Aviso de privacidad para padres y tutores',
+'Private':'Privado','Private 1-on-1':'Privado, uno a uno','Private chats are between you and the coach. The club admin can view them if ever needed.':'Los chats privados son entre tú y el entrenador. El administrador del club puede verlos si alguna vez es necesario.','Remove':'Quitar','Reply in team chat':'Responder en el chat del equipo',
+'Reps: 10 points per drill, 20 bonus for a full day.':'Repeticiones: 10 puntos por ejercicio y 20 extra por día completo.','Save':'Guardar','Send':'Enviar','Shown as your first name and last initial in team chat, like Maria G.':'En el chat del equipo aparece tu nombre e inicial del apellido, como Maria G.',
+'Sign out':'Cerrar sesión','Sign up':'Inscribirse','Tap a map app for directions, or add a game to your calendar.':'Toca una app de mapas para llegar, o agrega un partido a tu calendario.','Team':'Equipo',
+'Team chat, coaches and private messages':'Chat del equipo, entrenadores y mensajes privados','Team chat.':'Chat del equipo.','TekLab is the private training app Bayou City Lobos uses for its players and families.':'TekLab es la app privada de entrenamiento que Bayou City Lobos usa con sus jugadores y familias.',
+'Tell the coaches you can’t make it':'Avisa a los entrenadores que no puede ir','Their email':'Su correo','Their first name':'Su nombre','They get their own login. When they sign in to TekLab with this email, they’re linked to your child and the team chat automatically.':'Tendrá su propio acceso. Cuando inicie sesión en TekLab con este correo, quedará vinculado a tu hijo y al chat del equipo automáticamente.',
+'They sign in to teklab.club with that email and they’re linked automatically.':'Inicia sesión en teklab.club con ese correo y queda vinculado automáticamente.','This week':'Esta semana',"Today's reps":'Repeticiones de hoy','Tryout sign-up':'Inscripción a pruebas','Tryouts.':'Pruebas.',
+'Use first name and last initial only. A coach approves every new player before they appear on the team.':'Usa solo el nombre y la inicial del apellido. Un entrenador aprueba a cada jugador nuevo antes de que aparezca en el equipo.','Waiting for approval':'Esperando aprobación','We only keep the first name and last initial.':'Solo guardamos el nombre y la inicial del apellido.',
+'Weather isn’t available right now.':'El clima no está disponible ahora.','Welcome to TekLab':'Bienvenido a TekLab','We’ll update this note as TekLab grows. If we start collecting new information about your child, or use it in a new way, we’ll tell families before that change takes effect.':'Actualizaremos este aviso a medida que TekLab crezca. Si empezamos a recopilar información nueva sobre tu hijo, o a usarla de otra forma, avisaremos a las familias antes de que el cambio entre en vigor.',
+'What should coaches call you?':'¿Cómo deben llamarte los entrenadores?','What we store about you.':'Lo que guardamos sobre ti.','What we store about your child.':'Lo que guardamos sobre tu hijo.','Which tryout are you coming to?':'¿A qué prueba vas a venir?','Who can see it.':'Quién puede verlo.','Who holds the account.':'Quién tiene la cuenta.',
+'You can correct your child’s name or remove them at any time from the Family tab, which deletes their training records. To delete your whole account, or tryout information for a child who does not join the club, contact the club.':'Puedes corregir el nombre de tu hijo o quitarlo cuando quieras desde la pestaña Familia, lo que borra sus registros de entrenamiento. Para borrar toda tu cuenta, o la información de pruebas de un niño que no se une al club, contacta al club.',
+'Your choices.':'Tus opciones.','Your coach hasn’t set reps yet.':'Tu entrenador aún no ha puesto repeticiones.','Your coach hasn’t set reps yet. Check back soon.':'Tu entrenador aún no ha puesto repeticiones. Vuelve pronto.','Your email address, used only to sign you in.':'Tu correo, que solo usamos para iniciar sesión.',
+'Your first name':'Tu nombre','Your last name':'Tu apellido','Your name':'Tu nombre','You’ve been added as a parent or guardian for':'Te agregaron como padre, madre o tutor de','day streak':'días seguidos','days':'días','pts this week':'pts esta semana','has been sent to the club for':'fue enviado al club para',
+'. A coach will approve them soon, and then their daily reps will appear here.':'. Un entrenador lo aprobará pronto y entonces sus repeticiones diarias aparecerán aquí.','. Accept the privacy note below and you’re in.':'. Acepta el aviso de privacidad de abajo y listo.',
+'← All chats':'← Todos los chats','Bayou City Lobos camps and clinics.':'Campamentos y clínicas de Bayou City Lobos.','Bayou City Lobos. Tell us which tryout your child is coming to.':'Bayou City Lobos. Dinos a qué prueba vendrá tu hijo.',
+'Camps and clinics':'Campamentos y clínicas','Who\u2019s coming':'Quién va','Today':'Hoy','Tomorrow':'Mañana','Yesterday':'Ayer','Bronze':'Bronce','Silver':'Plata','Gold':'Oro','Platinum':'Platino','Diamond':'Diamante',
+'Request to join team chat':'Pedir unirme al chat del equipo','Ask to join':'Pedir unirme','No messages yet.':'Aún no hay mensajes.','No messages yet. Say hi! \u{1F44B}':'Aún no hay mensajes. ¡Saluda!','Turn on':'Activar','Get an alert when someone messages you':'Recibe un aviso cuando alguien te escriba',
+'Add TekLab to your Home Screen':'Agrega TekLab a tu pantalla de inicio','Show me how':'Muéstrame cómo','Hide steps':'Ocultar pasos','I did it':'Ya lo hice','Install':'Instalar','Not now':'Ahora no',
+'iPhone or Mac calendar':'Calendario de iPhone o Mac','Google Calendar':'Google Calendar','Copy link':'Copiar enlace','Other calendars and privacy':'Otros calendarios y privacidad','Make a new link':'Crear un enlace nuevo',
+'Put every game and practice in your calendar':'Pon todos los partidos y prácticas en tu calendario','Add it once and new games, practices and time changes show up by themselves. Phones check for updates every few hours.':'Agrégalo una vez y los partidos, prácticas y cambios de horario nuevos aparecen solos. Los teléfonos buscan cambios cada pocas horas.',
+'Outlook: Add calendar \u2192 Subscribe from web, and paste the link. Anyone with this link can see these dates, so only share it with family. If it gets shared by mistake, make a new one and the old link stops working.':'Outlook: Agregar calendario \u2192 Suscribirse desde la web, y pega el enlace. Cualquiera con este enlace puede ver estas fechas, así que compártelo solo con tu familia. Si se comparte por error, crea uno nuevo y el anterior deja de funcionar.',
+'Language':'Idioma','Shown on the team leaderboard.':'Aparece en la tabla del equipo.','Directions':'Cómo llegar','Can\u2019t make it':'No puede ir',
+/* toasts */
+'Marked going':'Marcado: va','Marked not going. Thanks for letting the coach know.':'Marcado: no va. Gracias por avisar al entrenador.','Back to pending':'De vuelta a pendiente','Sent':'Enviado','Photo saved':'Foto guardada','Photo removed':'Foto quitada','Uploading photo\u2026':'Subiendo foto\u2026',
+'Add their email.':'Agrega su correo.','Add your first name.':'Agrega tu nombre.','New link ready. Add it to your calendar again.':'Enlace nuevo listo. Agrégalo otra vez a tu calendario.','Nice! Open TekLab from your Home Screen from now on.':'¡Listo! Desde ahora abre TekLab desde tu pantalla de inicio.',
+'No problem. We\u2019ll remind you next week.':'Está bien. Te lo recordamos la próxima semana.','Request sent. A coach will approve you.':'Solicitud enviada. Un entrenador te aprobará.','You\u2019re already in this chat':'Ya estás en este chat','Copied':'Copiado',
+"Rides, helpers and challenges.":"Viajes, ayudantes y retos.",
+"When you offer or ask for a ride, or sign up to help at a game, families and coaches on that team see your first name and last initial (and your child’s first name if you ask for a ride). A parent stat keeper can enter the score and stats for one game only, after a coach approves them. In the weekly club challenge, the club-wide leaderboard shows your child’s first name, last initial, team and number. Photos never appear there.":"Cuando ofreces o pides un viaje, o te anotas para ayudar en un partido, las familias y entrenadores de ese equipo ven tu nombre y la inicial de tu apellido (y el nombre de tu hijo si pides viaje). Un padre anotador puede poner el marcador y las estadísticas de un solo partido, después de que un entrenador lo apruebe. En el reto semanal del club, la tabla de todo el club muestra el nombre de tu hijo, la inicial de su apellido, su equipo y su número. Las fotos nunca aparecen ahí.",
+"Weekly challenge":"Reto semanal",
+"Final results":"Resultados finales",
+"Total for":"Total de",
+"No entries yet. Be the first!":"Todavía no hay números. ¡Sé el primero!",
+"Player card":"Tarjeta de jugador",
+"Share":"Compartir",
+"Save image":"Guardar imagen",
+"Close":"Cerrar",
+"Only you decide where this goes. It shows first name and last initial.":"Tú decides dónde compartirla. Muestra el nombre y la inicial del apellido.",
+"Making the card…":"Haciendo la tarjeta…",
+"Could not make the card on this phone.":"No se pudo hacer la tarjeta en este teléfono.",
+"Level up!":"¡Subiste de nivel!",
+"reached a new level.":"llegó a un nuevo nivel.",
+"Nice!":"¡Genial!",
+"See player card":"Ver tarjeta de jugador",
+"Best streak":"Mejor racha",
+"Drills done":"Ejercicios hechos",
+"Goals":"Goles",
+"Assists":"Asistencias",
+"Badge levels":"Niveles de insignias",
+"First badges coming soon":"Primeras insignias muy pronto","Practice":"Práctica",
+"This week":"Esta semana",
+"All games":"Todos los partidos",
+"Tomorrow":"Mañana",
+"Nothing on the calendar for the next 7 days.":"No hay nada en el calendario en los próximos 7 días.",
+"Rides":"Viajes",
+"Rides and helpers":"Viajes y ayudantes",
+"can drive":"puede manejar",
+"needs a ride":"necesita quien lo lleve",
+"No rides offered or asked for yet.":"Nadie ha ofrecido ni pedido viaje todavía.",
+"I can drive":"Yo puedo manejar",
+"We need a ride":"Necesitamos viaje",
+"Work out pickup times in team chat.":"Pónganse de acuerdo con los horarios en el chat del equipo.",
+"Snacks and drinks":"Bocadillos y bebidas",
+"Game day helper":"Ayudante del partido",
+"Stat keeper":"Anotador de estadísticas",
+"Sign up":"Anotarme",
+"Approved":"Aprobado",
+"Waiting for the coach":"Esperando al entrenador",
+"Keep stats":"Anotar estadísticas",
+"Enter the score and stats during the game. The coach approves you first.":"Anota el marcador y las estadísticas durante el partido. Primero el entrenador te aprueba.",
+"Tap + when it happens. Your changes stay on this phone until you tap Save, even with no signal.":"Toca + cuando pase. Tus cambios se quedan en este teléfono hasta que toques Guardar, aunque no tengas señal.",
+"Everyone showed up":"Todos vinieron",
+"Showed up":"Vino",
+"Showed up?":"¿Vino?",
+"Save score and stats":"Guardar marcador y estadísticas",
+"No roster for this team yet.":"Este equipo todavía no tiene lista de jugadores.",
+"Thanks! The coach will approve you before the game.":"¡Gracias! El entrenador te aprobará antes del partido.",
+"Thanks for driving":"Gracias por manejar",
+"Added. Other parents can see you need a ride.":"Listo. Los otros padres pueden ver que necesitas viaje.",
+"Thanks for helping":"Gracias por ayudar",
+"Removed":"Quitado",
+"Score and stats saved. Thank you!":"Marcador y estadísticas guardados. ¡Gracias!",
+"No signal. Everything is kept on this phone. Tap Save again when you have signal.":"Sin señal. Todo se queda en este teléfono. Toca Guardar otra vez cuando tengas señal.",
+"Brought back stats you hadn’t saved yet":"Recuperamos estadísticas que no habías guardado",
+"You’re already signed up.":"Ya estás anotado.",
+"You can keep stats from the day before the game to 3 days after, once the coach approves you.":"Puedes anotar estadísticas desde el día antes del partido hasta 3 días después, cuando el entrenador te apruebe.",
+"Seats":"Asientos",
+"Them":"Ellos",
+"No signal. Changes will save on this phone":"Sin señal. Los cambios se guardan en este teléfono",
+"Main":"Principal",
+"Today is done. See you tomorrow.":"Hoy está listo. Nos vemos mañana.",
+"Finish today’s reps to keep it going.":"Termina las repeticiones de hoy para seguir la racha.",
+"When you sign your child up for a camp or clinic we store their first name and last initial, date of birth, boys or girls, and any note you add, plus your name, email and phone. Coaches record daily check-ins, groups, notes and tournament teams. Only club coaches see this.":"Cuando inscribes a tu hijo en un campamento o clínica guardamos su nombre e inicial del apellido, fecha de nacimiento, si es niño o niña y cualquier nota que agregues, además de tu nombre, correo y teléfono. Los entrenadores registran la asistencia diaria, grupos, notas y equipos del torneo. Solo los entrenadores del club ven esto.",
+"Team chat is for parents and coaches only. Players never get a chat login. A coach or the club admin approves each family, and each family is tied to their own player on that team. In the chat we store your messages and any photos you send, your child’s first name (shown as “Name’s parent”) and when you last read each chat. Photos are kept private and only people in that chat can open them. Coaches can delete messages and photos, pause or remove a family, and set quiet hours. Private chats with a coach can be viewed by the club admin if ever needed, for everyone’s safety. If you turn on phone notifications, we store your device’s notification address so we can alert you to new messages. You can turn them off in your phone or browser settings at any time.":"El chat del equipo es solo para padres y entrenadores. Los jugadores nunca tienen acceso al chat. Un entrenador o el administrador del club aprueba a cada familia, y cada familia está vinculada a su propio jugador en ese equipo. En el chat guardamos tus mensajes y las fotos que envíes, el nombre de tu hijo (como “padre/madre de Nombre”) y cuándo leíste cada chat por última vez. Las fotos son privadas y solo las personas de ese chat pueden abrirlas. Los entrenadores pueden borrar mensajes y fotos, pausar o quitar a una familia y fijar horas de silencio. El administrador del club puede ver los chats privados con un entrenador si alguna vez es necesario, por la seguridad de todos. Si activas los avisos del teléfono, guardamos la dirección de avisos de tu dispositivo para avisarte de mensajes nuevos. Puedes desactivarlos cuando quieras en la configuración de tu teléfono o navegador.",
+"We store your first name and last initial (like Maria G.) so coaches and other parents know who is chatting. If you add a second parent or guardian, we keep their email only to link them to your child when they sign in; after that, they have their own login. Going / Not going. When you answer whether your child is coming to a game or practice, we save that answer so the coach can plan. Coaches can send a reminder to families who haven’t answered. Player photos. You can add a photo of your child for the team leaderboard. It is stored privately and only that team’s families and coaches can see it. You can change or remove it any time, and coaches can remove it too.":"Guardamos tu nombre y la inicial de tu apellido (como Maria G.) para que los entrenadores y otros padres sepan quién escribe en el chat. Si agregas otro padre, madre o tutor, guardamos su correo solo para vincularlo a tu hijo cuando inicie sesión; después tendrá su propio acceso. Va / No va. Cuando respondes si tu hijo va a un partido o práctica, guardamos esa respuesta para que el entrenador pueda planear. Los entrenadores pueden enviar un recordatorio a las familias que no han respondido. Fotos de jugadores. Puedes agregar una foto de tu hijo para la tabla del equipo. Se guarda de forma privada y solo las familias y entrenadores de ese equipo pueden verla. Puedes cambiarla o quitarla cuando quieras, y los entrenadores también pueden quitarla.",
+"Camps and clinics.":"Campamentos y clínicas.",
+"Player photos.":"Fotos de jugadores.",
+"Going / Not going.":"Va / No va.",'Please add your first name so coaches know who you are.':'Agrega tu nombre para que los entrenadores sepan quién eres.'
+};
+const ES_PAT=[
+ [/^Starts (.+)$/,(m,a)=>`Empieza el ${a}`],
+ [/^Ends (.+)$/,(m,a)=>`Termina el ${a}`],[/^Saved\. Now #(\d+) in the club$/,(m,a)=>`Guardado. Ahora #${a} en el club`],[/^\+(\d+) more: (.+)$/,(m,a,b)=>`+${a} más: ${b}`],
+ [/^(\d+) seats?$/,(m,a)=>`${a} asiento${a==='1'?'':'s'}`],[/^(\d+) seats? offered$/,(m,a)=>`${a} asiento${a==='1'?'':'s'} ofrecido${a==='1'?'':'s'}`],[/^(\d+) needs? a ride$/,(m,a)=>`${a} necesita${a==='1'?'':'n'} viaje`],[/^(\d+) helpers?$/,(m,a)=>`${a} ayudante${a==='1'?'':'s'}`],[/^Final score (\d+) - (\d+)$/,(m,a,b)=>`Marcador final ${a} - ${b}`],
+ [/^No signal\. (\d+) changes? saved on this phone$/,(m,a)=>`Sin señal. ${a} cambio${a==='1'?'':'s'} guardado${a==='1'?'':'s'} en este teléfono`],
+ [/^(\d+) more for (Bronze|Silver|Gold|Platinum|Diamond) \((\d+)\)$/,(m,a,t,b)=>`Faltan ${a} para ${TIER_ES[t]} (${b})`],
+ [/^(Bronze|Silver|Gold|Platinum|Diamond): (\d+)$/,(m,t,n)=>`${TIER_ES[t]}: ${n}`],
+ [/^(\d+) of (\d+) levels$/,(m,a,b)=>`${a} de ${b} niveles`],
+ [/^(\d+) of (\d+) levels · (\d+) Gold or better · (\d+) Diamond · best streak (\d+) days$/,(m,a,b,c,d,e)=>`${a} de ${b} niveles · ${c} Oro o más · ${d} Diamante · mejor racha ${e} días`],
+ [/^(\d+) of (\d+) (done|reps) today$/,(m,a,b,k)=>`${a} de ${b} ${k==='done'?'hechas':'repeticiones'} hoy`],
+ [/^(\d+) pts this week$/,(m,a)=>`${a} pts esta semana`],[/^(\d+) day streak$/,(m,a)=>`${a} días seguidos`],
+ [/^(\d+) famil(?:y|ies) and the coaches$/,(m,a)=>`${a} familia${a==='1'?'':'s'} y los entrenadores`],
+ [/^In (\d+) days?$/,(m,a)=>`En ${a} día${a==='1'?'':'s'}`],
+ [/^Good (morning|afternoon|evening), (.+)$/,(m,p,n)=>`${p==='morning'?'Buenos días':p==='afternoon'?'Buenas tardes':'Buenas noches'}, ${n}`],
+ [/^Is (.+) coming\?$/,(m,n)=>`¿Va ${n}?`],[/^Message Coach (.+)$/,(m,n)=>`Escribir al Coach ${n}`],[/^Reply to (.+) team chat$/,(m,n)=>`Responder en el chat de ${n}`],[/^(.+) team chat$/,(m,n)=>`Chat de ${n}`],
+ [/^Shown on the team leaderboard\. Only (.+) families and coaches can see it\.$/,(m,n)=>`Aparece en la tabla del equipo. Solo las familias y entrenadores de ${n} pueden verla.`],
+ [/^You: (.+)$/,(m,n)=>`Tú: ${n}`],[/^(.+) leaderboard$/,(m,n)=>`Tabla de ${n}`],[/^(.+) games$/,(m,n)=>`Partidos de ${n}`],
+ [/^Thanks, (.+)!$/,(m,n)=>`¡Gracias, ${n}!`],[/^You’re linked to (.+)$/,(m,n)=>`Quedaste vinculado a ${n}`],[/^All done! (\d+) day streak$/,(m,a)=>`¡Todo listo! ${a} días seguidos`],
+ [/^(.+) added\. Waiting for coach approval\.(.*)$/,(m,n,r)=>`${n} agregado. Esperando la aprobación del entrenador.${r?' Vincularemos a la otra persona cuando inicie sesión.':''}`],
+ [/^Done\. When (.+) signs in to TekLab they’ll be linked\.$/,(m,e)=>`Listo. Cuando ${e} inicie sesión en TekLab quedará vinculado.`],
+ [/^Could not (save|send|cancel|remove it)\. (.*)$/,(m,v,r)=>`No se pudo ${{save:'guardar',send:'enviar',cancel:'cancelar','remove it':'quitar'}[v]}. ${r}`],
+ [/^(.+?) (Bronze|Silver|Gold|Platinum|Diamond)(: .*)?$/,(m,n,t,r)=>BADGE_ES[n]?`${BADGE_ES[n]} ${TIER_ES[t]}${r?trUnits(r):''}`:m],
+ [/^(·\s*)?(\d+) (.+)$/,(m,dot,n,u)=>UNIT_ES[u]?`${dot||''}${n} ${UNIT_ES[u]}`:m],
+ [/^(?:Opens like an app)(.*)$/,(m,r)=>`Se abre como una app${/chat/.test(r)?' y te avisa de los mensajes del chat':''}.`],
+];
+function trUnits(r){return r.replace(/(\d+) (.+)$/,(m,n,u)=>UNIT_ES[u]?`${n} ${UNIT_ES[u]}`:m)}
+const ES_WD={Monday:'lunes',Tuesday:'martes',Wednesday:'miércoles',Thursday:'jueves',Friday:'viernes',Saturday:'sábado',Sunday:'domingo',Mon:'lun',Tue:'mar',Wed:'mié',Thu:'jue',Fri:'vie',Sat:'sáb',Sun:'dom'};
+const ES_MO={January:'enero',February:'febrero',March:'marzo',April:'abril',May:'mayo',June:'junio',July:'julio',August:'agosto',September:'septiembre',October:'octubre',November:'noviembre',December:'diciembre',Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'sept',Sept:'sept',Oct:'oct',Nov:'nov',Dec:'dic'};
+const ES_DATE=/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?=,)|\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)(?= \d)/g;
+const i18nOn=()=>{if(LANG!=='es')return false;try{return !(S.session&&S.session.role==='coach')}catch(e){return true}};
+function tr(s){if(!i18nOn()||!s)return s;const t=s.replace(/\s+/g,' ').trim();if(!t)return s;
+  let out=ES[t];if(out==null&&BADGE_ES[t])out=BADGE_ES[t];if(out==null&&UNIT_ES[t])out=UNIT_ES[t];
+  if(out==null){for(const [re,f] of ES_PAT){const m=t.match(re);if(m){const r=f(...m);if(r!==t){out=r;break}}}}
+  if(out==null)out=t;out=out.replace(ES_DATE,(m,a,b)=>a?ES_WD[a]:ES_MO[b]);
+  if(out===t)return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];return lead+out+trail}
+const I18N_SKIP='script,style,textarea,svg,.cb,.cnews p,.wnews p,.pnote p,[data-noi18n],#tk-sprite';
+function i18nText(n){const p=n.parentElement;if(!p||p.closest(I18N_SKIP))return;const v=tr(n.data);if(v!==n.data)n.data=v}
+function i18nize(root){if(!i18nOn()||!root)return;if(root.nodeType===3){i18nText(root);return}if(root.nodeType!==1)return;if(root.closest&&root.closest(I18N_SKIP))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(i18nText);
+  const els=root.querySelectorAll?[root,...root.querySelectorAll('[placeholder],[aria-label],[title]')]:[];
+  els.forEach(el=>{if(!el.getAttribute)return;['placeholder','aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v){const t2=tr(v);if(t2!==v)el.setAttribute(a,t2)}})})}
+if(LANG==='es'){document.documentElement.lang='es';const _c=window.confirm.bind(window);window.confirm=m=>_c(tr(m));}
+function setLang(l){try{localStorage.setItem('tk-lang',l)}catch(e){}location.reload()}
+function langSwitch(cls){return `<div class="langsw ${cls||''}" role="group" aria-label="Language / Idioma"><button data-act="lang" data-v="en" aria-pressed="${LANG==='en'}">English</button><button data-act="lang" data-v="es" aria-pressed="${LANG==='es'}">Español</button></div>`}
+
 /* ===================== r82: TekLab icon set (bold line icons) ===================== */
 const ICONS={
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h5v-6h3v6h5V10"/>',
@@ -4258,9 +4608,9 @@ function iconize(root){if(!root)return;if(root.nodeType===3){iconizeText(root);r
   /* attributes people can see (tooltips, placeholders) get plain text */
   root.querySelectorAll&&root.querySelectorAll('[title],[placeholder]').forEach(el=>['title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&EMO_TEST.test(v))el.setAttribute(a,v.replace(EMO_RE,'').trim())}))}
 let icPending=new Set(),icRaf=0;
-function iconWatch(){iconSprite();iconize(document.body);
+function iconWatch(){iconSprite();iconize(document.body);i18nize(document.body);
   new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData')icPending.add(m.target);else m.addedNodes.forEach(n=>icPending.add(n))});
-    const L=[...icPending];icPending.clear();L.forEach(n=>{if(n.isConnected)iconize(n)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+    const L=[...icPending];icPending.clear();L.forEach(n=>{if(n.isConnected){iconize(n);i18nize(n)}})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iconWatch);else iconWatch();
 
 
@@ -4269,7 +4619,7 @@ function bLevelAges(){const s=new Set();(S.teams||[]).forEach(t=>{const m=String
 function bLevelsView(){S.btiers=S.btiers||{};if(!S.session.approver)return '<h2>Badge levels</h2><div class="card"><p>Only the club admin can change badge levels.</p></div>';
   const ages=bLevelAges(),a=ages.includes(ui.bAge)?ui.bAge:'all',own=S.btiers[a]||{},hasOwn=a!=='all'&&Object.keys(own).length>0;
   const cur=b=>own[b.id]||(a!=='all'&&S.btiers.all&&S.btiers.all[b.id])||b.t;
-  return `<button class="backbtn" data-act="nav" data-v="settings">Settings</button><h2>Badge levels</h2>
+  return `<button class="backbtn" data-act="set-sec" data-v="badges">Settings</button><h2>Badge levels</h2>
   <p class="muted small">Set how many it takes to reach each level. Younger groups can have lower numbers. Ages without their own numbers use <b>All ages</b>.</p>
   ${S.btiersReady?'':'<div class="card"><p style="margin:0">Run database step 36 to save badge levels.</p></div>'}
   <div class="chips" role="group" aria-label="Age group">${ages.map(x=>`<button class="chip" data-act="bl-age" data-v="${x}" aria-pressed="${x===a}">${x==='all'?'All ages':x}${x!=='all'&&S.btiers[x]&&Object.keys(S.btiers[x]).length?' \u2022':''}</button>`).join('')}</div>
@@ -4279,7 +4629,378 @@ function bLevelsView(){S.btiers=S.btiers||{};if(!S.session.approver)return '<h2>
   <p class="err" id="err"></p>
   <div class="row wrapbtns"><button class="btn" data-act="bl-save">Save ${a==='all'?'All ages':a}</button>${hasOwn?`<button class="btn ghost" data-act="bl-clear">Use All ages numbers for ${a}</button>`:''}${a==='all'&&Object.keys(own).length?'<button class="link danger small" data-act="bl-clear">Reset to TekLab defaults</button>':''}</div>
   <p class="small muted">Badges already earned are shown again with the new numbers, so lowering a number can unlock a level and raising one can take it away.</p>`}
-function settingsViewChat(){return settingsView()+(S.session.approver?`<div class="card"><div class="row between"><span><strong>\u{1F3C5} Badge levels</strong><br><span class="small muted">Set Bronze to Diamond numbers for each age group</span></span><button class="btn small" data-act="nav" data-v="blevels">Open</button></div></div>`+pushSetupCard():'')}
+
+/* ===================== r84: subscribe-once calendar feed ===================== */
+async function calToken(reset){try{const {data,error}=await sb.rpc(reset?'reset_calendar_token':'my_calendar_token');if(error)throw error;S.calTok=data;return data}catch(e){S.calTok=null;S.calErr=e.message||'';return null}}
+const calUrl=t=>`${SUPA_URL}/functions/v1/calendar?t=${t}`;
+function calendarCard(){const t=S.calTok,coach=S.session.role==='coach';
+  if(t===undefined){setTimeout(()=>calToken().then(()=>tryKeep()),0);return `<div class="card calcard"><h3 style="margin-top:0">\u{1F4C5} Calendar</h3><p class="small muted" style="margin:0">Loading\u2026</p></div>`}
+  if(!t)return `<div class="card calcard"><h3 style="margin-top:0">\u{1F4C5} Calendar</h3><p class="small muted" style="margin:0">${/calendar/.test(S.calErr||'')?'The club admin needs to finish one setup step for this.':'Calendar link isn\u2019t available right now.'}</p></div>`;
+  const u=calUrl(t),web=u.replace(/^https:/,'webcal:');
+  return `<div class="card calcard"><h3 style="margin-top:0">\u{1F4C5} Put ${coach?'your teams\u2019':'every'} game and practice in your calendar</h3>
+    <p class="small muted" style="margin:0 0 10px">Add it once and new games, practices and time changes show up by themselves. Phones check for updates every few hours.</p>
+    <div class="row wrapbtns"><a class="btn small" href="${esc(web)}">iPhone or Mac calendar</a><a class="btn small ghost" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(web)}" target="_blank" rel="noopener">Google Calendar</a><button class="btn small ghost" data-act="copy" data-v="${esc(u)}">Copy link</button></div>
+    <details class="small" style="margin-top:8px"><summary>Other calendars and privacy</summary><p style="margin:6px 0">Outlook: Add calendar \u2192 Subscribe from web, and paste the link. Anyone with this link can see these dates, so only share it with family. If it gets shared by mistake, make a new one and the old link stops working.</p>
+      <button class="link danger small" data-act="cal-reset">Make a new link</button></details></div>`}
+/* ===== Round 3: field mode, bad-signal saving, new season ===== */
+/* --- bad-signal saving: writes that fail for lack of signal wait on this phone and send themselves later --- */
+const OBX='tk-outbox';
+function obxGet(){try{return JSON.parse(localStorage.getItem(OBX)||'[]')}catch(e){return []}}
+function obxSet(L){try{localStorage.setItem(OBX,JSON.stringify(L))}catch(e){}obxBadge()}
+const netErr=e=>!navigator.onLine||/failed to fetch|networkerror|network request|load failed|fetch failed|timed? ?out|offline/i.test(String((e&&(e.message||e))||''));
+async function obxRun(o){let q=sb.from(o.t);
+  if(o.op==='upsert')q=q.upsert(o.row,o.oc?{onConflict:o.oc}:undefined);
+  else if(o.op==='update')q=q.update(o.row).match(o.m);
+  else if(o.op==='delete')q=q.delete().match(o.m);
+  else return;
+  const r=await q;if(r&&r.error)throw r.error}
+function obxAdd(o){const L=obxGet();o.k=o.k||(o.t+'|'+JSON.stringify(o.m||o.row));o.at=Date.now();
+  const i=L.findIndex(x=>x.k===o.k);if(i>=0)L.splice(i,1);L.push(o);obxSet(L)}
+/* Try now; with no signal, keep it for later. Returns 'ok' or 'queued'. Other errors are thrown as usual. */
+async function safeWrite(o){if(!navigator.onLine){obxAdd(o);return 'queued'}
+  try{await obxRun(o);return 'ok'}catch(e){if(netErr(e)){obxAdd(o);return 'queued'}throw e}}
+let obxBusy=false;
+async function obxFlush(){if(obxBusy||!navigator.onLine||typeof sb==='undefined'||!sb||!S.session)return;let L=obxGet();if(!L.length)return obxBadge();
+  obxBusy=true;let n=0,i=0;
+  try{for(;i<L.length;i++){try{await obxRun(L[i]);n++}catch(e){if(netErr(e))break;/* refused by the server: drop it */}}}
+  finally{obxBusy=false}
+  const now=obxGet(),sent=new Set(L.slice(0,i).map(x=>x.k+'@'+x.at));obxSet(now.filter(x=>!sent.has(x.k+'@'+x.at)));
+  if(n)toast(n===1?'1 saved change sent':n+' saved changes sent')}
+function obxBadge(){let el=document.getElementById('obx');const n=obxGet().length,off=!navigator.onLine;
+  if(!n&&!off){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='obx';el.className='obx';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.textContent=off?(n?`No signal. ${n} change${n===1?'':'s'} saved on this phone`:'No signal. Changes will save on this phone'):`Sending ${n} saved change${n===1?'':'s'}\u2026`}
+window.addEventListener('online',()=>{obxBadge();obxFlush()});
+window.addEventListener('offline',obxBadge);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)obxFlush()});
+setInterval(()=>{if(obxGet().length)obxFlush()},30000);
+
+/* Stats drafts stay on the phone until they're saved, so a dropped signal at the field loses nothing. */
+const stKey=d=>'tk-stdraft:'+(d.id||d.lineup||(d.team+'|'+d.day));
+function stDraftSave(){const d=ui.st;if(!d||!d.dirty)return;try{localStorage.setItem(stKey(d),JSON.stringify({at:Date.now(),team:d.team,day:d.day,opponent:d.opponent,vals:d.vals}))}catch(e){}}
+function stDraftLoad(){const d=ui.st;if(!d)return;try{const x=JSON.parse(localStorage.getItem(stKey(d))||'null');if(!x||Date.now()-x.at>14*864e5)return;
+  Object.assign(d,{opponent:x.opponent||d.opponent,vals:x.vals||d.vals,dirty:true});setTimeout(()=>toast('Brought back stats you hadn\u2019t saved yet'),50)}catch(e){}}
+function stDraftClear(d){try{localStorage.removeItem(stKey(d))}catch(e){}}
+
+/* --- field mode: plan, timer and attendance on one screen --- */
+let pmTick=null,pmWake=null,pmAC=null;
+const mmss=ms=>{const neg=ms<0,s=Math.round(Math.abs(ms)/1000);return (neg?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function pmLeft(p){const pm=ui.pm,it=p.items[pm.i]||{},tot=(+it.minutes||0)*60000;return tot-(pm.el+(pm.run?Date.now()-pm.t0:0))}
+function pmLoop(){clearInterval(pmTick);pmTick=setInterval(()=>{const pm=ui.pm;if(!pm){clearInterval(pmTick);pmTick=null;return}
+  const p=S.practices.find(x=>x.id===pm.id),el=document.getElementById('pm-clock');if(!p||!el)return;
+  const left=pmLeft(p);el.textContent=mmss(left);el.classList.toggle('over',left<0);
+  const bar=document.getElementById('pm-bar');if(bar){const tot=(+((p.items[pm.i]||{}).minutes)||0)*60000;bar.style.width=(tot?Math.min(100,Math.max(0,100-left/tot*100)):0)+'%'}
+  if(left<=0&&pm.run&&!pm.buzzed){pm.buzzed=true;pmBuzz()}},250)}
+function pmBuzz(){try{navigator.vibrate&&navigator.vibrate([300,120,300,120,300])}catch(e){}
+  try{if(pmAC){[0,.4,.8].forEach(t=>{const o=pmAC.createOscillator(),g=pmAC.createGain();o.frequency.value=880;o.connect(g);g.connect(pmAC.destination);const s=pmAC.currentTime+t;g.gain.setValueAtTime(.3,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.32)})}}catch(e){}
+  const p=ui.pm&&S.practices.find(x=>x.id===ui.pm.id),nx=p&&p.items[ui.pm.i+1],pl=nx&&S.plans.find(x=>x.id===nx.plan_id);
+  toast(nx?'Time. Next up: '+((pl&&pl.title)||nx.title||'next exercise'):'Time. That was the last exercise')}
+async function pmWakeOn(){try{if(navigator.wakeLock&&!pmWake)pmWake=await navigator.wakeLock.request('screen')}catch(e){}}
+function pmWakeOff(){try{pmWake&&pmWake.release()}catch(e){}pmWake=null}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ui.pm)pmWakeOn()});
+function pmFirstOpen(p){let i=p.items.findIndex(it=>!itDone(p,it));return i<0?0:i}
+/* who said they're coming, matched to the attendance roster by first name and last initial */
+function pmRsvpFor(p){const out={};if(!S.rsvpReady)return out;const ps=(S.players||[]).filter(x=>x.status==='active'&&x.team===p.team);
+  rosterOf(p.team).forEach(r=>{const m=ps.find(x=>dupKey(x.name)===dupKey(r.name));if(m){const v=rGet('practice',p.id,m.id);if(v)out[r.id]=v}});return out}
+function fieldView(p){const pm=ui.pm,ed=canEdit(p.team),n=p.items.length,tab=pm.tab||'plan';
+  const rs=rosterOf(p.team),marked=rs.filter(r=>S.att[r.id+'|'+p.day]).length;
+  const head=`<div class="pmtop"><button class="backbtn" data-act="pm-exit">Exit field mode</button><span class="small muted">${esc(team(p.team).name)}${p.starts?' \u00B7 '+esc(p.starts):''}</span></div>
+  <div class="pmtabs" role="tablist"><button role="tab" data-act="pm-tab" data-v="plan" aria-selected="${tab==='plan'}">Plan</button><button role="tab" data-act="pm-tab" data-v="att" aria-selected="${tab==='att'}">Attendance <span class="pmcount">${marked}/${rs.length}</span></button></div>`;
+  if(tab==='att'){const rv=pmRsvpFor(p),g=Object.values(rv).filter(v=>v==='going').length,no=Object.values(rv).filter(v=>v==='not_going').length,
+      can=rs.filter(r=>rv[r.id]&&!S.att[r.id+'|'+p.day]).length;
+    return `<div class="pmode">${head}<div class="pmbody">
+      ${S.attReady?`${ed&&(g||no)?`<div class="card pmfill"><p style="margin:0 0 8px"><strong>${g}</strong> said going, <strong>${no}</strong> said not going.</p>${can?`<button class="btn small" data-act="pm-prefill" data-id="${p.id}">Fill in from their answers</button><p class="small muted" style="margin:6px 0 0">Going is marked Here and Not going is marked Absent. Change anyone after.</p>`:'<p class="small muted" style="margin:0">Everyone who answered is already marked.</p>'}</div>`:''}
+      ${attSheet(p.team,p.day,'field',rv)}`:'<p class="muted">Attendance needs database step 5.</p>'}</div></div>`}
+  if(!n)return `<div class="pmode">${head}<div class="pmbody"><p class="muted">This practice has no exercises yet.</p></div></div>`;
+  const i=Math.min(pm.i,n-1),it=p.items[i],pl=S.plans.find(x=>x.id===it.plan_id),dn=itDone(p,it),nx=p.items[i+1],npl=nx&&S.plans.find(x=>x.id===nx.plan_id),left=pmLeft(p);
+  return `<div class="pmode">${head}<div class="pmbody">
+    <p class="pmstep">Exercise ${i+1} of ${n}${dn?' \u00B7 <span class="pill done">Done</span>':''}</p>
+    <h2 class="pmtitle">${esc(pl?pl.title:it.title)}</h2>
+    <div class="pmclockwrap"><div id="pm-clock" class="pmclock${left<0?' over':''}" aria-live="off">${mmss(left)}</div><div class="pmtrack"><span id="pm-bar" style="width:0"></span></div><span class="small muted">${+it.minutes||0} min planned</span></div>
+    <div class="pmctl">
+      <button class="btn ghost" data-act="pm-go" data-v="-1" ${i?'':'disabled'} aria-label="Previous exercise">\u2039 Back</button>
+      <button class="btn pmplay" data-act="pm-run">${pm.run?'Pause':pm.el?'Resume':'Start'}</button>
+      ${i<n-1?`<button class="btn ghost" data-act="pm-next">${ed&&!dn?'Done, next':'Next'} \u203A</button>`:(ed?`<button class="btn ghost" data-act="pm-finish">Finish</button>`:'<span></span>')}
+    </div>
+    <div class="row wrapbtns" style="justify-content:center"><button class="link" data-act="pm-reset">Restart timer</button><button class="link" data-act="pm-add" data-v="1">+1 min</button></div>
+    ${pl?`${pl.points&&pl.points.length?`<div class="card pmpts"><strong>Coaching points</strong><ol class="kp">${pl.points.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></div>`:''}
+      <details class="card"><summary><strong>Setup and how it works</strong></summary>${pl.setup?`<p><strong>Setup.</strong> ${esc(pl.setup)}</p>`:''}${pl.main?`<p><strong>How it works.</strong> ${esc(pl.main)}</p>`:''}${(pl.dg||[]).map(svgDiagram).join('')}${pl.progress?`<p class="small"><strong>Easier or harder.</strong> ${esc(pl.progress)}</p>`:''}</details>`:''}
+    ${nx?`<p class="small muted pmnext">Up next: <strong>${esc(npl?npl.title:nx.title)}</strong>, ${+nx.minutes||0} min</p>`:''}
+  </div></div>`}
+async function pmTickItem(p,i,val){const items=p.items.map((it,j)=>({...it,done:itDone(p,it)}));if(items[i].done===val)return;items[i].done=val;
+  p.items=items;const r=await safeWrite({t:'practices',op:'update',row:{items,updated_by:S.session.uid,updated_at:new Date().toISOString()},m:{id:p.id},k:'practices|'+p.id});
+  if(r==='queued')toast('Saved on this phone. It sends when you have signal.')}
+function pmJump(p,i){const pm=ui.pm;pm.i=Math.max(0,Math.min(p.items.length-1,i));pm.el=0;pm.t0=Date.now();pm.buzzed=false;render();window.scrollTo(0,0)}
+
+/* --- new season --- */
+const nsUp=name=>{const m=/U\s?(\d{1,2})/i.exec(name||'');if(!m)return null;const n=+m[1];if(n>=19)return null;return name.replace(m[0],m[0].replace(m[1],String(n+1)))};
+function nsStart(){const rows={};teamsInOrder(S.teams).forEach(t=>{const up=nsUp(t.name);rows[t.id]={mode:up?'up':'keep',name:up||t.name,keepRos:true}});
+  const y=new Date().getFullYear(),m=new Date().getMonth();ui.ns={label:m<=4?`Spring ${y}`:m<=8?`Fall ${y}`:`Spring ${y+1}`,rows}}
+function nsSync(){const d=ui.ns;if(!d)return;const g=id=>document.getElementById(id);if(g('ns-label'))d.label=g('ns-label').value.trim();
+  Object.keys(d.rows).forEach(id=>{const r=d.rows[id],m=g('nsm-'+id),nm=g('nsn-'+id),k=g('nsk-'+id);if(m)r.mode=m.value;if(nm)r.name=nm.value.trim().replace(/\s+/g,' ');if(k)r.keepRos=k.checked})}
+function newSeasonView(){const d=ui.ns,ts=teamsInOrder(S.teams);
+  const names={};ts.forEach(t=>{const r=d.rows[t.id];if(!r||r.mode==='archive')return;const nm=(r.mode==='keep'?t.name:r.name).toLowerCase();(names[nm]=names[nm]||[]).push(t.id)});
+  return `<button class="backbtn" data-act="ns-cancel">Teams</button><h2>Start a new season</h2>
+  <p class="small muted">Choose what happens to each team. History (practices, games, stats, attendance and badges) is kept no matter what.</p>
+  <div class="card"><label for="ns-label">Season name</label><input id="ns-label" value="${esc(d.label||'')}" placeholder="Fall 2027"></div>
+  ${ts.map(t=>{const r=d.rows[t.id],ros=(S.roster||[]).filter(x=>x.team===t.id&&x.active).length,dup=r.mode!=='archive'&&(names[(r.mode==='keep'?t.name:r.name).toLowerCase()]||[]).length>1;
+    return `<div class="card nsrow"><div class="row between"><strong>${esc(t.name)}</strong><span class="small muted">${ros} on the roster</span></div>
+    <div class="row wrapbtns" style="margin-top:6px"><select id="nsm-${t.id}" data-ns="1" aria-label="What happens to ${esc(t.name)}"><option value="up" ${r.mode==='up'?'selected':''}>Move up to</option><option value="keep" ${r.mode==='keep'?'selected':''}>Keep as is</option><option value="archive" ${r.mode==='archive'?'selected':''}>Archive</option></select>
+    ${r.mode==='up'?`<input id="nsn-${t.id}" value="${esc(r.name)}" aria-label="New name for ${esc(t.name)}" style="flex:1;min-width:140px">`:''}</div>
+    ${r.mode!=='archive'?`<label class="nschk"><input type="checkbox" id="nsk-${t.id}" ${r.keepRos?'checked':''}> Keep the roster. Unchecked, players move to Not returning so you can add back who stays.</label>`:''}
+    ${dup?'<p class="err" style="margin:4px 0 0">Two teams would have this name.</p>':''}</div>`}).join('')}
+  <div class="row wrapbtns"><button class="btn" data-act="ns-apply">Start the season</button><button class="btn ghost" data-act="ns-cancel">Cancel</button></div>`}
+async function nsApply(){nsSync();const d=ui.ns,ts=teamsInOrder(S.teams);let up=0,ar=0,cl=0;
+  const ch=ts.map(t=>({t,r:d.rows[t.id]})).filter(x=>x.r);
+  const nm=x=>x.r.mode==='up'?(x.r.name||x.t.name):x.t.name;
+  const seen={};for(const x of ch){if(x.r.mode==='archive')continue;const k=nm(x).toLowerCase();if(seen[k]){toast('Two teams would be named '+nm(x)+'. Change one first.');return}seen[k]=1}
+  const sum=ch.map(x=>x.r.mode==='archive'?`${x.t.name}: archived`:`${x.t.name}${nm(x)!==x.t.name?' \u2192 '+nm(x):''}${x.r.keepRos?'':' (roster cleared)'}`).join('\n');
+  if(!confirm(`Start ${d.label||'the new season'}?\n\n${sum}`))return;
+  for(const x of ch){const {t,r}=x;
+    if(r.mode==='archive'){chk(await sb.from('teams').update({archived:true}).eq('id',t.id));t.archived=true;ar++;continue}
+    if(r.mode==='up'&&nm(x)!==t.name){chk(await sb.from('teams').update({name:nm(x)}).eq('id',t.id));t.name=nm(x);up++}
+    if(!r.keepRos){chk(await sb.from('roster').update({active:false}).eq('team_id',t.id));(S.roster||[]).forEach(z=>{if(z.team===t.id)z.active=false});cl++}}
+  try{await saveCfg([['season',d.label||''],['season_start',today()]])}catch(e){}
+  S.teams=(S.allTeams||S.teams).filter(x=>!x.archived);S.teams.sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));
+  ui.ns=null;render();window.scrollTo(0,0);toast(`${d.label||'New season'} started. ${up} moved up${ar?', '+ar+' archived':''}${cl?', '+cl+' rosters cleared':''}.`)}
+
+async function r3Act(a,ds){switch(a){
+  case 'pm-open':{const p=S.practices.find(x=>x.id===ds.id);if(!p)return true;ui.pm={id:p.id,i:pmFirstOpen(p),el:0,t0:Date.now(),run:false,tab:'plan'};pmWakeOn();pmLoop();render();window.scrollTo(0,0);return true}
+  case 'pm-exit':ui.pm=null;clearInterval(pmTick);pmTick=null;pmWakeOff();render();window.scrollTo(0,0);return true;
+  case 'pm-tab':if(ui.pm){ui.pm.tab=ds.v;render();window.scrollTo(0,0)}return true;
+  case 'pm-run':{const pm=ui.pm;if(!pm)return true;try{if(!pmAC)pmAC=new (window.AudioContext||window.webkitAudioContext)();pmAC.resume&&pmAC.resume()}catch(e){}
+    if(pm.run){pm.el+=Date.now()-pm.t0;pm.run=false}else{pm.t0=Date.now();pm.run=true}pmWakeOn();render();return true}
+  case 'pm-reset':if(ui.pm){ui.pm.el=0;ui.pm.t0=Date.now();ui.pm.buzzed=false;render()}return true;
+  case 'pm-add':if(ui.pm){ui.pm.el-=60000;ui.pm.buzzed=false;render()}return true;
+  case 'pm-go':{const p=ui.pm&&S.practices.find(x=>x.id===ui.pm.id);if(p)pmJump(p,ui.pm.i+(+ds.v));return true}
+  case 'pm-next':{const p=ui.pm&&S.practices.find(x=>x.id===ui.pm.id);if(!p)return true;if(canEdit(p.team))await pmTickItem(p,ui.pm.i,true);pmJump(p,ui.pm.i+1);return true}
+  case 'pm-finish':{const p=ui.pm&&S.practices.find(x=>x.id===ui.pm.id);if(!p)return true;if(canEdit(p.team))await pmTickItem(p,ui.pm.i,true);
+    ui.pm=null;clearInterval(pmTick);pmWakeOff();ui.doneOpen=true;render();setTimeout(()=>{const el=document.querySelector('#done-notes,[id^="done"]');el&&el.scrollIntoView&&el.scrollIntoView({block:'center'})},60);return true}
+  case 'pm-prefill':{const p=S.practices.find(x=>x.id===ds.id);if(!p||!canEdit(p.team))return true;const rv=pmRsvpFor(p),rows=[];
+    rosterOf(p.team).forEach(r=>{if(rv[r.id]&&!S.att[r.id+'|'+p.day])rows.push({roster_id:r.id,day:p.day,team_id:p.team,status:rv[r.id]==='going'?'present':'absent',marked_by:S.session.uid,updated_at:new Date().toISOString()})});
+    if(!rows.length)return true;let q=0;for(const row of rows){const r=await safeWrite({t:'attendance',op:'upsert',row,oc:'roster_id,day',k:'attendance|'+row.roster_id+'|'+row.day});if(r==='queued')q++;S.att[row.roster_id+'|'+row.day]={status:row.status,team:row.team_id}}
+    toast(q?`${rows.length} filled in. Saved on this phone until you have signal.`:`${rows.length} filled in from their answers`);const y=window.scrollY;render();window.scrollTo(0,y);return true}
+  case 'ns-open':nsStart();render();window.scrollTo(0,0);return true;
+  case 'ns-cancel':ui.ns=null;render();window.scrollTo(0,0);return true;
+  case 'ns-apply':if(busy)return true;busy=true;try{await nsApply()}catch(x){toast('Could not finish. '+friendly(x))}finally{busy=false}return true;
+  }return false}
+document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.ns&&ui.ns){nsSync();render()}});
+setTimeout(()=>{obxBadge();obxFlush()},3000);
+
+/* ===== Round 4: This week timeline, rides and helpers, parent stat keeper ===== */
+const SU_ROLES={ride_offer:['Can drive','car'],ride_need:['Needs a ride','pin'],snacks:['Snacks and drinks','bottle'],helper:['Game day helper','hand'],stat_keeper:['Stat keeper','clipboard']};
+async function suLoad(){S.suReady=false;try{const {data,error}=await sb.rpc('team_signups',{p_from:addDays(today(),-4)});if(!error){S.suReady=true;S.signups=data||[]}}catch(e){}if(!S.signups)S.signups=[]}
+const suList=(k,id)=>(S.signups||[]).filter(s=>s.kind===k&&s.event_id===id);
+const suMine=(k,id,r)=>suList(k,id).find(s=>s.role===r&&s.user_id===S.session.uid);
+const kidFirst=n=>String(n||'').split(' ')[0];
+function suCounts(k,id){const L=suList(k,id);return {seats:L.filter(s=>s.role==='ride_offer').reduce((n,s)=>n+(s.seats||0),0),drivers:L.filter(s=>s.role==='ride_offer').length,needs:L.filter(s=>s.role==='ride_need').length,help:L.filter(s=>!/^ride/.test(s.role)).length,all:L.length}}
+function signupPanel(k,id,teamId,pid){if(!S.suReady)return '';
+  const L=suList(k,id),by=r=>L.filter(s=>s.role===r),coach=S.session.role==='coach',ed=coach&&canEdit(teamId),me=S.session.uid;
+  const del=s=>(s.user_id===me||ed)?`<button class="link" data-act="su-del" data-id="${s.id}">${s.user_id===me?'Remove':'Remove'}</button>`:'';
+  const offers=by('ride_offer'),needs=by('ride_need'),myOff=offers.find(s=>s.user_id===me),myNeed=needs.find(s=>s.user_id===me);
+  const rides=`<div class="suhead">${ic('car')}<strong>Rides</strong></div>
+    ${offers.map(s=>`<div class="surow"><span><b data-noi18n>${esc(s.parent_name)}</b> <span>can drive</span> <span class="suseat">${s.seats||1} seat${(s.seats||1)===1?'':'s'}</span></span>${del(s)}</div>`).join('')}
+    ${needs.map(s=>`<div class="surow"><span><b data-noi18n>${esc(kidFirst(s.player_name)||s.parent_name)}</b> <span>needs a ride</span></span>${del(s)}</div>`).join('')}
+    ${!offers.length&&!needs.length?'<p class="small muted" style="margin:2px 0 6px">No rides offered or asked for yet.</p>':''}
+    ${coach?'':`<div class="row wrapbtns suact">${myOff?'':`<select id="su-seats-${id}" aria-label="Seats"><option value="1">1 seat</option><option value="2">2 seats</option><option value="3" selected>3 seats</option><option value="4">4 seats</option><option value="5">5 seats</option><option value="6">6 seats</option></select><button class="btn small ghost" data-act="su-add" data-k="${k}" data-id="${id}" data-t="${teamId}" data-r="ride_offer" data-p="${pid||''}">I can drive</button>`}
+      ${myNeed?'':`<button class="btn small ghost" data-act="su-add" data-k="${k}" data-id="${id}" data-t="${teamId}" data-r="ride_need" data-p="${pid||''}">We need a ride</button>`}</div>
+      <p class="small muted" style="margin:4px 0 0">Work out pickup times in team chat.</p>`}`;
+  if(k!=='game')return `<div class="supanel">${rides}</div>`;
+  const role=r=>{const xs=by(r),mine=xs.find(s=>s.user_id===me),[label,icon]=SU_ROLES[r];
+    return `<div class="surole"><div class="row between"><span class="suhead">${ic(icon)}<strong>${label}</strong></span>
+      ${coach||mine?'':`<button class="btn small ghost" data-act="su-add" data-k="${k}" data-id="${id}" data-t="${teamId}" data-r="${r}" data-p="${pid||''}">Sign up</button>`}</div>
+      ${xs.map(s=>`<div class="surow"><span><b data-noi18n>${esc(s.parent_name)}</b>${r==='stat_keeper'?(s.status==='approved'?' <span class="pill done">Approved</span>':' <span class="rtag wait">Waiting for the coach</span>'):''}</span>
+        <span class="row">${ed&&r==='stat_keeper'&&s.status!=='approved'?`<button class="btn small" data-act="su-ok" data-id="${s.id}">Approve</button>`:''}${s.user_id===me&&r==='stat_keeper'&&s.status==='approved'?`<button class="btn small" data-act="su-keep" data-id="${id}">Keep stats</button>`:''}${del(s)}</span></div>`).join('')}
+      ${r==='stat_keeper'&&!xs.length?`<p class="small muted" style="margin:2px 0 0">${coach?'A parent can volunteer to enter the score and stats for this game. You approve them first.':'Enter the score and stats during the game. The coach approves you first.'}</p>`:''}</div>`};
+  return `<div class="supanel">${rides}<div class="susep"></div>${['snacks','helper','stat_keeper'].map(role).join('')}</div>`}
+function suToggle(k,id,teamId,pid){if(!S.suReady)return '';const key=k+':'+id,open=(ui.suOpen||'')===key,c=suCounts(k,id);
+  const bits=[c.drivers?`${c.seats} seat${c.seats===1?'':'s'} offered`:'',c.needs?`${c.needs} need${c.needs===1?'s':''} a ride`:'',k==='game'&&c.help?`${c.help} helper${c.help===1?'':'s'}`:''].filter(Boolean);
+  return `<button class="sutoggle" data-act="su-open" data-v="${key}" aria-expanded="${open}">${ic('car')}<span>${k==='game'?'Rides and helpers':'Rides'}</span>${bits.length?`<span class="small muted">${bits.join(' \u00B7 ')}</span>`:''}<span class="setchev">${open?'\u2013':'+'}</span></button>${open?signupPanel(k,id,teamId,pid):''}`}
+
+/* --- This week, for parents --- */
+function famWeek(p){const T=today(),end=addDays(T,6),ev=[];
+  (S.games||[]).filter(g=>g.team===p.team&&g.day>=T&&g.day<=end).forEach(g=>ev.push({k:'game',id:g.id,day:g.day,m:tMin(g.kickoff),time:g.kickoff||'',title:'vs '+(g.opponent||'TBD'),where:g.location||''}));
+  (S.famPrac||[]).filter(x=>x.team_id===p.team&&x.day>=T&&x.day<=end).forEach(x=>ev.push({k:'practice',id:x.id,day:x.day,m:x.starts?tMin(x.starts):5000,time:x.starts||'',title:'Practice',where:x.location||''}));
+  const head=`<div class="row between"><h3 style="margin:0">This week</h3><button class="link" data-act="nav" data-v="games">All games</button></div>`;
+  if(!ev.length)return `<div class="card fweek">${head}<p class="small muted" style="margin:6px 0 0">Nothing on the calendar for the next 7 days.</p></div>`;
+  ev.sort((a,b)=>a.day.localeCompare(b.day)||a.m-b.m);const days=[];ev.forEach(e=>{let d=days[days.length-1];if(!d||d.day!==e.day)days.push(d={day:e.day,ev:[]});d.ev.push(e)});
+  return `<div class="card fweek">${head}<div class="fwline">${days.map(d=>`<div class="fwday"><div class="fwdate"><b>${d.day===T?'Today':d.day===addDays(T,1)?'Tomorrow':esc(dayTxt(d.day,{weekday:'short'}))}</b><span>${new Date(d.day+'T12:00').getDate()}</span></div>
+    <div class="fwev">${d.ev.map(e=>`<div class="fwitem ${e.k}"><div class="row between"><strong>${ic(e.k==='game'?'stadium':'ball')} ${esc(e.title)}</strong>${e.time?`<span class="small">${esc(e.time)}</span>`:''}</div>
+      ${e.where?`<div class="small muted">${esc(e.where)}</div>`:''}${rsvpBtns(e.k,e.id,p.id,true)}${suToggle(e.k,e.id,p.team,p.id)}${e.k==='game'&&scoreFor(e.id)?`<div class="gscore">${scoreFor(e.id)}</div>`:''}</div>`).join('')}</div></div>`).join('')}</div></div>`}
+
+/* --- scores --- */
+function scoreFor(gameId){let g=null;if(S.session.role==='coach'){const x=(S.sgames||[]).find(z=>z.lineup===gameId);if(x)g={o:x.our,t:x.their}}
+  else{const x=(S.famSG||[]).find(z=>z.lineup_id===gameId);if(x)g={o:x.our_score,t:x.their_score}}
+  return g&&g.o!=null&&g.t!=null?`Final score ${g.o} - ${g.t}`:''}
+
+/* --- parent stat keeper --- */
+const kpKey=g=>'tk-keep:'+g;
+function kpSave(){const d=ui.keep;if(!d)return;try{localStorage.setItem(kpKey(d.game),JSON.stringify({at:Date.now(),vals:d.vals,our:d.our,their:d.their}))}catch(e){}}
+async function kpOpen(game){const {data,error}=await sb.rpc('keeper_load',{p_game:game});
+  if(error){toast(/approved/i.test(error.message||'')?'You can keep stats from the day before the game to 3 days after, once the coach approves you.':'Could not open the stats. '+friendly(error));return}
+  const vals={};(data.stats||[]).forEach(x=>{const v={played:x.played?1:0};STATS.forEach(([k])=>v[k]=x[k]|0);vals[x.roster_id]=v});
+  ui.keep={game,team:data.team_id,day:data.day,opponent:data.opponent||'',roster:data.roster||[],vals,our:data.our_score|0,their:data.their_score|0,dirty:false};
+  try{const x=JSON.parse(localStorage.getItem(kpKey(game))||'null');if(x&&Date.now()-x.at<5*864e5){Object.assign(ui.keep,{vals:x.vals||vals,our:x.our|0,their:x.their|0,dirty:true});setTimeout(()=>toast('Brought back stats you hadn\u2019t saved yet'),50)}}catch(e){}
+  ui.view='games';render();window.scrollTo(0,0)}
+function keeperView(){const d=ui.keep;
+  const cell=(r,k)=>{const st=STATS.find(x=>x[0]===k),v=(d.vals[r.id]||{})[k]|0;return `<span class="stcell" title="${esc(st[1])}"><span>${st[4]} ${st[2]}</span><span class="stin"><button class="stb" data-act="kp-step" data-id="${r.id}" data-k="${k}" data-v="-1" aria-label="Minus ${esc(st[1])}">\u2212</button><b class="kpv">${v}</b><button class="stb" data-act="kp-step" data-id="${r.id}" data-k="${k}" data-v="1" aria-label="Plus ${esc(st[1])}">+</button></span></span>`};
+  const sc=(s,v,label)=>`<div class="kpteam"><span class="small">${esc(label)}</span><div class="kpsc"><button class="stb big" data-act="kp-score" data-s="${s}" data-v="-1" aria-label="Minus one">\u2212</button><b>${v}</b><button class="stb big" data-act="kp-score" data-s="${s}" data-v="1" aria-label="Plus one">+</button></div></div>`;
+  return `<button class="backbtn" data-act="kp-cancel">Games</button><h2>Keep stats</h2>
+  <p class="small muted" style="margin:0 0 8px">${esc(team(d.team)?team(d.team).name:'')}${d.opponent?' vs '+esc(d.opponent):''} \u00B7 ${esc(fmtDay(d.day))}</p>
+  <div class="card kpboard">${sc('our',d.our,(team(d.team)||{name:'Us'}).name)}<span class="kpvs">vs</span>${sc('their',d.their,d.opponent||'Them')}</div>
+  <div class="card"><p class="small muted" style="margin:0 0 6px">Tap + when it happens. Your changes stay on this phone until you tap Save, even with no signal.</p>
+    ${d.roster.length?`<button class="btn small ghost" data-act="kp-allplayed">Everyone showed up</button>`:''}
+    ${d.roster.map(r=>{const on=!!(d.vals[r.id]||{}).played;return `<div class="strow"><span class="stname">${r.number?`<span class="jn">${esc(r.number)}</span>`:''}<span data-noi18n>${esc(r.name)}</span><button class="stplay" data-act="kp-played" data-id="${r.id}" aria-pressed="${on}">${PLAYED_ICON} ${on?'Showed up':'Showed up?'}</button></span><span class="stcells">${STATS.map(([k])=>cell(r,k)).join('')}</span></div>`}).join('')||'<p class="muted">No roster for this team yet.</p>'}</div>
+  <div class="row"><button class="btn" data-act="kp-save">Save score and stats</button></div>`}
+
+async function r4Act(a,ds){switch(a){
+  case 'su-open':ui.suOpen=ui.suOpen===ds.v?null:ds.v;{const y=window.scrollY;render();window.scrollTo(0,y)}return true;
+  case 'su-add':{if(busy)return true;busy=true;try{const row={kind:ds.k,event_id:ds.id,team_id:ds.t,role:ds.r,player_id:ds.p||null,user_id:S.session.uid};
+      if(ds.r==='ride_offer'){const el=document.getElementById('su-seats-'+ds.id);row.seats=+(el&&el.value)||1;row.player_id=null}
+      if(ds.r!=='ride_need'&&ds.r!=='ride_offer')row.player_id=null;
+      const {error}=await sb.from('event_signups').insert(row);if(error)throw error;await suLoad();ui.suOpen=ds.k+':'+ds.id;
+      toast(ds.r==='stat_keeper'?'Thanks! The coach will approve you before the game.':ds.r==='ride_offer'?'Thanks for driving':ds.r==='ride_need'?'Added. Other parents can see you need a ride.':'Thanks for helping')}
+    catch(x){toast(/event_signups/.test(x.message||'')?'Ask your coach to run database step 39.':/duplicate|unique/i.test(x.message||'')?'You\u2019re already signed up.':'Could not sign up. '+friendly(x))}finally{busy=false}
+    {const y=window.scrollY;render();window.scrollTo(0,y)}return true}
+  case 'su-del':{const s=(S.signups||[]).find(x=>x.id===ds.id);if(!s)return true;if(s.user_id!==S.session.uid&&!confirm(`Remove ${s.parent_name} from this?`))return true;
+    chk(await sb.from('event_signups').delete().eq('id',s.id));S.signups=S.signups.filter(x=>x.id!==s.id);{const y=window.scrollY;render();window.scrollTo(0,y)}toast('Removed');return true}
+  case 'su-ok':{const s=(S.signups||[]).find(x=>x.id===ds.id);if(!s)return true;chk(await sb.from('event_signups').update({status:'approved',decided_by:S.session.uid}).eq('id',s.id));s.status='approved';
+    {const y=window.scrollY;render();window.scrollTo(0,y)}toast(`${s.parent_name} can keep stats for this game`);return true}
+  case 'su-keep':await kpOpen(ds.id);return true;
+  case 'kp-step':{const d=ui.keep;if(!d)return true;const v=d.vals[ds.id]=d.vals[ds.id]||{};v[ds.k]=Math.max(0,Math.min(99,(v[ds.k]|0)+(+ds.v)));if(+ds.v>0&&ds.k)v.played=1;d.dirty=true;kpSave();const y=window.scrollY;render();window.scrollTo(0,y);return true}
+  case 'kp-score':{const d=ui.keep;if(!d)return true;d[ds.s]=Math.max(0,Math.min(99,(d[ds.s]|0)+(+ds.v)));d.dirty=true;kpSave();const y=window.scrollY;render();window.scrollTo(0,y);return true}
+  case 'kp-played':{const d=ui.keep;if(!d)return true;const v=d.vals[ds.id]=d.vals[ds.id]||{};v.played=v.played?0:1;d.dirty=true;kpSave();const y=window.scrollY;render();window.scrollTo(0,y);return true}
+  case 'kp-allplayed':{const d=ui.keep;if(!d)return true;d.roster.forEach(r=>{(d.vals[r.id]=d.vals[r.id]||{}).played=1});d.dirty=true;kpSave();const y=window.scrollY;render();window.scrollTo(0,y);return true}
+  case 'kp-cancel':ui.keep=null;render();window.scrollTo(0,0);return true;
+  case 'kp-save':{const d=ui.keep;if(!d||busy)return true;busy=true;
+    try{const rows=Object.entries(d.vals).filter(([,v])=>v.played||STATS.some(([k])=>v[k]>0)).map(([rid,v])=>{const o={roster_id:rid,played:!!v.played};STATS.forEach(([k])=>o[k]=v[k]|0);return o});
+      const {error}=await sb.rpc('keeper_save',{p_game:d.game,p_our:d.our|0,p_their:d.their|0,p_rows:rows});if(error)throw error;
+      try{localStorage.removeItem(kpKey(d.game))}catch(e){}
+      try{const {data}=await sb.from('stat_games').select('*').eq('lineup_id',d.game);if(data){S.famSG=[...(S.famSG||[]).filter(x=>x.lineup_id!==d.game),...data]}}catch(e){}
+      ui.keep=null;render();window.scrollTo(0,0);toast('Score and stats saved. Thank you!')}
+    catch(x){if(netErr(x)){kpSave();toast('No signal. Everything is kept on this phone. Tap Save again when you have signal.')}else toast('Could not save. '+friendly(x))}finally{busy=false}return true}
+  }return false}
+
+/* ===== Round 5: weekly club challenge, player card, level-up celebration ===== */
+/* --- weekly challenge --- */
+async function chLoad(){S.chReady=false;S.chs=S.chs||[];S.chBoard=[];S.chMine={};
+  try{const {data,error}=await sb.from('challenges').select('*').gte('ends',addDays(today(),-7)).order('starts');if(error)return;S.chReady=true;S.chs=data||[]}catch(e){return}
+  const c=chCur();if(!c)return;
+  try{const {data,error}=await sb.rpc('challenge_board',{p_challenge:c.id});if(!error)S.chBoard=data||[]}catch(e){}
+  if(S.session.role!=='coach'){try{const {data}=await sb.from('challenge_entries').select('*').eq('challenge_id',c.id);(data||[]).forEach(e=>S.chMine[e.player_id]=e.amount)}catch(e){}}}
+function chCur(){const T=today(),L=S.chs||[];return L.find(c=>c.starts<=T&&c.ends>=T)||L.filter(c=>c.starts>T).sort((a,b)=>a.starts.localeCompare(b.starts))[0]||L.filter(c=>c.ends<T).sort((a,b)=>b.ends.localeCompare(a.ends))[0]||null}
+const chLive=c=>c&&c.starts<=today()&&addDays(c.ends,1)>=today();
+function chBoardHTML(n,hl){const B=S.chBoard||[];if(!B.length)return '<p class="small muted" style="margin:6px 0 0">No entries yet. Be the first!</p>';
+  const row=(e,i)=>`<div class="chrow ${e.mine||e.player_id===hl?'me':''}"><span class="chrk ${i<3?'r'+(i+1):''}">${i+1}</span><span class="chnm"><b data-noi18n>${esc(e.name)}</b><small data-noi18n>${esc(e.team_name||'')}</small></span><span class="chamt">${e.amount}</span></div>`;
+  const top=B.slice(0,n).map(row).join(''),mi=B.findIndex(e=>e.mine||e.player_id===hl);
+  return `<div class="chboard">${top}${mi>=n?`<div class="chgap">\u22EE</div>${row(B[mi],mi)}`:''}</div>`}
+function chCard(p){if(!S.chReady)return '';const c=chCur();if(!c)return '';const live=chLive(c)&&c.ends>=today(),v=(S.chMine||{})[p.id]||0;
+  return `<div class="card chcard"><div class="row between"><span class="chtag">${ic('trophy')} Weekly challenge</span><span class="small muted">${c.starts>today()?'Starts '+esc(dayTxt(c.starts,{weekday:'long'})):live?(c.ends===today()?'Ends today':'Ends '+esc(dayTxt(c.ends,{weekday:'long'}))):'Final results'}</span></div>
+  <h3 data-noi18n>${esc(c.title)}</h3>${c.detail?`<p class="small" style="margin:0 0 8px" data-noi18n>${esc(c.detail)}</p>`:''}
+  ${chLive(c)?`<div class="chme"><label for="ch-amt-${p.id}" class="small"><span>Total for</span> <span data-noi18n>${esc(p.name.split(' ')[0])}</span> <span class="muted" data-noi18n>(${esc(c.unit)})</span></label>
+    <div class="row chin"><button class="stb big" data-act="ch-step" data-p="${p.id}" data-v="-10" aria-label="Minus 10">\u221210</button><input id="ch-amt-${p.id}" type="number" inputmode="numeric" min="0" max="100000" value="${v}"><button class="stb big" data-act="ch-step" data-p="${p.id}" data-v="10" aria-label="Plus 10">+10</button><button class="btn small" data-act="ch-save" data-p="${p.id}" data-id="${c.id}">Save</button></div></div>`:''}
+  ${chBoardHTML(10,p.id)}</div>`}
+function chCoachCard(){if(!S.chReady)return '';const c=chCur(),f=ui.chNew;
+  const mon=(()=>{const d=new Date(today()+'T12:00:00'),k=(d.getDay()+6)%7;return addDays(today(),k?7-k:0)})();
+  return `<div class="card chcard"><div class="row between"><span class="chtag">${ic('trophy')} Weekly challenge</span>${f?'':`<button class="link" data-act="ch-new">${c&&chLive(c)?'Plan the next one':'New challenge'}</button>`}</div>
+  ${f?`<label for="chn-title">Challenge</label><input id="chn-title" maxlength="80" placeholder="Most juggles in a row" value="${esc(f.title||'')}">
+    <div class="row wrapbtns"><div style="flex:1;min-width:130px"><label for="chn-unit">What families count</label><input id="chn-unit" maxlength="30" placeholder="juggles" value="${esc(f.unit||'')}"></div>
+      <div><label for="chn-from">Starts</label><input id="chn-from" type="date" value="${esc(f.starts||mon)}"></div><div><label for="chn-to">Ends</label><input id="chn-to" type="date" value="${esc(f.ends||addDays(f.starts||mon,6))}"></div></div>
+    <label for="chn-detail">Rules (optional)</label><textarea id="chn-detail" rows="2" maxlength="400" placeholder="Best try of the week. Parents enter the number.">${esc(f.detail||'')}</textarea>
+    <p class="err" id="err-ch"></p><div class="row"><button class="btn small" data-act="ch-create">Start challenge</button><button class="btn small ghost" data-act="ch-new-x">Cancel</button></div>`
+  :c?`<h3>${esc(c.title)}</h3><p class="small muted" style="margin:0 0 6px">${esc(fmtDay(c.starts))} to ${esc(fmtDay(c.ends))} \u00B7 ${esc(c.unit)}${(S.chBoard||[]).length?` \u00B7 ${(S.chBoard||[]).length} players in`:''}</p>${chBoardHTML(5)}
+    <div class="row" style="margin-top:6px"><button class="link danger" data-act="ch-del" data-id="${c.id}">Delete this challenge</button></div>`
+  :'<p class="small muted" style="margin:6px 0 0">Set one fun goal for the whole club each week, like most juggles in a row or most wall passes. Families enter their kid\u2019s number and everyone sees the club leaderboard.</p>'}</div>`}
+
+/* --- player card --- */
+function pcardData(pid){const p=player(pid),bt=BADGE_TYPES.map(b=>({b,t:bTier(b,pid),v:b.v(pid)||0}));
+  const val=id=>(bt.find(x=>x.b.id===id)||{}).v||0;
+  const top=bt.filter(x=>x.t).sort((a,b)=>b.t-a.t||b.v-a.v).slice(0,3);
+  return {p,levels:BADGES.filter(b=>b.test(pid)).length,top,stats:[['Best streak',val('streak'),'days'],['Drills done',val('reps'),''],['Practices',val('present'),''],['Games',val('games'),''],['Goals',val('goals'),''],['Assists',val('assists'),'']]}}
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src});
+function cvShield(x,cx,cy,s,tier){const T=TIERS[tier-1];x.save();x.translate(cx-s*32,cy-s*37);x.scale(s,s);
+  const g=x.createLinearGradient(0,0,64,74);g.addColorStop(0,'#fff');g.addColorStop(.35,T[1]);g.addColorStop(1,'#222');
+  const pth=new Path2D('M6 5h52v33c0 16-12 26-26 31C18 64 6 54 6 38z');x.fillStyle='#161616';x.fill(pth);x.lineWidth=5;x.lineJoin='round';x.strokeStyle=g;x.stroke(pth);
+  x.fillStyle=T[1];for(let i=0;i<tier;i++){x.beginPath();x.arc(32+(i-(tier-1)/2)*7,54,2.4,0,7);x.fill()}x.restore()}
+async function pcardCanvas(pid){const d=pcardData(pid),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  const LIME='#C8D400',GOLD='#D4B040';
+  x.fillStyle='#0A0A0A';x.fillRect(0,0,W,H);
+  x.save();x.strokeStyle='rgba(255,255,255,.035)';x.lineWidth=2;for(let i=-H;i<W;i+=26){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke()}x.restore();
+  const rg=x.createRadialGradient(W*.8,H*.12,20,W*.8,H*.12,700);rg.addColorStop(0,'rgba(200,212,0,.28)');rg.addColorStop(1,'rgba(200,212,0,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+  x.strokeStyle=GOLD;x.lineWidth=6;x.strokeRect(30,30,W-60,H-60);
+  // logo
+  x.save();x.translate(80,150);x.transform(1,0,-0.1,1,0,0);x.font='italic 96px Anton, Oswald, sans-serif';x.fillStyle='#fff';x.fillText('TEK',0,0);const tw=x.measureText('TEK').width;x.fillStyle=GOLD;x.fillText('LAB',tw,0);const lw=x.measureText('LAB').width;x.fillStyle=LIME;x.fillRect(tw,14,lw,10);x.restore();
+  // level count, like a rating
+  x.textAlign='right';x.fillStyle=LIME;x.font='700 120px Oswald, Inter, sans-serif';x.fillText(String(d.levels),W-80,160);x.font='600 30px Inter, sans-serif';x.fillStyle='#ddd';x.fillText(tr('Badge levels').toUpperCase(),W-80,200);x.textAlign='left';
+  // photo
+  const R=230,cx=W/2,cy=470;x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.closePath();x.fillStyle=AVC[[...d.p.id].reduce((s,ch)=>s+ch.charCodeAt(0),0)%AVC.length];x.fill();x.clip();
+  let drew=false;const path=photoOf(pid);if(path){try{if(!S.pUrl[path])await ensurePhotoUrls([path]);if(S.pUrl[path]){const im=await loadImg(S.pUrl[path]);const s=Math.max(2*R/im.width,2*R/im.height);x.drawImage(im,cx-im.width*s/2,cy-im.height*s/2,im.width*s,im.height*s);drew=true}}catch(e){}}
+  if(!drew){x.fillStyle='#fff';x.font='700 200px Oswald, Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(d.p.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),cx,cy+8);x.textAlign='left';x.textBaseline='alphabetic'}
+  x.restore();x.lineWidth=10;x.strokeStyle=LIME;x.beginPath();x.arc(cx,cy,R+6,0,7);x.stroke();
+  // name and team
+  x.textAlign='center';x.fillStyle='#fff';x.font='700 104px Oswald, Inter, sans-serif';x.fillText(d.p.name.toUpperCase(),cx,820);
+  x.fillStyle=GOLD;x.font='600 40px Inter, sans-serif';x.fillText(((team(d.p.team)||{}).name||'').toUpperCase()+'  \u00B7  BAYOU CITY LOBOS',cx,878);
+  // stats grid
+  const gx=90,gy=930,cw=(W-180)/3,ch=120;d.stats.forEach(([l,v],i)=>{const col=i%3,row=Math.floor(i/3),X=gx+col*cw+cw/2,Y=gy+row*ch;
+    x.fillStyle='#fff';x.font='700 64px Oswald, Inter, sans-serif';x.fillText(String(v),X,Y+56);x.fillStyle='#aaa';x.font='600 24px Inter, sans-serif';x.fillText(tr(l).toUpperCase(),X,Y+92)});
+  x.strokeStyle='rgba(255,255,255,.15)';x.lineWidth=2;x.beginPath();x.moveTo(90,915);x.lineTo(W-90,915);x.stroke();x.beginPath();x.moveTo(90,1180);x.lineTo(W-90,1180);x.stroke();
+  // top badges
+  if(d.top.length){const n=d.top.length,sp=300;d.top.forEach((o,i)=>{const X=cx+(i-(n-1)/2)*sp;cvShield(x,X-88,1250,1.25,o.t);x.textAlign='left';x.fillStyle='#fff';x.font='700 28px Inter, sans-serif';x.fillText(tr(o.b.name),X-38,1243);x.fillStyle=TIERS[o.t-1][1];x.font='700 24px Inter, sans-serif';x.fillText(tr(TIERS[o.t-1][0]).toUpperCase(),X-38,1275)})}
+  else{x.fillStyle='#aaa';x.font='600 28px Inter, sans-serif';x.fillText(tr('First badges coming soon'),cx,1250)}
+  x.textAlign='left';x.fillStyle='#888';x.font='500 24px Inter, sans-serif';x.fillText('teklab.club',84,200);
+  return c}
+async function pcardOpen(pid){ui.pcard={pid,url:null};render();try{const c=await pcardCanvas(pid);ui.pcard.url=c.toDataURL('image/png');ui.pcard.blob=await new Promise(r=>c.toBlob(r,'image/png'))}catch(e){ui.pcard.err=true}render()}
+function pcardView(){const d=ui.pcard,p=player(d.pid);
+  return `<div class="lvlwrap pcwrap" role="dialog" aria-label="Player card"><div class="pcbox">
+    ${d.url?`<img src="${d.url}" alt="Player card for ${esc(p?p.name:'')}" class="pcimg">`:d.err?'<p style="color:#fff">Could not make the card on this phone.</p>':'<p style="color:#fff">Making the card\u2026</p>'}
+    <div class="row wrapbtns" style="justify-content:center;margin-top:12px">${d.url?'<button class="btn" data-act="pc-share">Share</button><button class="btn ghost light" data-act="pc-save">Save image</button>':''}<button class="btn ghost light" data-act="pc-close">Close</button></div>
+    <p class="small" style="color:#bbb;text-align:center;margin:8px 0 0">Only you decide where this goes. It shows first name and last initial.</p></div></div>`}
+
+/* --- level-up celebration --- */
+const LV='tk-blv:';
+function lvNow(pid){const o={};BADGE_TYPES.forEach(b=>o[b.id]=bTier(b,pid));return o}
+let lvT=null;
+function lvCheck(){clearTimeout(lvT);lvT=setTimeout(()=>{if(!S.session||S.session.role==='coach'||ui.lvl)return;const pid=ui.child,p=player(pid);if(!p)return;
+  const now=lvNow(pid);let old=null;try{old=JSON.parse(localStorage.getItem(LV+pid)||'null')}catch(e){}
+  try{localStorage.setItem(LV+pid,JSON.stringify(now))}catch(e){}
+  if(!old)return;const ups=BADGE_TYPES.filter(b=>(now[b.id]||0)>(old[b.id]||0)).map(b=>({b,t:now[b.id]})).sort((a,b)=>b.t-a.t);
+  if(ups.length){ui.lvl={pid,ups};render()}},700)}
+function lvlView(){const L=ui.lvl,u=L.ups[0],p=player(L.pid),T=TIERS[u.t-1];
+  const conf=Array.from({length:42},(_,i)=>`<i style="left:${(i*97)%100}%;background:${['#C8D400','#D4B040','#fff',T[1]][i%4]};animation-delay:${(i%14)*.09}s;animation-duration:${2.2+(i%5)*.35}s;transform:rotate(${i*37}deg)"></i>`).join('');
+  return `<div class="lvlwrap" role="dialog" aria-label="Level up"><div class="conf" aria-hidden="true">${conf}</div><div class="lvlbox">
+    <p class="lvlk">Level up!</p>${badgeShield(u.b.icon,u.t,'lvlshield')}
+    <h2>${esc(u.b.name)} <span style="color:${T[1]}">${T[0]}</span></h2>
+    <p><span data-noi18n>${esc(p?p.name.split(' ')[0]:'')}</span> <span>reached a new level.</span></p>
+    ${L.ups.length>1?`<p class="small" style="color:#bbb">+${L.ups.length-1} more: ${L.ups.slice(1,4).map(x=>esc(x.b.name)+' '+TIERS[x.t-1][0]).join(', ')}</p>`:''}
+    <div class="row wrapbtns" style="justify-content:center"><button class="btn" data-act="lvl-x">Nice!</button><button class="btn ghost light" data-act="pc-open" data-id="${L.pid}">See player card</button></div></div></div>`}
+
+async function r5Act(a,ds){switch(a){
+  case 'ch-step':{const el=document.getElementById('ch-amt-'+ds.p);if(el)el.value=Math.max(0,Math.min(100000,(parseInt(el.value,10)||0)+(+ds.v)));return true}
+  case 'ch-save':{const el=document.getElementById('ch-amt-'+ds.p),n=Math.max(0,Math.min(100000,parseInt(el&&el.value,10)||0));if(busy)return true;busy=true;
+    try{chk(await sb.from('challenge_entries').upsert({challenge_id:ds.id,player_id:ds.p,amount:n,updated_by:S.session.uid,updated_at:new Date().toISOString()},{onConflict:'challenge_id,player_id'}));S.chMine[ds.p]=n;
+      try{const {data}=await sb.rpc('challenge_board',{p_challenge:ds.id});S.chBoard=data||[]}catch(e){}
+      const rk=(S.chBoard||[]).findIndex(e=>e.player_id===ds.p);toast(rk>=0?`Saved. Now #${rk+1} in the club`:'Saved')}
+    catch(x){toast(netErr(x)?'No signal. Try again when you have signal.':'Could not save. '+friendly(x))}finally{busy=false}
+    {const y=window.scrollY;render();window.scrollTo(0,y)}return true}
+  case 'ch-new':ui.chNew={};render();return true;
+  case 'ch-new-x':ui.chNew=null;render();return true;
+  case 'ch-create':{const f={title:val('chn-title').trim(),unit:val('chn-unit').trim()||'reps',starts:val('chn-from'),ends:val('chn-to'),detail:val('chn-detail').trim()};ui.chNew=f;
+    if(f.title.length<2)return err('Give the challenge a name.','err-ch'),true;if(!/^\d{4}-\d{2}-\d{2}$/.test(f.starts)||!/^\d{4}-\d{2}-\d{2}$/.test(f.ends)||f.ends<f.starts)return err('Check the start and end dates.','err-ch'),true;
+    try{chk(await sb.from('challenges').insert({title:f.title,unit:f.unit,starts:f.starts,ends:f.ends,detail:f.detail||null,created_by:S.session.uid}));ui.chNew=null;await chLoad();render();toast('Challenge is live for families on '+fmtDay(f.starts))}
+    catch(x){err(/challenges/.test(x.message||'')?'Run database step 40 first.':'Could not save. '+friendly(x),'err-ch')}return true}
+  case 'ch-del':{if(!confirm('Delete this challenge and everyone\u2019s numbers?'))return true;chk(await sb.from('challenges').delete().eq('id',ds.id));S.chs=S.chs.filter(c=>c.id!==ds.id);S.chBoard=[];await chLoad();render();toast('Challenge deleted');return true}
+  case 'pc-open':ui.lvl=null;await pcardOpen(ds.id||ui.child);return true;
+  case 'pc-close':ui.pcard=null;render();return true;
+  case 'pc-save':{const d=ui.pcard;if(!d||!d.url)return true;const a2=document.createElement('a');a2.href=d.url;a2.download=((player(d.pid)||{}).name||'player').replace(/[^a-z0-9]+/gi,'-')+'-teklab-card.png';document.body.appendChild(a2);a2.click();a2.remove();return true}
+  case 'pc-share':{const d=ui.pcard;if(!d||!d.blob)return true;const nm=(player(d.pid)||{}).name||'Player';
+    try{const file=new File([d.blob],nm.replace(/[^a-z0-9]+/gi,'-')+'-teklab-card.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nm+' on TekLab'});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+    return r5Act('pc-save',ds)}
+  case 'lvl-x':ui.lvl=null;render();return true;
+  }return false}
+
+function settingsViewChat(){return settingsView()}
 function chatReset(){try{if(S.chatCh)sb.removeChannel(S.chatCh)}catch(e){}S.chatCh=null;S.chatReady=false;S.cThreads=[];S.cMsgs={};S.cMembers=[];S.cMem={};S.cCoaches={};ui.chatTh=null;ui.chatTeam=null}
 const CHAT_URL=new URLSearchParams(location.search).get('chat');const RSVP_URL=new URLSearchParams(location.search).get('rsvp');
 function coachTabs(){const v=ui.view,ev=v==='events'||v==='camps'||(v==='squad'&&ui.sqSec==='try'),more=['plans','homework','board','settings','chat','blevels'].includes(v);
@@ -4338,7 +5059,7 @@ function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePo
   if(coach&&ui.view==='plans'&&!S.plans.length&&!ui.edit)body=starterView();
   if(!coach&&ui.view!=='family'&&ui.view!=='today'&&ui.view!=='chat'){const c=S.children.find(c=>c.id===ui.child);if(!c||c.status!=='active')body=pendingView(c)}
   const keepX=lastRenderView===ui.view?[...app.querySelectorAll('.chips')].map(el=>[el.getAttribute('aria-label')||'',el.scrollLeft]):[];
-  const fresh=lastRenderView!==ui.view;app.innerHTML=header()+`<main class="${fresh?'viewin':''}">${!body&&(ui.view==='home'||ui.view==='today')?installCard():''}${body||views[ui.view]()}</main>`+tabbar()+moreSheet();document.body.classList.add('hastabs');document.body.classList.toggle('moreopen',!!ui.more);lastRenderView=ui.view;restoreChips(app,keepX);setTimeout(wheelInit,0);if(ui.view==='chat')setTimeout(chatPhotos,0);
+  const fresh=lastRenderView!==ui.view;app.innerHTML=header()+`<main class="${fresh?'viewin':''}">${!body&&(ui.view==='home'||ui.view==='today')?installCard():''}${body||views[ui.view]()}</main>`+tabbar()+moreSheet()+(!coach&&ui.lvl?lvlView():'')+(!coach&&ui.pcard?pcardView():'');if(!coach)lvCheck();document.body.classList.add('hastabs');document.body.classList.toggle('moreopen',!!ui.more);lastRenderView=ui.view;restoreChips(app,keepX);setTimeout(wheelInit,0);if(ui.view==='chat')setTimeout(chatPhotos,0);
 }
 const err=(m,id='err')=>{const e=document.getElementById(id);if(e)e.textContent=m};
 const val=id=>(document.getElementById(id)?.value||'').trim();
@@ -4871,7 +5592,7 @@ const STATS=[['goals','Goals','G',10,'\u26BD'],['assists','Assists','A',10,'\u{1
 const PLAYED_PTS=10,PLAYED_ICON='\u2705';
 const statZero=()=>{const t={played:0};STATS.forEach(([k])=>t[k]=0);return t};
 const STAT_ONE={goals:['goal','goals'],assists:['assist','assists'],aa:['AA','AA'],saves:['save','saves'],recoveries:['defensive recovery','defensive recoveries'],blocks:['block','blocks']};
-function setStats(gs,ps){S.sgames=gs.map(g=>({id:g.id,team:g.team_id,day:g.day,opponent:g.opponent||'',lineup:g.lineup_id||null}));
+function setStats(gs,ps){S.sgames=gs.map(g=>({id:g.id,team:g.team_id,day:g.day,opponent:g.opponent||'',lineup:g.lineup_id||null,our:g.our_score??null,their:g.their_score??null,kept:g.kept_by||null}));
   const ok=new Set(S.sgames.map(g=>g.id));S.pstats=ps.filter(r=>ok.has(r.stat_game_id)).map(r=>{const x={g:r.stat_game_id,r:r.roster_id,team:r.team_id,played:r.played?1:0};STATS.forEach(([k])=>x[k]=r[k]|0);return x})}
 const statPtsOf=x=>STATS.reduce((n,[k,,,v])=>n+(x[k]|0)*v,0)+(x.played|0)*PLAYED_PTS;
 function statTot(rid,from){const t={...statZero(),pts:0,games:0};const gd={};(S.sgames||[]).forEach(g=>gd[g.id]=g.day);
@@ -4904,10 +5625,11 @@ const sgFor=lid=>(S.sgames||[]).find(g=>g.lineup===lid);
 function stNew(o){const vals={};if(o.id)(S.pstats||[]).filter(x=>x.g===o.id).forEach(x=>{const v={played:x.played|0};STATS.forEach(([k])=>v[k]=x[k]);vals[x.r]=v});
   // New stats from a game day sheet: everyone in the lineup starts as "showed up".
   else if(o.lineup){const l=S.lineups.find(x=>x.id===o.lineup);if(l)[...l.slots.map(x=>x.player_id),...l.subs.map(x=>x.player_id)].filter(Boolean).forEach(id=>{vals[id]={played:1}})}
-  ui.st={id:o.id||null,team:o.team,day:o.day||today(),opponent:o.opponent||'',lineup:o.lineup||null,back:o.back||'stats',vals,dirty:false}}
+  ui.st={id:o.id||null,team:o.team,day:o.day||today(),opponent:o.opponent||'',lineup:o.lineup||null,back:o.back||'stats',vals,dirty:false,our:o.our??null,their:o.their??null};stDraftLoad()}
 function stSync(){const d=ui.st;if(!d)return;const g=id=>document.getElementById(id);
+  const sc=v=>v===''||v==null?null:Math.max(0,Math.min(99,parseInt(v,10)||0));if(g('st-our'))d.our=sc(g('st-our').value);if(g('st-their'))d.their=sc(g('st-their').value);
   if(g('st-team'))d.team=g('st-team').value;if(g('st-day'))d.day=g('st-day').value;if(g('st-opp'))d.opponent=g('st-opp').value.trim();
-  document.querySelectorAll('[data-stat]').forEach(el=>{const [rid,k]=el.dataset.stat.split('|');const v=Math.max(0,Math.min(99,parseInt(el.value,10)||0));(d.vals[rid]=d.vals[rid]||{})[k]=v})}
+  document.querySelectorAll('[data-stat]').forEach(el=>{const [rid,k]=el.dataset.stat.split('|');const v=Math.max(0,Math.min(99,parseInt(el.value,10)||0));(d.vals[rid]=d.vals[rid]||{})[k]=v});stDraftSave()}
 function statsEditor(){const d=ui.st,lu=d.lineup&&S.lineups.find(l=>l.id===d.lineup);
   const played=new Set(lu?[...lu.slots.map(x=>x.player_id),...lu.subs.map(x=>x.player_id)].filter(Boolean):[]);
   const rs=rosterOf(d.team).sort((a,b)=>(played.has(b.id)-played.has(a.id))||a.name.localeCompare(b.name));
@@ -4919,6 +5641,7 @@ function statsEditor(){const d=ui.st,lu=d.lineup&&S.lineups.find(l=>l.id===d.lin
     <div class="row wrapbtns"><div style="flex:1;min-width:140px"><label for="st-day">Game date</label><input id="st-day" type="date" value="${esc(d.day)}"></div>
     <div style="flex:2;min-width:180px"><label for="st-opp">Opponent</label><input id="st-opp" value="${esc(d.opponent)}" placeholder="Houston Dynamo"></div></div>
     <p class="small muted" style="margin:6px 0 0">For a past game that isn’t on the site. Games with a game day sheet can have stats added from the sheet.</p>`}</div>
+  <div class="card"><strong>Final score</strong><div class="row wrapbtns" style="margin-top:6px;align-items:end"><div><label for="st-our" class="small">${esc((team(d.team)||{name:'Us'}).name)}</label><input id="st-our" type="number" inputmode="numeric" min="0" max="99" value="${d.our??''}" style="width:80px"></div><div><label for="st-their" class="small">${esc(d.opponent||'Them')}</label><input id="st-their" type="number" inputmode="numeric" min="0" max="99" value="${d.their??''}" style="width:80px"></div></div><p class="small muted" style="margin:6px 0 0">Leave blank if you don’t want to record it.</p></div>
   <div class="card"><p class="small muted" style="margin:0 0 6px">${PLAYED_ICON} showed up 10 pts. ${STATS.map(([,n,,v,ic])=>`${ic} ${n} ${v}`).join(', ')}. Leave zeros for players who didn\u2019t record anything.</p>
     ${rs.length?'<button class="btn small ghost" data-act="st-allplayed">Everyone showed up</button>':''}
     ${rs.length?rs.map(r=>`<div class="strow"><span class="stname">${r.number?`<span class="jn">${esc(r.number)}</span>`:''}${esc(r.name)}${played.has(r.id)?' <span class="inpr">In lineup</span>':''}${r.guest?' <span class="gtag">Guest</span>':''}${pl(r)}</span><span class="stcells">${STATS.map(([k])=>cell(r,k)).join('')}</span></div>`).join('')
@@ -4942,7 +5665,8 @@ function statsView(){
     return `<button class="pcard" data-act="st-open" data-id="${g.id}"><span class="row between"><strong>${esc(fmtDay(g.day))}</strong><span class="pill">${esc(team(g.team).name)}</span></span><span class="ptitle">${g.opponent?'vs '+esc(g.opponent):'Game'}</span><span class="meta">${gl} goal${gl===1?'':'s'}${sc.length?': '+esc(sc.join(', ')):''}${g.lineup?'':'. Added as a past game'}</span></button>`}).join('')}</div>`:'<p class="muted small">No games with stats yet.</p>'}`}
 function sheetStatsCard(l){if(!S.statsReady)return '';const g=sgFor(l.id),ed=canEdit(l.team);
   const rows=g?S.pstats.filter(x=>x.g===g.id).map(x=>({x,r:S.roster.find(y=>y.id===x.r)})).filter(o=>o.r).sort((a,b)=>statPtsOf(b.x)-statPtsOf(a.x)):[];
-  return `<div class="card noprint"><div class="row between"><strong>Game stats</strong>${ed?`<button class="btn small ${g?'ghost':''}" data-act="st-sheet" data-id="${l.id}">${g?'Edit game stats':'Enter game stats'}</button>`:''}</div>
+  const kp=g&&g.kept&&(S.signups||[]).find(s=>s.user_id===g.kept&&s.role==='stat_keeper'&&s.event_id===l.id);
+  return `<div class="card noprint">${g&&g.our!=null&&g.their!=null?`<p class="gscore big" style="margin:0 0 6px">${esc(team(l.team).name)} ${g.our}, ${esc(l.opponent||'Them')} ${g.their}</p>`:''}${kp?`<p class="small muted" style="margin:0 0 6px">Kept by ${esc(kp.parent_name)}</p>`:''}<div class="row between"><strong>Game stats</strong>${ed?`<button class="btn small ${g?'ghost':''}" data-act="st-sheet" data-id="${l.id}">${g?'Edit game stats':'Enter game stats'}</button>`:''}</div>
     ${rows.length?rows.map(o=>`<div class="row between attmine"><span>${esc(o.r.name)}: ${esc(statLine(o.x))}</span><strong>${statPtsOf(o.x)} pts</strong></div>`).join(''):'<p class="small muted" style="margin:4px 0 0">No stats entered for this game yet.</p>'}</div>`}
 /* ----- Schedule import: GotSport (and similar) schedules, pasted as text or read from screenshots ----- */
 const GS_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
@@ -5179,7 +5903,8 @@ function gamesHTML(list,o){const T=today();const days=[];list.forEach(g=>{let d=
       <div class="gvs">${o.showTeam?'':esc(team(g.team).name)+' '}${g.opponent?'vs '+esc(g.opponent):'Game day'}</div>
       ${g.location?`<div class="small muted">${esc(g.location)}</div>`:''}
       ${g.address?`<div class="small">${esc(g.address)}</div>${mapLinks(g.address)}`:''}
-      ${o.pid?rsvpBtns('game',g.id,o.pid):''}<div class="row wrapbtns" style="margin-top:6px"><button class="btn small ghost" data-act="game-ics" data-id="${g.id}">Add to calendar</button>${o.coach?`<button class="link" data-act="sched-open" data-id="${g.id}">Open game day sheet</button>`:''}</div></div>`).join('')}</div>`).join('')}
+      ${scoreFor(g.id)?`<div class="gscore">${scoreFor(g.id)}</div>`:''}
+      ${o.pid?rsvpBtns('game',g.id,o.pid):''}${o.pid&&g.day>=T?suToggle('game',g.id,g.team,o.pid):''}<div class="row wrapbtns" style="margin-top:6px"><button class="btn small ghost" data-act="game-ics" data-id="${g.id}">Add to calendar</button>${o.coach?`<button class="link" data-act="sched-open" data-id="${g.id}">Open game day sheet</button>`:''}</div></div>`).join('')}</div>`).join('')}
 // Calendar file for one game. A time like "9:30 AM" in kickoff sets the start; otherwise it's an all-day event.
 function gameICS(g){const z=n=>String(n).padStart(2,'0'),d=g.day.replace(/-/g,'');const m=String(g.kickoff||'').match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i);
   const esc2=v=>String(v||'').replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\n/g,'\\n');
@@ -5199,7 +5924,7 @@ function schedView(){const T=today(),from=addDays(T,-14);if(ui.schAll===undefine
   return `${S.teams.some(t=>canEdit(t.id))?'<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn small" data-act="imp-open">Paste schedule</button></div>':''}${chips}<p class="small muted">Every game from the game day sheets. Families see the same schedule for their own team, without lineups or notes.</p>
   <h3>Coming up</h3>${up.length?gamesHTML(up,{showTeam:true,coach:true}):'<p class="muted small">No games scheduled yet. Create a game day sheet to add one.</p>'}
   <h3>Last two weeks</h3>${past.length?gamesHTML(past,{showTeam:true,coach:true}):'<p class="muted small">No recent games.</p>'}`}
-function gamesView(){const p=player(ui.child);if(!p)return pendingView(S.children.find(c=>c.id===ui.child));
+function gamesView(){if(ui.keep)return keeperView();const p=player(ui.child);if(!p)return pendingView(S.children.find(c=>c.id===ui.child));
   if(S.gamesReady===false)return `<h2>Games</h2><div class="card"><p>The game schedule is coming soon. Check back after your coach finishes setting it up.</p></div>`;
   const T=today(),gs=(S.games||[]).filter(g=>g.team===p.team),up=gs.filter(g=>g.day>=T),past=gs.filter(g=>g.day<T).reverse().slice(0,6);
   const mine=(S.myStats||[]).filter(x=>x.roster_id===p.roster).sort((a,b)=>b.game.day.localeCompare(a.game.day));
@@ -5223,6 +5948,7 @@ function luDetail(l){const ed=canEdit(l.team);const b=l.board&&S.boards.find(x=>
   <div class="noprint row wrapbtns"><button class="btn small" data-act="print-practice" data-v="lu">Print or save as PDF</button>${ed?`<button class="btn small ghost" data-act="lu-edit" data-id="${l.id}">Edit</button><button class="btn small ghost" data-act="lu-copy" data-id="${l.id}">Reuse for next game</button>`:''}</div>
   <div class="noprint">${editBadge(l.team)}</div>
   <div class="noprint">${rsvpCard('game',l.id,l.team,`${team(l.team).name} vs ${l.opponent||'TBD'}, ${fmtDay(l.day)}${l.kickoff?' '+l.kickoff:''}`)}</div>
+  ${S.suReady?`<div class="card noprint"><h3 style="margin-top:0">Rides and helpers</h3>${signupPanel('game',l.id,l.team)}</div>`:''}
   ${sheetStatsCard(l)}
   <div class="gdboard lusheet"><section>${ed?'<p class="small muted noprint" style="margin:0 0 6px">Tap a position to pick its player.</p>':''}<div class="lupitch">${luLineupSVG(l,ed?'luv-tap':'',ui.luvPick&&ui.luvPick.id===l.id?ui.luvPick.i:null)}</div>
   ${ed&&ui.luvPick&&ui.luvPick.id===l.id?`<div class="noprint">${luPickerHTML(l.slots,ui.luvPick.i,luRoster(l.team),l.subs.map(x=>x.player_id),'luv-pickp')}</div>`:''}</section>
@@ -5283,21 +6009,24 @@ async function gamedayAct(a,ds){
     case 'st-played':{stSync();const v=ui.st.vals[ds.id]=ui.st.vals[ds.id]||{};v.played=v.played?0:1;ui.st.dirty=true;
       const b=document.querySelector(`[data-act="st-played"][data-id="${ds.id}"]`);if(b){b.setAttribute('aria-pressed',String(!!v.played));b.textContent='\u2705 '+(v.played?'Showed up':'Showed up?')}return true;}
     case 'st-allplayed':{stSync();rosterOf(ui.st.team).forEach(r=>{(ui.st.vals[r.id]=ui.st.vals[r.id]||{}).played=1});ui.st.dirty=true;const y=window.scrollY;render();window.scrollTo(0,y);return true;}
-    case 'st-cancel':if(ui.st&&ui.st.dirty&&!confirm('Leave without saving these stats?'))return true;{const b=ui.st&&ui.st.back,lid=ui.st&&ui.st.lineup;ui.st=null;if(b==='sheet'&&lid){ui.gd='lineups';ui.luView=lid}render();}return true;
+    case 'st-cancel':if(ui.st&&ui.st.dirty&&!confirm('Leave without saving these stats?'))return true;if(ui.st)stDraftClear(ui.st);{const b=ui.st&&ui.st.back,lid=ui.st&&ui.st.lineup;ui.st=null;if(b==='sheet'&&lid){ui.gd='lineups';ui.luView=lid}render();}return true;
     case 'st-delete':{if(!confirm('Delete the stats for this game?'))return true;const id=ui.st.id;chk(await sb.from('stat_games').delete().eq('id',id));
       S.sgames=S.sgames.filter(g=>g.id!==id);S.pstats=S.pstats.filter(x=>x.g!==id);ui.st=null;render();toast('Game stats deleted');return true;}
     case 'st-save':{stSync();const d=ui.st;if(!canEdit(d.team))return err('Pick a team you\u2019re assigned to.'),true;if(!/^\d{4}-\d{2}-\d{2}$/.test(d.day||''))return err('Pick the game date.'),true;
       if(busy)return true;busy=true;
       try{const ids=new Set(rosterOf(d.team).map(r=>r.id));const rows=Object.entries(d.vals).filter(([rid,v])=>ids.has(rid)&&(v.played||STATS.some(([k])=>v[k]>0))).map(([rid,v])=>{const o={roster_id:rid,team_id:d.team,played:!!v.played,updated_at:new Date().toISOString()};STATS.forEach(([k])=>o[k]=v[k]|0);return o});
-        let gid=d.id;const head={team_id:d.team,day:d.day,opponent:d.opponent||null,lineup_id:d.lineup||null};
-        if(gid)chk(await sb.from('stat_games').update(head).eq('id',gid));else gid=chk(await sb.from('stat_games').insert({...head,created_by:S.session.uid}).select().single()).id;
+        let gid=d.id;let head={team_id:d.team,day:d.day,opponent:d.opponent||null,lineup_id:d.lineup||null,our_score:d.our,their_score:d.their};
+        const wr=async hd=>gid?await sb.from('stat_games').update(hd).eq('id',gid).select().single():await sb.from('stat_games').insert({...hd,created_by:S.session.uid}).select().single();
+        let rr=await wr(head);if(rr.error&&/our_score|their_score/.test(rr.error.message||'')){const {our_score,their_score,...h2}=head;head=h2;rr=await wr(head);if(d.our!=null)toast('Saved without the score. Run database step 39 to keep scores.')}
+        gid=chk(rr).id;
         chk(await sb.from('player_stats').delete().eq('stat_game_id',gid));
         if(rows.length){const {error}=await sb.from('player_stats').insert(rows.map(r=>({...r,stat_game_id:gid})));
           if(error&&/blocks|played/i.test(error.message||'')){const lite=rows.map(({blocks,played,...r})=>({...r,stat_game_id:gid})).filter(r=>STATS.some(([k])=>r[k]>0));if(lite.length)chk(await sb.from('player_stats').insert(lite));toast('Saved without blocks and showed-up. Run step 12 in Supabase.')}
           else if(error)throw error}
-        S.sgames=[{id:gid,team:d.team,day:d.day,opponent:d.opponent||'',lineup:d.lineup||null},...S.sgames.filter(g=>g.id!==gid)];
+        S.sgames=[{id:gid,team:d.team,day:d.day,opponent:d.opponent||'',lineup:d.lineup||null,our:head.our_score??null,their:head.their_score??null},...S.sgames.filter(g=>g.id!==gid)];
         S.pstats=[...S.pstats.filter(x=>x.g!==gid),...rows.map(r=>{const x={g:gid,r:r.roster_id,team:r.team_id,played:r.played?1:0};STATS.forEach(([k])=>x[k]=r[k]);return x})];
-        const b=d.back,lid=d.lineup;ui.st=null;if(b==='sheet'&&lid){ui.gd='lineups';ui.luView=lid}else ui.gd='stats';render();window.scrollTo(0,0);toast('Game stats saved')}finally{busy=false}return true;}
+        stDraftClear(d);const b=d.back,lid=d.lineup;ui.st=null;if(b==='sheet'&&lid){ui.gd='lineups';ui.luView=lid}else ui.gd='stats';render();window.scrollTo(0,0);toast('Game stats saved')}
+      catch(x){if(netErr(x)){d.dirty=true;stDraftSave();toast('No signal. These stats are kept on this phone. Tap Save again when you have signal.');return true}throw x}finally{busy=false}return true;}
     case 'fav-edit':ui.favOpen=!ui.favOpen;render();return true;
     case 'fav-toggle':await favToggle(ds.v);render();return true;
     case 'fav-only':ui[ds.f]=true;ui.favOnly=true;render();return true;
@@ -5439,7 +6168,7 @@ document.addEventListener('change',e=>{const el=e.target;
 /* ===== Practices and team assignments ===== */
 const canEdit=t=>!!S.session&&S.session.role==='coach'&&(!S.practicesReady||S.session.approver||S.session.allTeams||S.teamCoaches.some(a=>a.team_id===t&&a.coach_id===S.session.uid));
 const coachName=id=>(S.coaches.find(c=>c.id===id)||{}).name||'';
-const fmtDay=d=>{const [y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const fmtDay=d=>{const [y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(i18nOn()?'es-US':'en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
 const mapPractice=r=>({id:r.id,team:r.team_id,day:r.day,starts:r.starts||'',location:r.location||'',title:r.title||'',notes:r.notes||'',items:Array.isArray(r.items)?r.items:[],status:r.status||'planned',done:r.done_notes||'',by:r.created_by,upd:r.updated_by});
 const pMins=p=>p.items.reduce((n,i)=>n+(+i.minutes||0),0);
 // An exercise counts as done if it was ticked. Older practices marked done before ticks existed count every exercise as done.
@@ -5499,6 +6228,7 @@ function practicesAllView(chips){const T=today(),all=S.practices.filter(p=>inSco
   <h3>Coming up</h3>${up.length?pByDay(up):'<p class="muted small">Nothing planned yet across the club.</p>'}
   <h3>Club history</h3>${past.length?pByDay(past,ui.pMore?0:14):'<p class="muted small">No past practices logged yet.</p>'}`}
 function practiceDetail(p){
+  if(ui.pm&&ui.pm.id===p.id)return fieldView(p);
   const ed=canEdit(p.team);
   const ex=p.items.map((it,i)=>{const pl=S.plans.find(x=>x.id===it.plan_id),dn=itDone(p,it);
     const tick=ed?`<button class="extick noprint" data-act="ex-tick" data-id="${p.id}" data-i="${i}" aria-pressed="${dn}" aria-label="${dn?'Done. Tap to untick':'Tap when done'}: ${esc(pl?pl.title:it.title)}"><span class="box" aria-hidden="true"></span>${dn?'Done':'Mark done'}</button>`
@@ -5516,10 +6246,12 @@ function practiceDetail(p){
   ${p.starts||p.location?`<p style="margin:0 0 4px"><strong>${esc([p.starts,p.location].filter(Boolean).join(' \u00B7 '))}</strong></p>`:''}
   <p class="meta">${p.title?esc(p.title)+'. ':''}${p.items.length} exercise${p.items.length===1?'':'s'}, ${pMins(p)} min total${p.by?'. Set by '+esc(coachName(p.by)):''}${p.status==='done'?(pDoneN(p)<p.items.length?`. Marked done, ${pDoneN(p)} of ${p.items.length} exercises completed`:'. Marked done'):(pDoneN(p)?`. ${pDoneN(p)} of ${p.items.length} exercises done so far`:'')}</p>
   <div class="noprint">${rsvpCard('practice',p.id,p.team,`${team(p.team).name} practice, ${fmtDay(p.day)}${p.starts?' '+p.starts:''}`)}</div>
+  ${S.suReady&&suList('practice',p.id).length?`<div class="card noprint"><h3 style="margin-top:0">Rides</h3>${signupPanel('practice',p.id,p.team)}</div>`:''}
   ${p.notes?`<div class="card pnote"><strong>Notes from the coach</strong><p>${esc(p.notes)}</p></div>`:''}
   ${p.status==='done'&&p.done?`<div class="card pnote"><strong>How it went</strong><p>${esc(p.done)}</p></div>`:''}
   <div class="noprint row wrapbtns">
-    <button class="btn small" data-act="print-practice" data-v="pr">Print or save as PDF</button>
+    ${p.items.length?`<button class="btn small pmbtn" data-act="pm-open" data-id="${p.id}">Field mode</button>`:''}
+    <button class="btn small ${p.items.length?'ghost':''}" data-act="print-practice" data-v="pr">Print or save as PDF</button>
     ${ed?`<button class="btn ghost small" data-act="edit-practice" data-id="${p.id}">Edit</button>`:''}
     ${ed&&p.status!=='done'?`<button class="btn ghost small" data-act="done-open">Mark done</button>`:''}
     ${ed?`<button class="btn ghost small" data-act="copy-practice" data-id="${p.id}">Reuse for another day</button>`:''}
@@ -5709,8 +6441,7 @@ async function practiceAct(a,ds){
       const left=p.items.length-pDoneN(p);toast(left?`Logged. ${left} exercise${left===1?'':'s'} will be suggested next time`:'Marked done and logged');break;}
     case 'ex-tick':{if(busy)break;const cur=S.practices.find(x=>x.id===ds.id);if(!cur||!canEdit(cur.team))break;const i=+ds.i;
       const items=cur.items.map((it,j)=>({...it,done:itDone(cur,it)}));items[i].done=!items[i].done;
-      busy=true;try{const saved=chk(await sb.from('practices').update({items,updated_by:S.session.uid,updated_at:new Date().toISOString()}).eq('id',cur.id).select().single());
-      const p=mapPractice(saved);S.practices=S.practices.map(x=>x.id===p.id?p:x);const y=window.scrollY;render();window.scrollTo(0,y)}finally{busy=false}break;}
+      busy=true;try{await pmTickItem(cur,i,items[i].done);const y=window.scrollY;render();window.scrollTo(0,y)}finally{busy=false}break;}
     case 'att-set':case 'att-allhere':case 'roster-add':case 'roster-remove':await attAct(a,ds);break;
     case 'sq-all':ui.sqAll=true;ui.favOnly=false;render();break;
     case 'ret-stats':ui.retStatsOpen=!ui.retStatsOpen;tryKeep();break;
@@ -5838,14 +6569,14 @@ async function practiceAct(a,ds){
     case 'team-add':{const raw=val('nt-name').trim().replace(/\s+/g,' '),m=raw.match(/^U\s?(\d{1,2})\s+(boys|girls)(?:\s+([A-Z]))?$/i),e=document.getElementById('err-nt'),ac=raw.match(/^(?:lobos\s+)?academy(?:\s+(boys|girls))?$/i);
       if(ac){const name='Lobos Academy'+(ac[1]?' '+ac[1][0].toUpperCase()+ac[1].slice(1).toLowerCase():''),id='academy'+(ac[1]?ac[1][0].toLowerCase():''),code='LOBOSACAD'+(ac[1]?ac[1][0].toUpperCase():'');
         if(S.teams.some(t=>t.name.toLowerCase()===name.toLowerCase()||t.id===id)){if(e)e.textContent=name+' is already a team.';break}
-        try{const t=chk(await sb.from('teams').insert({id,name,code}).select().single());S.teams=[...S.teams,t].sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));render();toast(`${name} added. Join code ${code}`)}catch(x){if(e)e.textContent=x.message}
+        try{const t=chk(await sb.from('teams').insert({id,name,code}).select().single());S.teams=[...S.teams,t].sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));S.allTeams=[...(S.allTeams||[]).filter(x=>x.id!==t.id),t];render();toast(`${name} added. Join code ${code}`)}catch(x){if(e)e.textContent=x.message}
         break}
       if(!m){if(e)e.textContent='Use the age, then Boys or Girls, like U11 Girls or U10 Boys B. Or type Academy.';break}
       const G=m[2][0].toUpperCase()+m[2].slice(1).toLowerCase(),L=(m[3]||'').toUpperCase(),name=`U${+m[1]} ${G}${L?' '+L:''}`;
       if(S.teams.some(t=>t.name.toLowerCase()===name.toLowerCase())){if(e)e.textContent=name+' is already a team.';break}
       let id=`u${+m[1]}${G[0].toLowerCase()}${L.toLowerCase()}`,k=2;while(S.teams.some(t=>t.id===id))id=`u${+m[1]}${G[0].toLowerCase()}${L.toLowerCase()}${k++}`;
       let code=`LOBOS${+m[1]}${G[0]}${L}`;k=2;while(S.teams.some(t=>t.code===code))code=`LOBOS${+m[1]}${G[0]}${L}${k++}`;
-      try{const t=chk(await sb.from('teams').insert({id,name,code}).select().single());S.teams=[...S.teams,t].sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));render();toast(`${name} added. Join code ${code}`)}
+      try{const t=chk(await sb.from('teams').insert({id,name,code}).select().single());S.teams=[...S.teams,t].sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));S.allTeams=[...(S.allTeams||[]).filter(x=>x.id!==t.id),t];render();toast(`${name} added. Join code ${code}`)}
       catch(x){if(e)e.textContent=/permission|policy|row-level/i.test(x.message||'')?'Run step 27 in Supabase first, then try again.':friendly(x)}break;}
     case 'try-open':{const p=S.tryouts.find(x=>x.id===ds.id);if(!p)break;
       // Pop the player's notes up over the page; closing drops you back exactly where you were.
@@ -6019,6 +6750,30 @@ async function practiceAct(a,ds){
       try{chk(await sb.from('badge_tiers').upsert(rows,{onConflict:'age,badge_id'}));S.btiers[a]={};rows.forEach(r=>S.btiers[a][r.badge_id]=r.tiers);tryKeep();toast(`Badge levels saved for ${a==='all'?'all ages':a}`)}catch(x){err(/badge_tiers/.test(x.message||'')?'Run database step 36 first.':friendly(x))}break;}
     case 'bl-clear':{const a=bLevelAges().includes(ui.bAge)?ui.bAge:'all';if(!confirm(a==='all'?'Reset every badge to the TekLab default numbers?':`Remove ${a}'s own numbers and use All ages?`))break;
       try{chk(await sb.from('badge_tiers').delete().eq('age',a));delete S.btiers[a];tryKeep();toast('Done')}catch(x){toast('Could not reset. '+friendly(x))}break;}
+    case 'set-sec':ui.view='settings';ui.setSec=ds.v||null;ui.setTeam=null;ui.setCoach=null;ui.more=false;render();window.scrollTo(0,0);break;
+    case 'set-team':ui.setTeam=ds.v||null;render();window.scrollTo(0,0);break;
+    case 'set-coach':ui.setCoach=ds.v||null;render();window.scrollTo(0,0);break;
+    case 'set-theme':try{localStorage.setItem('tk-theme',ds.v)}catch(e){}applyTheme();tryKeep();break;
+    case 'cl-save':{const ss=val('cl-ss'),se=val('cl-se');if(ss&&se&&se<ss)return err('The season can\u2019t end before it starts.');
+      try{await saveCfg([['club_name',val('cl-name').trim()],['season_start',ss],['season_end',se]]);toast('Saved')}catch(x){err(friendly(x))}break;}
+    case 'vn-save':{const el=document.getElementById('vn-'+ds.v);if(!el)break;const k=el.dataset.vk,name=(S.venueNames||{})[k]||k,addr=el.value.trim();
+      try{chk(await sb.from('venues').upsert({name,address:addr},{onConflict:'name'}));S.venues[k]=addr;toast('Address saved')}catch(x){toast('Could not save. '+friendly(x))}break;}
+    case 'vn-add':{const name=val('vn-new-name').trim(),addr=val('vn-new-addr').trim();if(!name||!addr){toast('Add the field name and address.');break}
+      try{chk(await sb.from('venues').upsert({name,address:addr},{onConflict:'name'}));S.venues=S.venues||{};S.venueNames=S.venueNames||{};S.venues[vkey(name)]=addr;S.venueNames[vkey(name)]=name;tryKeep();toast('Field added')}catch(x){toast('Could not save. '+friendly(x))}break;}
+    case 'team-rename':{const t=team(ds.id),nm=val('tr-name').trim().replace(/\s+/g,' ');if(!t||!nm||nm===t.name)break;
+      try{chk(await sb.from('teams').update({name:nm}).eq('id',t.id));t.name=nm;S.teams.sort((a,b)=>teamAge(a)-teamAge(b)||a.name.localeCompare(b.name));tryKeep();toast('Renamed')}catch(x){toast('Could not rename. '+friendly(x))}break;}
+    case 'team-archive':{const t=team(ds.id),on=ds.v==='1';if(!t)break;if(on&&!confirm(`Archive ${t.name}? It leaves the team lists but keeps all its history.`))break;
+      try{chk(await sb.from('teams').update({archived:on}).eq('id',t.id));t.archived=on;S.teams=(S.allTeams||S.teams).filter(x=>!x.archived);tryKeep();toast(on?'Archived':'Back in the team lists')}catch(x){toast(/archived/.test(x.message||'')?'Run database step 37 first.':'Could not save. '+friendly(x))}break;}
+    case 'coach-team':{const has=S.teamCoaches.some(a=>a.coach_id===ds.id&&a.team_id===ds.t);
+      try{if(has){chk(await sb.from('team_coaches').delete().match({team_id:ds.t,coach_id:ds.id}));S.teamCoaches=S.teamCoaches.filter(a=>!(a.coach_id===ds.id&&a.team_id===ds.t))}
+        else{chk(await sb.from('team_coaches').insert({team_id:ds.t,coach_id:ds.id}));S.teamCoaches.push({team_id:ds.t,coach_id:ds.id})}tryKeep()}catch(x){toast('Could not save. '+friendly(x))}break;}
+    case 'cq-def-save':{const on=document.getElementById('cq-def-on').checked,s=+val('cq-def-s'),e=+val('cq-def-e');
+      try{await saveCfg([['chat_quiet_default',`${on?1:0},${s},${e}`]]);const missing=S.teams.filter(t=>!S.cSettings||!S.cSettings[t.id]).map(t=>({team_id:t.id,quiet_on:on,quiet_start:s,quiet_end:e}));
+        if(missing.length){chk(await sb.from('team_chat_settings').upsert(missing));missing.forEach(r=>{S.cSettings=S.cSettings||{};S.cSettings[r.team_id]=r})}toast(`Quiet hours saved${missing.length?' for '+missing.length+' teams':''}. Teams with their own hours keep them.`)}catch(x){toast('Could not save. '+friendly(x))}break;}
+    case 'push-test':try{chk(await sb.from('push_outbox').insert({user_ids:[S.session.uid],title:'TekLab test alert',body:'Phone alerts are working.',url:'/'}));toast('Sent. It should arrive in a few seconds.')}catch(x){toast('Could not send. '+friendly(x))}break;
+    case 'csv':csvExport(ds.v);break;
+    case 'lang':setLang(ds.v);break;
+    case 'cal-reset':if(!confirm('Make a new calendar link? The old one stops working, so you\u2019ll need to add the new one to your calendar.'))break;await calToken(true);tryKeep();toast('New link ready. Add it to your calendar again.');break;
     case 'chat-open':await chatOpenThread(ds.v);break;
     case 'chat-team':ui.view='chat';ui.chatTeam=ds.v;ui.chatTh=null;ui.more=false;render();window.scrollTo(0,0);break;
     case 'chat-back':ui.chatTeam=null;ui.chatTh=null;render();window.scrollTo(0,0);break;
@@ -6125,7 +6880,7 @@ async function practiceAct(a,ds){
 let busy=false;
 async function act(a,ds){
   const T=today();
-  try{switch(a){
+  try{if(await r3Act(a,ds)||await r4Act(a,ds)||await r5Act(a,ds))return;switch(a){
     case 'retry':if(sb){const {data}=await sb.auth.getSession();if(data&&data.session){loadingUid=null;await loadForUser(data.session.user)}else{BOOT.state='ready';render()}}else location.reload();break;
     case 'send-link':{const email=val('lemail').toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err('Enter a valid email address.');
       if(busy)return;busy=true;err('Sending\u2026');
@@ -6271,7 +7026,8 @@ function navLayers(){const L=[];if(!S.session)return L;const v=ui.view;
   else if(v==='camps'){if(ui.camperPop)L.push('notepop');if(ui.bibPop)L.push('bibpop')}
   else if(v==='chat'){if(ui.chatTeam)L.push('chatteam');if(ui.chatTh)L.push('chatth')}
   if(ui.more)L.push('more');
-  else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
+  else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.practice&&ui.pm)L.push('pm');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
+  else if(v==='games'){if(ui.keep)L.push('keep')}
   else if(v==='gameday'){if(ui.tb)L.push('tb');if(ui.luView)L.push('luView');if(ui.lu)L.push('lu');if(ui.st)L.push('st');if(ui.imp)L.push('imp')}
   return L}
 let navDepth=0,navSkip=0;
@@ -6295,6 +7051,8 @@ async function navBack(){
     case 'bibpop':return act('bib-cancel',{});
     case 'pedit':if(confirm(NAV_LEAVE))await act('practice-cancel',{});return;
     case 'practice':return act('practice-back',{});
+    case 'pm':return act('pm-exit',{});
+    case 'keep':if(ui.keep&&ui.keep.dirty&&!confirm('Leave? Your stats stay saved on this phone.'))return;return act('kp-cancel',{});
     case 'lu':if(confirm(NAV_LEAVE))await act('lu-cancel',{});return;
     case 'st':return act('st-cancel',{});
     case 'imp':return act('imp-cancel',{});
@@ -6323,7 +7081,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(el.dataset.change==='hw-target'){const h=S.homework[ui.team][+el.dataset.i];const v=el.value.trim();
     try{chk(await sb.from('homework').update({target:v}).match({team_id:ui.team,drill_id:h.d}));h.target=v;toast('Target updated')}catch(x){toast(friendly(x))}}});
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('details[data-tteam]>summary');if(s){const d=s.parentElement;ui.tOpen=ui.tOpen||{};ui.tOpen[d.dataset.tteam]=!d.open}},true);
-document.addEventListener('input',e=>{if(e.target.id==='wchat-in'){ui.wChatDraft=e.target.value;return}if(e.target.id==='news-body'&&e.target.closest('#wgrid')){ui.wNewsDraft=e.target.value;return}if(e.target.id==='chat-in'){ui.chatDraft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px';return}if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(PUB_CAMP&&e.target.id&&e.target.id.startsWith('pc-')){ui.pc=ui.pc||{};ui.pc[e.target.id.slice(3)]=e.target.value;return}
+document.addEventListener('input',e=>{if(e.target.id==='set-q'||e.target.id==='team-q'){const id=e.target.id,v=e.target.value,pos=e.target.selectionStart;if(id==='set-q')ui.setQ=v;else ui.teamQ=v;render();const el=document.getElementById(id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}return}if(e.target.id==='wchat-in'){ui.wChatDraft=e.target.value;return}if(e.target.id==='news-body'&&e.target.closest('#wgrid')){ui.wNewsDraft=e.target.value;return}if(e.target.id==='chat-in'){ui.chatDraft=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px';return}if(PUB_TRY&&ui.pub&&e.target.id&&e.target.id.startsWith('pub-')){ui.pub[e.target.id.slice(4)]=e.target.value;return}if(PUB_CAMP&&e.target.id&&e.target.id.startsWith('pc-')){ui.pc=ui.pc||{};ui.pc[e.target.id.slice(3)]=e.target.value;return}
   if(e.target.id==='camp-q'||e.target.id==='cin-q'){ui.campQ=e.target.value;const c=campOf(ui.camp),bid=e.target.id==='camp-q'?'camp-list':'cin-list',box=document.getElementById(bid);if(c&&box){const tmp=document.createElement('div');tmp.innerHTML=e.target.id==='camp-q'?campersTab(c):checkinTab(c);const nb=tmp.querySelector('#'+bid);if(nb)box.innerHTML=nb.innerHTML}return}if(e.target.id==='try-q'){ui.tryQ=e.target.value;const r=document.getElementById('try-res');if(r)r.innerHTML=tryResults();return}if(e.target.id==='ros-q'){ui.rosQ=e.target.value;const r=document.getElementById('ros-res');if(r)r.innerHTML=findResults();return}if(e.target.id==='dg-cap'){const d=dgCur();if(d)d.cap=e.target.value;return}if(e.target.id==='pq'){ui.pq=e.target.value;pickRefresh();return}if(e.target.id==='q'){ui.q=e.target.value;document.getElementById('planlist').innerHTML=planList(filterPlans())}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lemail')act('send-link',{})});
 render();boot();
