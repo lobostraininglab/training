@@ -805,6 +805,24 @@ details.tteam .tbody{padding:0 12px 12px}
 .podnum{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pc);color:#141318;font-size:.95rem;font-weight:900;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
 .podyou{font-size:.65rem;background:#C8D400;color:#0A0A0A;border-radius:999px;padding:1px 6px;vertical-align:middle}
 .pod.me .podi{background:linear-gradient(180deg,#3a3a1a,#1B1A21)}
+
+/* r82 icons */
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;overflow:visible}
+.ic-ok{color:#5E8C00}.ic-no{color:#C8372D}.ic-gold{color:#C9A227}.ic-silver{color:#8E99A4}.ic-bronze{color:#B8743A}.ic-fire{color:#E8662C}.ic-sun{color:#E0A100}.ic-rain{color:#3B8FD6}.ic-warn{color:#D98E00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ic-ok{color:#C8D400}}:root[data-theme="dark"] .ic-ok{color:#C8D400}
+.tab .ti .ic{width:1.3em;height:1.3em;color:inherit}.mi .ic,.hometile .ic,.mtile .ic{color:inherit}
+.wnote.danger .ic,.btn .ic,.rsv[aria-pressed="true"] .ic,.cun .ic{color:inherit}
+
+/* r82 shields */
+.bshield{width:52px;height:60px;flex:0 0 auto;overflow:visible}.bshield.locked{opacity:.55}
+.bcard .bshield.bmedal{width:56px;height:64px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.bcard.t4 .bshield,.bcard.t5 .bshield{filter:drop-shadow(0 0 8px rgba(143,184,255,.55))}
+.bmedal{background:none!important;box-shadow:none!important;border-radius:0!important}
+.wbadges .bshield.wb{width:34px;height:40px}.wbadge{background:none;border:0;padding:0 2px;cursor:pointer}
+.tierkey{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}.tierkey span{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700}.tierkey .bshield{width:20px;height:24px}
+.bltable{overflow-x:auto;padding:8px}.blrow{display:grid;grid-template-columns:34px minmax(110px,1fr) repeat(5,58px);gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);min-width:470px}
+.blrow input{padding:6px;text-align:center;font-size:16px}.blhead span{font-size:.7rem;font-weight:800;text-transform:uppercase;text-align:center}.blname{display:flex;flex-direction:column;line-height:1.2}.blname small{color:var(--muted);font-size:.72rem}
+.blsh{width:30px;height:34px}
 </style>
 </head>
 <body>
@@ -1742,47 +1760,58 @@ function seasonSync(){const f=ui.season;if(!f)return;const g=id=>document.getEle
   f.rows.forEach((r,i)=>{if(g('se-dow-'+i))r.dow=+g('se-dow-'+i).value;if(g('se-time-'+i))r.time=g('se-time-'+i).value.trim();if(g('se-loc-'+i))r.loc=g('se-loc-'+i).value.trim()})}
 
 /* ----- badges: tiers like Pro Clubs ----- */
-const TIERS=[['Bronze','#C07A3A'],['Silver','#9AA4AE'],['Gold','#D4AF37']];
+const TIERS=[['Bronze','#C07A3A','g-bronze'],['Silver','#9AA4AE','g-silver'],['Gold','#D4AF37','g-gold'],['Platinum','#7FC4C7','g-plat'],['Diamond','#8FB8FF','g-dia']];
+const ageKey=pid=>{const p=player(pid)||(S.players||[]).find(x=>x.id===pid);const t=p&&team(p.team);const m=t&&String(t.name||t.id).match(/U\s?(\d{1,2})/i);return m?'U'+m[1]:'all'};
+function tiersFor(b,pid){const B=S.btiers||(S.btiers={}),a=ageKey(pid),c=B[a]&&B[a][b.id]||B.all&&B.all[b.id];return Array.isArray(c)&&c.length===5?c:b.t}
+async function loadBadgeTiers(){try{const {data,error}=await sb.from('badge_tiers').select('*');if(error)return;S.btiers={};(data||[]).forEach(r=>{(S.btiers[r.age]=S.btiers[r.age]||{})[r.badge_id]=(r.tiers||[]).map(Number)});S.btiersReady=true}catch(e){}}
+/* shield crest badge: tier 0 = locked, 1-5 = Bronze..Diamond */
+function badgeShield(icon,tier,cls){const T=tier?TIERS[tier-1]:null;const rim=T?`url(#${T[2]})`:'#55545C',ink=T?(tier>=4?'#EAF7FF':T[1]):'#77767E';
+  return `<svg class="bshield ${cls||''} ${T?'':'locked'}" viewBox="0 0 64 74" aria-hidden="true"><path d="M6 5h52v33c0 16-12 26-26 31C18 64 6 54 6 38z" fill="url(#g-shield)" stroke="${rim}" stroke-width="5" stroke-linejoin="round"/>
+    ${tier>=4?`<path d="M12 11h40v27c0 12-9 20-20 24-11-4-20-12-20-24z" fill="none" stroke="${rim}" stroke-width="1.2" opacity=".7"/>`:''}
+    <svg x="18" y="15" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${icon}"/></svg>
+    ${T?`<g fill="${rim}">${Array.from({length:tier},(_,i)=>`<circle cx="${32+(i-(tier-1)/2)*7}" cy="54" r="2.4"/>`).join('')}</g>`:''}
+    ${tier===5?'<path d="M50 9l1.4 3 3 1.4-3 1.4L50 18l-1.4-3.2-3-1.4 3-1.4z" fill="#fff" opacity=".9"/>':''}</svg>`}
 const bStats=pid=>{const p=player(pid)||{},rows=(S.myStats||[]).filter(x=>x.roster_id&&x.roster_id===p.roster),sum=k=>rows.reduce((n,x)=>n+(+x[k]||0),0);
   const att=(S.myAtt||{})[p.roster]||[],cs=(S.campStats||{})[pid]||{};
   return {rows,sum,att,cs}};
 const BADGE_TYPES=[
-  {id:'streak',icon:'\u{1F525}',name:'On Fire',unit:'day streak',t:[3,10,30],v:p=>bestStreak(p)},
-  {id:'grind',icon:'\u{1F4AA}',name:'Grinder',unit:'full days of reps',t:[5,25,75],v:p=>(S.days[p]||[]).length},
-  {id:'points',icon:'\u{1F4AF}',name:'Point Machine',unit:'points',t:[250,1000,3000],v:p=>points(p)},
-  {id:'reps',icon:'\u{1F501}',name:'Rep Machine',unit:'drills ticked off',t:[50,250,750],v:p=>(S.logs||[]).filter(l=>l.p===p).length},
-  {id:'weekend',icon:'\u{1F324}\uFE0F',name:'Weekend Warrior',unit:'weekend days of reps',t:[2,10,25],v:p=>(S.days[p]||[]).filter(d=>{const w=new Date(String(d.day||d)+'T12:00:00').getDay();return w===0||w===6}).length},
-  {id:'present',icon:'\u{1F4CB}',name:'Ever Present',unit:'practices attended',t:[5,20,50],v:p=>bStats(p).att.filter(a=>a.status==='present'||a.status==='late').length},
-  {id:'ontime',icon:'\u23F0',name:'On Time',unit:'practices on time',t:[5,20,50],v:p=>bStats(p).att.filter(a=>a.status==='present').length},
-  {id:'rsvp',icon:'\u2705',name:'Reliable',unit:'Going / Not going answers',t:[5,20,50],v:p=>Object.keys(S.rsvp||{}).filter(k=>k.endsWith(':'+p)).length},
-  {id:'games',icon:'\u{1F9F1}',name:'Iron',unit:'games played',t:[3,15,40],v:p=>bStats(p).rows.filter(x=>x.played).length},
-  {id:'goals',icon:'\u{1F3AF}',name:'Sniper',unit:'goals',t:[3,15,40],v:p=>bStats(p).sum('goals')},
-  {id:'assists',icon:'\u{1F45F}',name:'Playmaker',unit:'assists',t:[3,15,40],v:p=>bStats(p).sum('assists')},
-  {id:'brace',icon:'\u270C\uFE0F',name:'Brace',unit:'games with 2+ goals',t:[1,5,10],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>=2).length},
-  {id:'hattrick',icon:'\u{1F3A9}',name:'Hat Trick Hero',unit:'hat tricks',t:[1,3,5],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>=3).length},
-  {id:'combo',icon:'\u26A1',name:'Double Threat',unit:'games with a goal and an assist',t:[1,5,10],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>0&&(+x.assists||0)>0).length},
-  {id:'vision',icon:'\u{1F9E0}',name:'Vision',unit:'assists before the assist',t:[3,10,25],v:p=>bStats(p).sum('aa')},
-  {id:'saves',icon:'\u{1F9E4}',name:'The Wall',unit:'saves',t:[10,40,100],v:p=>bStats(p).sum('saves')},
-  {id:'lock',icon:'\u{1F6E1}\uFE0F',name:'Lockdown',unit:'recoveries and blocks',t:[10,40,100],v:p=>bStats(p).sum('recoveries')+bStats(p).sum('blocks')},
-  {id:'campdays',icon:'\u26FA',name:'Camper',unit:'camp days',t:[3,10,25],v:p=>+bStats(p).cs.camp_days||0},
-  {id:'camps',icon:'\u{1F3D5}\uFE0F',name:'Camp Regular',unit:'camps',t:[1,3,6],v:p=>+bStats(p).cs.camps||0},
-  {id:'champ',icon:'\u{1F3C6}',name:'Champion',unit:'camp tournament wins',t:[1,3,6],v:p=>+bStats(p).cs.tourney_wins||0},
-  {id:'cup',icon:'\u{1F43A}',name:'Lobos Cup',unit:'Lobos Cup wins',t:[1,2,3],v:p=>+bStats(p).cs.cup_wins||0},
-  {id:'allround',icon:'\u{1F31F}',name:'All-Rounder',unit:'different badges earned',t:[5,10,15],v:p=>BADGE_TYPES.filter(b=>b.id!=='allround'&&b.id!=='legend'&&bTier(b,p)>0).length},
-  {id:'legend',icon:'\u{1F451}',name:'Legend',unit:'Gold badges',t:[3,8,15],v:p=>BADGE_TYPES.filter(b=>b.id!=='allround'&&b.id!=='legend'&&bTier(b,p)>=3).length}
+  {id:'streak',icon:'fire',name:'On Fire',unit:'day streak',t:[3,10,30,60,100],v:p=>bestStreak(p)},
+  {id:'grind',icon:'dumbbell',name:'Grinder',unit:'full days of reps',t:[5,25,75,150,300],v:p=>(S.days[p]||[]).length},
+  {id:'points',icon:'coins',name:'Point Machine',unit:'points',t:[250,1000,3000,7500,15000],v:p=>points(p)},
+  {id:'reps',icon:'repeat',name:'Rep Machine',unit:'drills ticked off',t:[50,250,750,2000,5000],v:p=>(S.logs||[]).filter(l=>l.p===p).length},
+  {id:'weekend',icon:'suncloud',name:'Weekend Warrior',unit:'weekend days of reps',t:[2,10,25,60,120],v:p=>(S.days[p]||[]).filter(d=>{const w=new Date(String(d.day||d)+'T12:00:00').getDay();return w===0||w===6}).length},
+  {id:'present',icon:'clipcheck',name:'Ever Present',unit:'practices attended',t:[5,20,50,100,200],v:p=>bStats(p).att.filter(a=>a.status==='present'||a.status==='late').length},
+  {id:'ontime',icon:'clock',name:'On Time',unit:'practices on time',t:[5,20,50,100,200],v:p=>bStats(p).att.filter(a=>a.status==='present').length},
+  {id:'rsvp',icon:'checkc',name:'Reliable',unit:'Going / Not going answers',t:[5,20,50,100,200],v:p=>Object.keys(S.rsvp||{}).filter(k=>k.endsWith(':'+p)).length},
+  {id:'games',icon:'wall',name:'Iron',unit:'games played',t:[3,15,40,80,150],v:p=>bStats(p).rows.filter(x=>x.played).length},
+  {id:'goals',icon:'target',name:'Sniper',unit:'goals',t:[3,15,40,100,200],v:p=>bStats(p).sum('goals')},
+  {id:'assists',icon:'boot',name:'Playmaker',unit:'assists',t:[3,15,40,100,200],v:p=>bStats(p).sum('assists')},
+  {id:'brace',icon:'net',name:'Brace',unit:'games with 2+ goals',t:[1,5,10,25,50],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>=2).length},
+  {id:'hattrick',icon:'hat',name:'Hat Trick Hero',unit:'hat tricks',t:[1,3,5,10,20],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>=3).length},
+  {id:'combo',icon:'bolt',name:'Double Threat',unit:'games with a goal and an assist',t:[1,5,10,25,50],v:p=>bStats(p).rows.filter(x=>(+x.goals||0)>0&&(+x.assists||0)>0).length},
+  {id:'vision',icon:'eye',name:'Vision',unit:'assists before the assist',t:[3,10,25,60,120],v:p=>bStats(p).sum('aa')},
+  {id:'saves',icon:'glove',name:'The Wall',unit:'saves',t:[10,40,100,250,500],v:p=>bStats(p).sum('saves')},
+  {id:'lock',icon:'shield',name:'Lockdown',unit:'recoveries and blocks',t:[10,40,100,250,500],v:p=>bStats(p).sum('recoveries')+bStats(p).sum('blocks')},
+  {id:'campdays',icon:'tent',name:'Camper',unit:'camp days',t:[3,10,25,50,100],v:p=>+bStats(p).cs.camp_days||0},
+  {id:'camps',icon:'flag',name:'Camp Regular',unit:'camps',t:[1,3,6,10,15],v:p=>+bStats(p).cs.camps||0},
+  {id:'champ',icon:'trophy',name:'Champion',unit:'camp tournament wins',t:[1,3,6,10,15],v:p=>+bStats(p).cs.tourney_wins||0},
+  {id:'cup',icon:'wolf',name:'Lobos Cup',unit:'Lobos Cup wins',t:[1,2,3,5,8],v:p=>+bStats(p).cs.cup_wins||0},
+  {id:'allround',icon:'starfill',name:'All-Rounder',unit:'different badges earned',t:[5,10,15,18,21],v:p=>BADGE_TYPES.filter(b=>b.id!=='allround'&&b.id!=='legend'&&bTier(b,p)>0).length},
+  {id:'legend',icon:'crown',name:'Legend',unit:'Diamond badges',t:[1,3,6,10,15],v:p=>BADGE_TYPES.filter(b=>b.id!=='allround'&&b.id!=='legend'&&bTier(b,p)>=5).length}
 ];
-function bTier(b,p){const v=b.v(p)||0;return b.t.filter(x=>v>=x).length}
+function bTier(b,p){const v=b.v(p)||0;return tiersFor(b,p).filter(x=>v>=x).length}
 /* flat list (one entry per level) for widgets and counts */
-const BADGES=BADGE_TYPES.flatMap(b=>b.t.map((th,i)=>({icon:b.icon,name:`${b.name} ${TIERS[i][0]}`,tier:i,desc:`${th} ${b.unit}`,test:p=>(b.v(p)||0)>=th})));
+const BADGES=BADGE_TYPES.flatMap(b=>TIERS.map((T,i)=>({type:b,icon:b.icon,name:`${b.name} ${T[0]}`,tier:i+1,test:p=>bTier(b,p)>i})));
 function badgesView(){
   const pid=ui.child;if(!player(pid))return pendingView(S.children.find(c=>c.id===pid));
-  const got=BADGES.filter(b=>b.test(pid)).length,golds=BADGE_TYPES.filter(b=>bTier(b,pid)>=3).length;
-  return `<h2>Badges</h2><p class="muted small">${got} of ${BADGES.length} levels earned \u00B7 ${golds} Gold \u00B7 ${points(pid)} points \u00B7 best streak ${bestStreak(pid)} days</p>
-  <div class="bgrid">${BADGE_TYPES.map(b=>{const v=b.v(pid)||0,tr=bTier(b,pid),next=b.t[tr],prev=tr?b.t[tr-1]:0,pct=next?Math.min(100,Math.round((v-prev)/(next-prev)*100)):100;
-    return `<div class="bcard ${tr?'t'+tr:'locked'}" ${tr?`style="--tc:${TIERS[tr-1][1]}"`:''}><div class="bmedal" aria-hidden="true">${b.icon}</div><div class="binfo"><h3>${esc(b.name)}</h3>
+  const got=BADGES.filter(b=>b.test(pid)).length,dia=BADGE_TYPES.filter(b=>bTier(b,pid)>=5).length,gold=BADGE_TYPES.filter(b=>bTier(b,pid)>=3).length;
+  return `<h2>Badges</h2><p class="muted small">${got} of ${BADGES.length} levels \u00B7 ${gold} Gold or better \u00B7 ${dia} Diamond \u00B7 best streak ${bestStreak(pid)} days</p>
+  <div class="tierkey">${TIERS.map((T,i)=>`<span>${badgeShield('starfill',i+1,'tk')}${T[0]}</span>`).join('')}</div>
+  <div class="bgrid">${BADGE_TYPES.map(b=>{const v=b.v(pid)||0,ts=tiersFor(b,pid),tr=bTier(b,pid),next=ts[tr],prev=tr?ts[tr-1]:0,pct=next?Math.max(0,Math.min(100,Math.round((v-prev)/(next-prev)*100))):100;
+    return `<div class="bcard ${tr?'t'+tr:'locked'}" ${tr?`style="--tc:${TIERS[tr-1][1]}"`:''}>${badgeShield(b.icon,tr,'bmedal')}<div class="binfo"><h3>${esc(b.name)}</h3>
       <p class="small">${tr?`<b class="btier">${TIERS[tr-1][0]}</b> \u00B7 `:''}${v} ${esc(b.unit)}</p>
-      <div class="bpips" aria-label="${tr} of 3 levels">${b.t.map((x,i)=>`<span class="${i<tr?'on':''}" style="${i<tr?`background:${TIERS[i][1]}`:''}" title="${TIERS[i][0]}: ${x}"></span>`).join('')}</div>
-      ${next?`<div class="bbar"><i style="width:${pct}%"></i></div><p class="small muted">${next-v} more for ${TIERS[tr][0]} (${next})</p>`:'<p class="small"><b>\u{1F31F} Maxed out</b></p>'}</div></div>`}).join('')}</div>`;
+      <div class="bpips" aria-label="${tr} of 5 levels">${ts.map((x,i)=>`<span style="${i<tr?`background:${TIERS[i][1]}`:''}" title="${TIERS[i][0]}: ${x}"></span>`).join('')}</div>
+      ${next!=null?`<div class="bbar"><i style="width:${pct}%"></i></div><p class="small muted">${next-v} more for ${TIERS[tr][0]} (${next})</p>`:'<p class="small"><b>Diamond. Maxed out</b></p>'}</div></div>`}).join('')}</div>`;
 }
 
 /* ----- coach loads ----- */
@@ -2037,7 +2066,7 @@ async function loadForUser(user){
       S.coaches=await all(()=>sb.from('coaches').select('*'));
       const me=S.coaches.find(c=>c.id===user.id)||{name:'Coach',is_approver:false};
       S.session={role:'coach',uid:user.id,name:me.name,approver:!!me.is_approver,allTeams:!!me.all_teams,email:user.email};
-      await loadCoachData();await coachExtraLoad();try{await campAutoLink()}catch(e){}
+      await loadCoachData();await coachExtraLoad();await loadBadgeTiers();try{await campAutoLink()}catch(e){}
     }else{
       S.session={role:'guardian',uid:user.id,email:user.email};
       S.guardian=chk(await sb.from('guardians').select('*').eq('id',user.id).maybeSingle());
@@ -2135,7 +2164,7 @@ async function loadFamily(){
     (async()=>{try{const {data,error}=await sb.from('camps').select('*').order('start_day');if(!error)S.famCamps=(data||[]).map(mapCamp).filter(c=>c.open&&c.end>=todayISO())}catch(e){}})(),
     (async()=>{try{const {data,error}=await sb.from('tryout_sessions').select('day,starts').gte('day',todayISO()).order('day');if(!error)S.famTry=data||[]}catch(e){}})(),
     (async()=>{try{if(teams.length){const {data,error}=await sb.from('team_news').select('*').in('team_id',teams).order('created_at',{ascending:false}).limit(30);if(!error)S.news=data||[]}}catch(e){}})()]);
-  await familyExtraLoad(ids);
+  await familyExtraLoad(ids);await loadBadgeTiers();
   await loadBoard();
 }
 function myAttCard(p){if(!p.roster)return '';const rows=((S.myAtt||{})[p.roster]||[]).slice().sort((a,b)=>b.day.localeCompare(a.day));
@@ -4004,8 +4033,10 @@ WIDGETS.approvals.sz=['s','m'];
   return o(sz)+(nx?wActs(`<button class="wact go" data-act="toggle-drill" data-id="${nx.d}">\u2713 ${esc(sz==='s'?'Next rep':drill(nx.d).name)}</button>`):hw.length?'<p class="wsub">\u{1F389} All done today!</p>':'')}}
 /* Badges: tap one to see what it's for, plus the next one to chase */
 WIDGETS.badges.sz=['s','m'];
-WIDGETS.badges.r=sz=>{const pid=ui.child,got=player(pid)?BADGES.filter(b=>b.test(pid)):[],next=player(pid)?BADGES.find(b=>!b.test(pid)):null;
-  return `${wHead('\u{1F3C5}','Badges','tab','badges')}<div class="wbadges">${got.slice(sz==='m'?-5:-3).map(b=>`<button class="wbadge" data-act="w-badge" data-v="${esc(b.name)}" aria-label="${esc(b.name)}">${b.icon}</button>`).join('')||'<span class="wmuted">None yet</span>'}</div><p class="wsub">${got.length} of ${BADGES.length} earned</p>${sz==='m'&&next?`<p class="wsub">Next: <b>${next.icon} ${esc(next.name)}</b> \u00B7 ${esc(next.desc)}</p>`:''}`};
+WIDGETS.badges.r=sz=>{const pid=ui.child;if(!player(pid))return `${wHead('\u{1F3C5}','Badges','tab','badges')}<p class="wmuted">After approval</p>`;
+  const top=BADGE_TYPES.map(b=>({b,t:bTier(b,pid)})).filter(x=>x.t).sort((a,b)=>b.t-a.t).slice(0,sz==='m'?5:3),got=BADGES.filter(b=>b.test(pid)).length;
+  const near=BADGE_TYPES.map(b=>{const ts=tiersFor(b,pid),t=bTier(b,pid);return t<5?{b,t,left:ts[t]-(b.v(pid)||0),need:ts[t]}:null}).filter(Boolean).sort((a,b)=>a.left/a.need-b.left/b.need)[0];
+  return `${wHead('\u{1F3C5}','Badges','tab','badges')}<div class="wbadges">${top.map(x=>`<button class="wbadge" data-act="w-badge" data-v="${x.b.id}:${x.t}" aria-label="${esc(x.b.name)} ${TIERS[x.t-1][0]}">${badgeShield(x.b.icon,x.t,'wb')}</button>`).join('')||'<span class="wmuted">None yet</span>'}</div><p class="wsub">${got} of ${BADGES.length} levels</p>${sz==='m'&&near?`<p class="wsub">Next: <b>${esc(near.b.name)} ${TIERS[near.t][0]}</b> \u00B7 ${near.left} more</p>`:''}`};
 /* Team news: coaches post from Home; families reply in the team chat */
 WIDGETS.news.for=['coach','family'];
 {const o=WIDGETS.news.r;WIDGETS.news.r=sz=>{if(S.session.role!=='coach'){const t=wMyTeam();return o(sz)+(wInChat(t)?wActs(wA('chat-group',t,'\u{1F4AC} Reply in team chat')):'')}
@@ -4098,10 +4129,160 @@ function kidPhotoRow(c){if(c.status!=='active')return '';setTimeout(()=>ensurePh
   return `<div class="kidphoto">${avatar(c.id,c.name,'kav')}<span class="row" style="gap:10px;flex-wrap:wrap"><label class="btn small ghost" style="cursor:pointer">\u{1F4F7} ${c.photo?'Change photo':'Add a photo'}<input type="file" accept="image/*" data-kidphoto="${c.id}" hidden></label>${c.photo?`<button class="link danger small" data-act="kidphoto-del" data-id="${c.id}">Remove</button>`:''}</span></div>
     <p class="small muted" style="margin:2px 0 8px">Shown on the team leaderboard. Only ${esc((team(c.team)||{}).name||'team')} families and coaches can see it.</p>`}
 
-function settingsViewChat(){return settingsView()+(S.session.approver?pushSetupCard():'')}
+/* ===================== r82: TekLab icon set (bold line icons) ===================== */
+const ICONS={
+ home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h5v-6h3v6h5V10"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.6 14.2c2.9.2 4.9 2.3 4.9 5.3"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+ family:'<circle cx="6.5" cy="7" r="2.5"/><circle cx="17.5" cy="7" r="2.5"/><circle cx="12" cy="12.5" r="2"/><path d="M2 18.5c0-2.8 2-4.8 4.5-4.8M22 18.5c0-2.8-2-4.8-4.5-4.8M8.5 21c0-2 1.6-3.6 3.5-3.6s3.5 1.6 3.5 3.6"/>',
+ ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z"/><path d="M12 7.6V3.1M16.2 10.6l4.2-1.4M14.6 15.5l2.6 3.7M9.4 15.5l-2.6 3.7M7.8 10.6 3.6 9.2"/>',
+ stadium:'<ellipse cx="12" cy="8" rx="9" ry="3.5"/><path d="M3 8v7.5c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5V8M8 11.2v7.4M16 11.2v7.4M12 11.5v7.5"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.8"/>',
+ menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+ trophy:'<path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5A3.5 3.5 0 0 1 15.5 11M12 14v3M8.5 20.5h7M9.8 17h4.4v3.5H9.8z"/>',
+ medal:'<path d="M7 3h10l-3.3 7.2M7 3l3.3 7.2"/><circle cx="12" cy="15.5" r="5.3"/><path d="M12 13v5"/>',
+ chat:'<path d="M4 5h16v11H9.5L5 19.8V16H4z"/>',
+ megaphone:'<path d="M3 10v4h3l7 4.5V5.5L6 10z"/><path d="M16.3 9.3a3.8 3.8 0 0 1 0 5.4M18.8 6.8a7.3 7.3 0 0 1 0 10.4"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ belloff:'<path d="M6 16v-5a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8M10 20.5a2 2 0 0 0 4 0M3 3l18 18"/>',
+ clipboard:'<rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M8.8 10h6.4M8.8 13.5h6.4M8.8 17h3.6"/>',
+ clipcheck:'<rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M8.6 13l2.4 2.4 4.4-4.6"/>',
+ calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/>',
+ tent:'<path d="M2.5 20.5h19"/><path d="M12 3.5 4 20.5M12 3.5l8 17"/><path d="M12 11.5 9 20.5M12 11.5l3 9"/>',
+ flag:'<path d="M5 21V3.5"/><path d="M5 4h11.5l-2.5 3.8 2.5 3.7H5"/>',
+ hourglass:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+ repeat:'<path d="M17 3l3 3-3 3"/><path d="M4 11.5V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3"/><path d="M20 12.5V15a3 3 0 0 1-3 3H4"/>',
+ boot:'<path d="M3.5 5.5h5.5l.8 4.5 5 2.4 5 1.4a2 2 0 0 1 1.7 2V18H3.5z"/><path d="M3.5 15h18M9.5 12.5l1.3-1M12.3 13.8l1.3-1"/>',
+ bolt:'<path d="M13.5 2.5 4.5 14h7l-1 7.5 9-11.5h-7z"/>',
+ camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7l1.5-3h4l1.5 3"/><circle cx="12" cy="13.5" r="3.5"/>',
+ star:'<path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ starfill:'<path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/>',
+ hand:'<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7 6.2 6.2 0 0 1-5.2-3l-2.4-4.2a1.5 1.5 0 0 1 2.6-1.5L8 14.5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.7"/>',
+ check:'<path d="M4.5 12.5l5 5 10-10.5"/>',
+ checkc:'<circle cx="12" cy="12" r="9"/><path d="M7.8 12.3l3 3 5.5-5.8"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ xc:'<circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/>',
+ glove:'<path d="M7.5 21v-5.5L4.6 10.6a1.5 1.5 0 0 1 2.6-1.5L9 12V4.8a1.5 1.5 0 0 1 3 0V10M12 9.5V3.8a1.5 1.5 0 0 1 3 0v6.2M15 10V5.6a1.5 1.5 0 0 1 3 0v8.4a7 7 0 0 1-4 6.3V21z"/><path d="M7.5 17.5h9"/>',
+ pin:'<path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ fire:'<path d="M12 21c-4 0-7-2.8-7-6.8 0-3.5 2.6-5.4 3.6-8.3 1.4 1.4 2 3 2 4.5 1.6-1 3-4 2.4-7.4 3.6 2.2 6 6.5 6 11.2 0 4-3 6.8-7 6.8z"/><path d="M12 21c-1.8 0-3-1.3-3-3 0-2 2-3 3-5 1 2 3 3 3 5 0 1.7-1.2 3-3 3z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11M12 15v2"/>',
+ pencil:'<path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19z"/><path d="M14 6.5l3.5 3.5"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ mail:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+ send:'<path d="M3 11 21 3l-7.5 18-2.5-7.5z"/><path d="M11 13.5 21 3"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ hat:'<path d="M7 16V5h10v11M3 16h18M7 12.5h10"/>',
+ wall:'<rect x="3" y="5" width="18" height="14"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',
+ dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+ coins:'<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',
+ clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 2.6M4 5 6.5 3M20 5l-2.5-2"/>',
+ net:'<path d="M3 19.5V6.5h18v13"/><path d="M3 6.5l3 3h12l3-3M6 9.5v10M18 9.5v10M10 9.5v10M14 9.5v10M6 13h12M6 16.5h12"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+ suncloud:'<circle cx="9" cy="8.5" r="3"/><path d="M9 3v1.2M3.5 8.5h1.2M5.1 4.6l.9.9M12.9 4.6l-.9.9"/><path d="M8 19.5h9.5a3.3 3.3 0 0 0 .4-6.6 5 5 0 0 0-9.3 1.4A2.6 2.6 0 0 0 8 19.5z"/>',
+ cloud:'<path d="M7 18.5h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.8A3.3 3.3 0 0 0 7 18.5z"/>',
+ rain:'<path d="M7 15h10.5a3.8 3.8 0 0 0 .5-7.6 5.8 5.8 0 0 0-11.1 1.7A3.1 3.1 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>',
+ storm:'<path d="M7 15h10.5a3.8 3.8 0 0 0 .5-7.6 5.8 5.8 0 0 0-11.1 1.7A3.1 3.1 0 0 0 7 15z"/><path d="M12.5 15l-2.2 3.5h3.4L11.5 22"/>',
+ snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>',
+ fog:'<path d="M4 8.5h16M3 12.5h18M5 16.5h14M8 20.5h8"/>',
+ wind:'<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/>',
+ thermo:'<path d="M10 4a2 2 0 0 1 4 0v10.2a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ umbrella:'<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0M12 3v1"/>',
+ jacket:'<path d="M8.5 3 4 6v15h5v-9M15.5 3 20 6v15h-5v-9M8.5 3 12 7l3.5-4M9 21h6M12 7v14"/>',
+ bottle:'<path d="M9.5 3h5v3h-5zM7.5 6h9v15h-9z"/><path d="M10 12h4"/>',
+ leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 13 11"/>',
+ warn:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.2"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ pushpin:'<path d="M9 3h6l-1 5.5 3 3H7l3-3z"/><path d="M12 11.5V21"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 6.8M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
+ tag:'<path d="M3.5 3.5h7.5l9.5 9.5-8 8L3.5 11.5z"/><circle cx="8" cy="8" r="1.4"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ note:'<path d="M5 3h10l4 4v14H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+ car:'<path d="M5 15.5l1.6-5h10.8l1.6 5"/><rect x="3" y="15.5" width="18" height="3.5" rx="1"/><path d="M6 19v2M18 19v2"/>',
+ party:'<path d="M4 20.5l4-11 7 7z"/><path d="M13.5 3.5v2.5M18 8.5h2.5M16.2 5.8l1.8-1.8M9.5 12.5 13 16"/>',
+ books:'<path d="M4 4h4v16H4zM8 4h4v16H8z"/><path d="M13.3 5.2 17 4.3l3.6 15.4-3.8.9z"/>',
+ chart:'<path d="M5 20V11M10.5 20V5M16 20v-7M3 20.5h18"/>',
+ roadwork:'<rect x="3" y="8.5" width="18" height="6" rx="1"/><path d="M6.5 14.5V20M17.5 14.5V20M7.5 8.5l-3 6M13 8.5l-3 6M18.5 8.5l-3 6"/>',
+ up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+ down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+ scale:'<path d="M12 4v16M7.5 20h9M5 7h14"/><path d="M5 7 2.5 12.5a2.6 2.6 0 0 0 5 0zM19 7l-2.5 5.5a2.6 2.6 0 0 0 5 0z"/>',
+ ffwd:'<path d="M4 6.5l7 5.5-7 5.5zM13 6.5l7 5.5-7 5.5z"/>',
+ dot:'<circle cx="12" cy="12" r="5" fill="currentColor"/>',
+ wolf:'<path d="M4 3l4.6 5.2h6.8L20 3l-.6 8.2L17 15l-5 6-5-6-2.4-3.8z"/><path d="M8.8 12.3l1.8.9M15.2 12.3l-1.8.9M10.8 17h2.4l-1.2 1.2z"/>',
+ gem:'<path d="M6 3.5h12l3.5 5.5L12 21 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 21l4.5-12L15 3.5"/>',
+ logout:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5"/>',
+ face:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2M8.5 9.5h.1M15.5 9.5h.1"/>',
+};
+/* emoji -> [icon, color class] */
+const EMO={'\u2705':['checkc','ic-ok'],'\u2714':['check','ic-ok'],'\u2713':['check',''],'\u274C':['xc','ic-no'],'\u2715':['x',''],
+ '\u26BD':['ball',''],'\u{1F3C6}':['trophy','ic-gold'],'\u{1F4AC}':['chat',''],'\u{1F3DF}':['stadium',''],'\u26FA':['tent',''],'\u{1F514}':['bell',''],'\u{1F515}':['belloff',''],
+ '\u{1F4CB}':['clipboard',''],'\u{1F3AF}':['target',''],'\u{1F4C5}':['calendar',''],'\u{1F5D3}':['calendar',''],'\u23F3':['hourglass',''],'\u{1F501}':['repeat',''],
+ '\u{1F947}':['medal','ic-gold'],'\u{1F948}':['medal','ic-silver'],'\u{1F949}':['medal','ic-bronze'],'\u{1F3C5}':['medal','ic-gold'],'\u{1F45F}':['boot',''],'\u{1F9B5}':['boot',''],'\u26A1':['bolt','ic-gold'],
+ '\u{1F465}':['users',''],'\u{1F464}':['user',''],'\u{1F46A}':['family',''],'\u{1F4E3}':['megaphone',''],'\u{1F4F7}':['camera',''],'\u2605':['starfill','ic-gold'],'\u2606':['star',''],'\u{1F31F}':['starfill','ic-gold'],
+ '\u{1F64B}':['hand',''],'\u{1F44B}':['hand',''],'\u2699':['gear',''],'\u{1F9E4}':['glove',''],'\u{1F4CD}':['pin',''],'\u{1F3E0}':['home',''],'\u{1F525}':['fire','ic-fire'],
+ '\u{1F6AB}':['ban','ic-no'],'\u270F':['pencil',''],'\u2795':['plus',''],'\u{1F512}':['lock',''],'\u{1F50D}':['search',''],'\u2709':['mail',''],'\u{1F4E8}':['send',''],'\u27A4':['send',''],
+ '\u{1F6E1}':['shield',''],'\u{1F451}':['crown','ic-gold'],'\u{1F9E0}':['eye',''],'\u{1F3A9}':['hat',''],'\u{1F9F1}':['wall',''],'\u{1F4AA}':['dumbbell',''],'\u{1F4AF}':['coins','ic-gold'],
+ '\u23F0':['clock',''],'\u270C':['net',''],'\u{1F3D5}':['flag',''],'\u{1F43A}':['wolf',''],'\u2600':['sun','ic-sun'],'\u{1F324}':['suncloud','ic-sun'],'\u26C5':['suncloud','ic-sun'],
+ '\u2601':['cloud',''],'\u{1F327}':['rain','ic-rain'],'\u{1F326}':['rain','ic-rain'],'\u{1F328}':['snow','ic-rain'],'\u2744':['snow','ic-rain'],'\u26C8':['storm','ic-warn'],'\u{1F329}':['storm','ic-warn'],
+ '\u{1F32B}':['fog',''],'\u{1F4A8}':['wind',''],'\u{1F343}':['leaf',''],'\u{1F321}':['thermo','ic-fire'],'\u{1F975}':['thermo','ic-fire'],'\u{1F4A7}':['drop','ic-rain'],'\u2602':['umbrella','ic-rain'],
+ '\u{1F9E5}':['jacket',''],'\u{1F9F4}':['bottle',''],'\u26A0':['warn','ic-warn'],'\u{1F319}':['moon',''],'\u{1F4CC}':['pushpin',''],'\u{1F517}':['link',''],'\u{1F3F7}':['tag',''],
+ '\u{1F4C4}':['doc',''],'\u{1F4DD}':['note',''],'\u{1F5D1}':['trash',''],'\u{1F697}':['car',''],'\u{1F389}':['party','ic-gold'],'\u{1F4DA}':['books',''],'\u{1F4CA}':['chart',''],
+ '\u{1F6A7}':['roadwork','ic-warn'],'\u2B06':['up',''],'\u2B07':['down',''],'\u2696':['scale',''],'\u23E9':['ffwd',''],'\u23FA':['dot','ic-no'],'\u2630':['menu',''],'\u{1F4A0}':['gem',''],'\u{1F504}':['repeat',''],'\u21AA':['logout',''],'\u21BB':['refresh',''],'\u{1F503}':['repeat','']};
+const EMO_RE=new RegExp('(?:'+Object.keys(EMO).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','gu');
+const EMO_TEST=new RegExp(EMO_RE.source,'u');
+const ic=(id,cls)=>`<svg class="ic ${cls||''}" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
+function iconSprite(){if(document.getElementById('tk-sprite'))return;const d=document.createElement('div');d.id='tk-sprite';d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg"><defs>
+    <linearGradient id="g-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3A56A"/><stop offset="1" stop-color="#9A5A26"/></linearGradient>
+    <linearGradient id="g-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF2F5"/><stop offset="1" stop-color="#8E99A4"/></linearGradient>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DA74"/><stop offset="1" stop-color="#B8892A"/></linearGradient>
+    <linearGradient id="g-plat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2FBFB"/><stop offset=".5" stop-color="#A9DCDD"/><stop offset="1" stop-color="#5F9FA3"/></linearGradient>
+    <linearGradient id="g-dia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9F6FF"/><stop offset=".35" stop-color="#9CD3FF"/><stop offset=".7" stop-color="#C9B6FF"/><stop offset="1" stop-color="#6FA8FF"/></linearGradient>
+    <linearGradient id="g-shield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2C38"/><stop offset="1" stop-color="#17161C"/></linearGradient>
+    ${Object.entries(ICONS).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')}</defs></svg>`;document.body.prepend(d)}
+function iconizeText(n){const p=n.parentElement;if(!p)return;const s=n.data;if(!EMO_TEST.test(s))return;
+  if(p.closest('svg,script,style,textarea,[data-noicon]'))return;
+  if(p.closest('option,optgroup,title')){n.data=s.replace(EMO_RE,'').replace(/^\s+/,'');return}
+  const frag=document.createDocumentFragment();let last=0;s.replace(EMO_RE,(m,off)=>{if(off>last)frag.appendChild(document.createTextNode(s.slice(last,off)));
+    const k=m.replace(/\uFE0F$/,''),e=EMO[k]||EMO[m];const t=document.createElement('template');t.innerHTML=ic(e[0],e[1]);frag.appendChild(t.content.firstChild);last=off+m.length;return m});
+  if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));n.replaceWith(frag)}
+function iconize(root){if(!root)return;if(root.nodeType===3){iconizeText(root);return}if(root.nodeType!==1||root.closest&&root.closest('svg'))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>EMO_TEST.test(n.data)?1:3}),L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(iconizeText);
+  /* attributes people can see (tooltips, placeholders) get plain text */
+  root.querySelectorAll&&root.querySelectorAll('[title],[placeholder]').forEach(el=>['title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&EMO_TEST.test(v))el.setAttribute(a,v.replace(EMO_RE,'').trim())}))}
+let icPending=new Set(),icRaf=0;
+function iconWatch(){iconSprite();iconize(document.body);
+  new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData')icPending.add(m.target);else m.addedNodes.forEach(n=>icPending.add(n))});
+    const L=[...icPending];icPending.clear();L.forEach(n=>{if(n.isConnected)iconize(n)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iconWatch);else iconWatch();
+
+
+/* ----- badge levels per age group (club admin) ----- */
+function bLevelAges(){const s=new Set();(S.teams||[]).forEach(t=>{const m=String(t.name||t.id).match(/U\s?(\d{1,2})/i);if(m)s.add('U'+m[1])});return ['all',...[...s].sort((a,b)=>+a.slice(1)-+b.slice(1))]}
+function bLevelsView(){S.btiers=S.btiers||{};if(!S.session.approver)return '<h2>Badge levels</h2><div class="card"><p>Only the club admin can change badge levels.</p></div>';
+  const ages=bLevelAges(),a=ages.includes(ui.bAge)?ui.bAge:'all',own=S.btiers[a]||{},hasOwn=a!=='all'&&Object.keys(own).length>0;
+  const cur=b=>own[b.id]||(a!=='all'&&S.btiers.all&&S.btiers.all[b.id])||b.t;
+  return `<button class="backbtn" data-act="nav" data-v="settings">Settings</button><h2>Badge levels</h2>
+  <p class="muted small">Set how many it takes to reach each level. Younger groups can have lower numbers. Ages without their own numbers use <b>All ages</b>.</p>
+  ${S.btiersReady?'':'<div class="card"><p style="margin:0">Run database step 36 to save badge levels.</p></div>'}
+  <div class="chips" role="group" aria-label="Age group">${ages.map(x=>`<button class="chip" data-act="bl-age" data-v="${x}" aria-pressed="${x===a}">${x==='all'?'All ages':x}${x!=='all'&&S.btiers[x]&&Object.keys(S.btiers[x]).length?' \u2022':''}</button>`).join('')}</div>
+  ${a!=='all'?`<p class="small ${hasOwn?'':'muted'}">${hasOwn?`${a} has its own numbers.`:`${a} is using the All ages numbers. Change any number and save to give ${a} its own.`}</p>`:''}
+  <div class="card bltable"><div class="blrow blhead"><span></span><span></span>${TIERS.map(T=>`<span style="color:${T[1]}">${T[0]}</span>`).join('')}</div>
+    ${BADGE_TYPES.map(b=>`<div class="blrow">${badgeShield(b.icon,3,'blsh')}<span class="blname"><b>${esc(b.name)}</b><small>${esc(b.unit)}</small></span>${cur(b).map((x,i)=>`<input id="bl-${b.id}-${i}" type="text" inputmode="numeric" pattern="[0-9]*" value="${x}" aria-label="${esc(b.name)} ${TIERS[i][0]}">`).join('')}</div>`).join('')}</div>
+  <p class="err" id="err"></p>
+  <div class="row wrapbtns"><button class="btn" data-act="bl-save">Save ${a==='all'?'All ages':a}</button>${hasOwn?`<button class="btn ghost" data-act="bl-clear">Use All ages numbers for ${a}</button>`:''}${a==='all'&&Object.keys(own).length?'<button class="link danger small" data-act="bl-clear">Reset to TekLab defaults</button>':''}</div>
+  <p class="small muted">Badges already earned are shown again with the new numbers, so lowering a number can unlock a level and raising one can take it away.</p>`}
+function settingsViewChat(){return settingsView()+(S.session.approver?`<div class="card"><div class="row between"><span><strong>\u{1F3C5} Badge levels</strong><br><span class="small muted">Set Bronze to Diamond numbers for each age group</span></span><button class="btn small" data-act="nav" data-v="blevels">Open</button></div></div>`+pushSetupCard():'')}
 function chatReset(){try{if(S.chatCh)sb.removeChannel(S.chatCh)}catch(e){}S.chatCh=null;S.chatReady=false;S.cThreads=[];S.cMsgs={};S.cMembers=[];S.cMem={};S.cCoaches={};ui.chatTh=null;ui.chatTeam=null}
 const CHAT_URL=new URLSearchParams(location.search).get('chat');const RSVP_URL=new URLSearchParams(location.search).get('rsvp');
-function coachTabs(){const v=ui.view,ev=v==='events'||v==='camps'||(v==='squad'&&ui.sqSec==='try'),more=['plans','homework','board','settings','chat'].includes(v);
+function coachTabs(){const v=ui.view,ev=v==='events'||v==='camps'||(v==='squad'&&ui.sqSec==='try'),more=['plans','homework','board','settings','chat','blevels'].includes(v);
   return [['home','Home','\u{1F3E0}',0,v==='home'],['squad','Squad','\u{1F465}',S.pending.length,v==='squad'&&!ev],['practices','Practice','\u26BD',0,v==='practices'],['gameday','Games','\u{1F3DF}\uFE0F',0,v==='gameday'],['events','Events','\u{1F3AF}',0,ev],['more','More','\u2630',chatUnreadTotal()+chatPendingTotal(),more||ui.more]]}
 function familyTabs(){return [['today','Home','\u{1F3E0}'],['chat','Chat','\u{1F4AC}'],['games','Games','\u{1F3DF}\uFE0F'],['board','Board','\u{1F3C6}'],['badges','Badges','\u{1F3C5}'],['family','Family','\u{1F46A}']].map(x=>[...x,x[0]==='chat'?chatUnreadTotal():0,ui.view===x[0]||(x[0]==='today'&&ui.view==='reps')])}
 function tabbar(){const T=S.session.role==='coach'?coachTabs():familyTabs();
@@ -4151,7 +4332,7 @@ function render(){setTimeout(dgEditing,0);setTimeout(bibPopDraw,0);if((ui.notePo
   if(!S.session){app.innerHTML=loginView();return}
   const coach=S.session.role==='coach';
   if(!coach){if(!S.guardian){app.innerHTML=consentView();return}if(!S.children.length){app.innerHTML=firstChildView();return}}
-  const views=coach?{events:eventsView,home:homeView,plans:plansView,practices:practicesView,gameday:gamedayView,camps:campsView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsViewChat,chat:chatView}:{today:familyHome,reps:todayView,chat:chatView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
+  const views=coach?{events:eventsView,home:homeView,plans:plansView,practices:practicesView,gameday:gamedayView,camps:campsView,homework:homeworkView,squad:squadView,board:coachBoardView,settings:settingsViewChat,chat:chatView,blevels:bLevelsView}:{today:familyHome,reps:todayView,chat:chatView,games:gamesView,board:boardView,badges:badgesView,family:familyView};
   if(!views[ui.view])ui.view=coach?'home':Object.keys(views)[0];
   let body=null;
   if(coach&&ui.view==='plans'&&!S.plans.length&&!ui.edit)body=starterView();
@@ -5792,7 +5973,7 @@ async function practiceAct(a,ds){
     case 'w-wx-refresh':if(S.wx)S.wx.at=0;toast('Updating the forecast\u2026');await wxLoad(true);break;
     case 'w-day':ui.wDay=ui.wDay===ds.v?null:ds.v;wRefresh();break;
     case 'w-board':ui.wBoard=+ds.v;wRefresh();break;
-    case 'w-badge':{const b=BADGES.find(x=>x.name===ds.v);if(b)toast(`${b.icon} ${b.name}: ${b.desc}`);break;}
+    case 'w-badge':{const [id,t]=String(ds.v).split(':'),b=BADGE_TYPES.find(x=>x.id===id);if(b){const ts=tiersFor(b,ui.child);toast(`${b.name} ${TIERS[+t-1][0]}: ${ts[+t-1]} ${b.unit}`)}break;}
     case 'w-ics':{const [k,v]=ds.v.split(':');if(k==='g'){const g=[...(S.lineups||[]),...(S.games||[])].find(x=>x.id===v);if(!g)break;wIcs(`Lobos ${(team(g.team)||{}).name||''} vs ${g.opponent||'TBD'}`.replace(/ +/g,' '),g.day,g.kickoff,g.address||fieldDir(g.location)||g.location||'')}
       else{const c=player(ui.child);wIcs(`${c?c.name.split(' ')[0]+' ':''}Lobos practice`,v,'','')}break;}
     case 'w-cant':{const c=player(ui.child);if(!c)break;const [k,v]=ds.v.split(':');let what;if(k==='g'){const g=(S.games||[]).find(x=>x.id===v);if(!g)break;what=`the game vs ${g.opponent||'TBD'} on ${dayTxt(g.day)}`}else what=`practice on ${dayTxt(v)}`;
@@ -5831,6 +6012,13 @@ async function practiceAct(a,ds){
     case 'inv-add':{try{const em=await sendInvite(ds.id,'ap-'+ds.id);if(!em){toast('Add their email.');break}await loadParents();tryKeep();toast(`Done. When ${em} signs in to TekLab they\u2019ll be linked.`)}catch(x){toast(x.message||'Could not add them.')}break;}
     case 'inv-del':{if(!confirm('Cancel this invite?'))break;try{chk(await sb.from('guardian_invites').delete().match({player_id:ds.id,email:ds.v}));await loadParents();tryKeep()}catch(x){toast('Could not cancel. '+friendly(x))}break;}
     case 'kidphoto-del':{if(!confirm('Remove this photo?'))break;try{await setKidPhoto(ds.id,null);toast('Photo removed')}catch(x){toast('Could not remove it. '+friendly(x))}break;}
+    case 'bl-age':ui.bAge=ds.v;render();break;
+    case 'bl-save':{const a=bLevelAges().includes(ui.bAge)?ui.bAge:'all',rows=[];for(const b of BADGE_TYPES){const t=[0,1,2,3,4].map(i=>parseInt(val(`bl-${b.id}-${i}`),10));
+        if(t.some(x=>!Number.isFinite(x)||x<1))return err(`${b.name}: every level needs a number of 1 or more.`);if(t.some((x,i)=>i&&x<=t[i-1]))return err(`${b.name}: each level needs a bigger number than the one before.`);
+        rows.push({age:a,badge_id:b.id,tiers:t,updated_at:new Date().toISOString()})}
+      try{chk(await sb.from('badge_tiers').upsert(rows,{onConflict:'age,badge_id'}));S.btiers[a]={};rows.forEach(r=>S.btiers[a][r.badge_id]=r.tiers);tryKeep();toast(`Badge levels saved for ${a==='all'?'all ages':a}`)}catch(x){err(/badge_tiers/.test(x.message||'')?'Run database step 36 first.':friendly(x))}break;}
+    case 'bl-clear':{const a=bLevelAges().includes(ui.bAge)?ui.bAge:'all';if(!confirm(a==='all'?'Reset every badge to the TekLab default numbers?':`Remove ${a}'s own numbers and use All ages?`))break;
+      try{chk(await sb.from('badge_tiers').delete().eq('age',a));delete S.btiers[a];tryKeep();toast('Done')}catch(x){toast('Could not reset. '+friendly(x))}break;}
     case 'chat-open':await chatOpenThread(ds.v);break;
     case 'chat-team':ui.view='chat';ui.chatTeam=ds.v;ui.chatTh=null;ui.more=false;render();window.scrollTo(0,0);break;
     case 'chat-back':ui.chatTeam=null;ui.chatTh=null;render();window.scrollTo(0,0);break;
