@@ -901,6 +901,19 @@ html[data-theme="dark"] .supanel{background:#1b1b1b}
 .btn.ghost.light{color:#fff;border-color:rgba(255,255,255,.6)}
 .pcbox{max-width:440px;width:100%}.pcimg{width:100%;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:block}
 @media (prefers-reduced-motion:reduce){.conf{display:none}.lvlbox,.lvlshield{animation:none}}
+.lbtap{cursor:pointer}.lb.lbtap:active,.pod.lbtap:active{opacity:.75}
+.pphead{display:flex;gap:14px;align-items:center}.pphead .ppav,.pphead .av{width:72px;height:72px;font-size:26px;flex:none}
+.pptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.pptile{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}.pptile b{display:block;font-family:Oswald,Inter,sans-serif;font-size:26px;line-height:1.1}.pptile span{font-size:12px;color:var(--muted)}
+.ppdots{display:flex;flex-wrap:wrap;gap:8px}.ppday{display:flex;flex-direction:column;align-items:center;gap:2px}.ppday small{font-size:11px;color:var(--muted)}
+.ppdot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;background:#ddd}.ppdot.present{background:#1E7B34}.ppdot.late{background:#E0A100}.ppdot.absent{background:#C0392B}.ppdot.excused{background:#8A94A6}.ppdot.none{background:transparent;border:2px solid #bbb}
+.pswrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ps{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--soft);border:2px solid transparent}
+.psic{width:36px;height:36px;display:grid;place-items:center;background:#1C1C1C;color:#F4F4F2;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}.psic .ic{width:20px;height:20px}
+.psx{display:flex;flex-direction:column;line-height:1.15}.psx b{font-size:14px}.psx small{font-size:11px;color:var(--muted)}
+.ps.plus{border-color:#D4B040;background:linear-gradient(135deg,rgba(212,176,64,.18),rgba(200,212,0,.12))}.ps.plus .psic{background:linear-gradient(135deg,#F3D36B,#B8942A);color:#111}
+.ps.plus sup{color:#B8942A;font-weight:900;font-size:13px;margin-left:1px}
+html[data-theme="dark"] .ps.plus sup{color:#D4B040}
 </style>
 </head>
 <body>
@@ -2035,6 +2048,7 @@ function homeworkView(){
 }
 
 function coachBoardView(){
+  if(ui.pp)return playerProfile();
   const medal=i=>i===0?'\u{1F947}':i===1?'\u{1F948}':i===2?'\u{1F949}':'';
   const club=ui.boardScope==='club',kind=ui.boardKind||'reps',per=ui.boardPer||'week',from=periodFrom(per),T=today();
   if(!ui.team)ui.team=S.teams[0].id;
@@ -2043,7 +2057,7 @@ function coachBoardView(){
   const list=sorted(rows.filter(r=>r.team===ui.team)),all=sorted(rows.filter(r=>r.score>0)).slice(0,25),t=team(ui.team);
   const total=list.reduce((n,r)=>n+r.score,0);
   const sub=(r,showTeam)=>[showTeam?esc(team(r.team).name):'',kind==='reps'&&r.pid?`${streak(r.pid)} day streak`:'',kind==='att'&&S.attReady&&r.rid?`${r.n} practice${r.n===1?'':'s'}`:'',kind==='games'&&r.gt?statLine(r.gt):'',kind==='comb'?`${r.rep||0} reps + ${r.att||0} practice + ${r.gm||0} games`:''].filter(Boolean).join(', ');
-  const line=(r,i,showTeam)=>`<div class="lb"><span class="pos">${r.score?medal(i)||i+1:i+1}</span>${avatar(r.pid,r.name,'lav')}<span>${esc(r.name)}${r.guest?' <span class="gtag">Guest</span>':''}<br><span class="small muted">${sub(r,showTeam)||'&nbsp;'}</span></span><span class="pts">${r.score}</span></div>`;
+  const line=(r,i,showTeam)=>`<div class="lb lbtap" role="button" tabindex="0" data-act="pp-open" data-r="${r.rid||''}" data-p="${r.pid||''}" data-t="${r.team}" aria-label="Open ${esc(r.name)}"><span class="pos">${r.score?medal(i)||i+1:i+1}</span>${avatar(r.pid,r.name,'lav')}<span>${esc(r.name)}${r.guest?' <span class="gtag">Guest</span>':''}<br><span class="small muted">${sub(r,showTeam)||'&nbsp;'}</span></span><span class="pts">${r.score}</span></div>`;
   const empty=kind==='reps'?'No app players on this squad yet.':'No roster for this squad yet. Add players in the Squad tab.';
   if(kind==='games'&&!S.statsReady)return `<h2>Leaderboard</h2>${kindChips()}<div class="card"><p>Game points need the step 11 database file. Run it in Supabase, then refresh.</p></div>`;
   const squadPanel=`<section class="${club?'mhide':''}"><h3 class="mhide">By squad</h3>${teamChips()}
@@ -4293,7 +4307,8 @@ function avatar(pid,name,cls){const path=photoOf(pid),url=path&&S.pUrl[path];con
 /* rows: [{pid,name,score,sub,me}] sorted best first */
 function podium(rows,unit){const top=rows.filter(r=>r.score>0).slice(0,3);if(!top.length)return '';
   const ensure=top.map(r=>photoOf(r.pid));setTimeout(()=>ensurePhotoUrls(ensure),0);
-  const cell=(r,i)=>r?`<div class="pod p${i+1}${r.me?' me':''}"><div class="podi">${avatar(r.pid,r.name,'pav')}<div class="podn">${esc(r.name)}${r.me?' <span class="podyou">you</span>':''}</div><div class="pods">${r.score} ${esc(unit||'pts')}</div>
+  const tap=S.session&&S.session.role==='coach';
+  const cell=(r,i)=>r?`<div class="pod p${i+1}${r.me?' me':''}${tap?' lbtap':''}"${tap?` role="button" tabindex="0" data-act="pp-open" data-r="${r.rid||''}" data-p="${r.pid||''}" data-t="${r.team}" aria-label="Open ${esc(r.name)}"`:''}><div class="podi">${avatar(r.pid,r.name,'pav')}<div class="podn">${esc(r.name)}${r.me?' <span class="podyou">you</span>':''}</div><div class="pods">${r.score} ${esc(unit||'pts')}</div>
       <div class="podm">${i===0?'\u{1F3C6}':`<span class="podnum">${i+1}</span>`}</div></div></div>`:'<div class="pod blank"></div>';
   return `<div class="podium" role="list" aria-label="Top three">${cell(top[1],1)}${cell(top[0],0)}${cell(top[2],2)}</div>`}
 function lbRest(rows,from,line){const rest=rows.slice(from);setTimeout(()=>ensurePhotoUrls(rest.slice(0,30).map(r=>photoOf(r.pid))),0);return rest.map((r,i)=>line(r,i+from)).join('')}
@@ -4999,6 +5014,56 @@ async function r5Act(a,ds){switch(a){
     return r5Act('pc-save',ds)}
   case 'lvl-x':ui.lvl=null;render();return true;
   }return false}
+
+/* ===== Player profile (coach): stats, attendance, PlayStyles ===== */
+// A PlayStyle is earned from a player's numbers; PlayStyle+ means they dominate it (a high bar, or best on the team).
+// Stat ones need at least PS_MIN_GAMES games with stats; per-game rate must reach the bar.
+const PS_MIN_GAMES=3;
+const PLAYSTYLES=[
+  {id:'finisher',name:'Finisher',icon:'ball',stat:'goals',base:.5,plus:1,tip:'Scores goals regularly'},
+  {id:'incisive',name:'Incisive Pass',icon:'boot',stat:'assists',base:.4,plus:.8,tip:'Sets up teammates'},
+  {id:'vision',name:'Vision',icon:'eye',stat:'aa',base:.3,plus:.6,tip:'Makes the pass before the assist'},
+  {id:'safehands',name:'Safe Hands',icon:'glove',stat:'saves',base:2,plus:4,tip:'Keeps the ball out'},
+  {id:'intercept',name:'Intercept',icon:'shield',stat:'recoveries',base:2,plus:4,tip:'Wins the ball back'},
+  {id:'wall',name:'The Wall',icon:'wall',stat:'blocks',base:1,plus:2,tip:'Blocks shots and passes'},
+  {id:'relentless',name:'Relentless',icon:'fire',kind:'att',tip:'Never misses practice'},
+  {id:'technical',name:'Technical',icon:'repeat',kind:'reps',tip:'Keeps a daily reps streak'}];
+function ppStats(rid,team){const mine=(S.pstats||[]).filter(x=>x.r===rid),gp=mine.filter(x=>x.played||STATS.some(([k])=>x[k]>0)).length;
+  const tot={};STATS.forEach(([k])=>tot[k]=mine.reduce((n,x)=>n+(x[k]|0),0));return {games:gp,tot,rows:mine}}
+function ppAtt(rid,team){const days=[...new Set(Object.entries(S.att||{}).filter(([k,v])=>v.team===team).map(([k])=>k.split('|')[1]))].sort();
+  const mk=d=>(S.att[rid+'|'+d]||{}).status||'';const c={present:0,late:0,absent:0,excused:0};days.forEach(d=>{const s=mk(d);if(c[s]!=null)c[s]++});
+  const marked=days.filter(d=>mk(d)&&mk(d)!=='excused').length,came=c.present+c.late;return {days,c,marked,came,rate:marked?Math.round(came/marked*100):null,recent:days.slice(-12).map(d=>({d,s:mk(d)}))}}
+function playStyles(rid,pid,team){const out=[],st=rid?ppStats(rid,team):null;
+  const teamRids=(S.roster||[]).filter(r=>r.team===team&&r.active).map(r=>r.id);
+  PLAYSTYLES.forEach(ps=>{
+    if(ps.stat){if(!st||st.games<PS_MIN_GAMES)return;const rate=st.tot[ps.stat]/st.games;if(rate<ps.base)return;
+      // PlayStyle+: past the high bar, or clearly the team's best (needs 3+ teammates with stats and a rate halfway to the high bar).
+      const others=teamRids.filter(r=>r!==rid).map(r=>ppStats(r,team)).filter(s=>s.games>=PS_MIN_GAMES).map(s=>s.tot[ps.stat]/s.games);
+      const plus=rate>=ps.plus||(others.length>=3&&rate>Math.max(...others)&&st.games>=5&&rate>=(ps.base+ps.plus)/2);const rr=Math.round(rate*10)/10,U={goals:['goal','goals'],assists:['assist','assists'],aa:['pre-assist','pre-assists'],saves:['save','saves'],recoveries:['recovery','recoveries'],blocks:['block','blocks']}[ps.stat];out.push({...ps,plus,why:`${rr} ${rr===1?U[0]:U[1]} a game`})}
+    else if(ps.kind==='att'&&rid){const a=ppAtt(rid,team);if(a.marked<6||a.rate<85)return;out.push({...ps,plus:a.rate===100&&a.marked>=10,why:`${a.rate}% of practices`})}
+    else if(ps.kind==='reps'&&pid){const s=streak(pid);if(s<7)return;out.push({...ps,plus:s>=21,why:`${s} day streak`})}});
+  return out.sort((a,b)=>b.plus-a.plus)}
+const psChip=p=>`<span class="ps ${p.plus?'plus':''}" title="${esc(p.tip)}"><span class="psic">${ic(p.icon)}</span><span class="psx"><b>${esc(p.name)}${p.plus?'<sup>+</sup>':''}</b><small>${esc(p.why)}</small></span></span>`;
+function playerProfile(){const d=ui.pp,r=(S.roster||[]).find(x=>x.id===d.rid),p=d.pid?S.players.find(x=>x.id===d.pid):(r&&S.players.find(x=>x.roster===r.id)),
+    tid=(r&&r.team)||(p&&p.team)||d.team,name=(r&&r.name)||(p&&p.name)||'Player',pid=p&&p.id,rid=r&&r.id;
+  setTimeout(()=>ensurePhotoUrls([photoOf(pid)]),0);
+  const st=rid?ppStats(rid,tid):null,at=rid&&S.attReady?ppAtt(rid,tid):null,pss=playStyles(rid,pid,tid);
+  const from=periodFrom('season'),row=coachBoardRows('comb',from).find(x=>(rid&&x.rid===rid)||(pid&&x.pid===pid))||{};
+  const tile=(v,l)=>`<div class="pptile"><b>${v}</b><span>${l}</span></div>`;
+  const dot=s=>`<span class="ppdot ${s||'none'}" title="${s||'not marked'}"></span>`;
+  const plusN=pss.filter(x=>x.plus).length;
+  return `<button class="backbtn" data-act="pp-close">Leaderboard</button>
+  <div class="card pphead">${avatar(pid,name,'ppav')}<div><h2 style="margin:0">${esc(name)}</h2><p class="small muted" style="margin:2px 0 0">${esc((team(tid)||{}).name||'')}${r&&r.number?' \u00B7 #'+esc(r.number):''}${r&&r.guest?' \u00B7 Guest':''}</p>
+    <p class="small" style="margin:4px 0 0"><strong>${row.score||0}</strong> pts this season${pid?` \u00B7 ${streak(pid)} day streak`:''}</p></div></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">PlayStyles</h3>${plusN?`<span class="small" style="color:var(--lab);font-weight:700">${plusN} PlayStyle+</span>`:''}</div>
+    ${pss.length?`<div class="pswrap">${pss.map(psChip).join('')}</div>`:`<p class="small muted" style="margin:6px 0 0">None yet. PlayStyles unlock from game stats (after ${PS_MIN_GAMES} games), attendance and daily reps. Gold ones with a + mean they dominate it.</p>`}</div>
+  <div class="card"><h3 style="margin-top:0">Season points</h3><div class="pptiles">${tile(row.rep||0,'Reps')}${tile(row.att||0,'Practice')}${tile(row.gm||0,'Games')}</div></div>
+  ${st?`<div class="card"><h3 style="margin-top:0">Game stats</h3>${st.games?`<div class="pptiles">${tile(st.games,'Games played')}${STATS.map(([k,l,ab])=>tile(st.tot[k],{recoveries:'Recoveries',aa:'Pre-assists'}[k]||l.split(' (')[0])).join('')}</div>
+    <p class="small muted" style="margin:8px 0 0">Per game: ${STATS.filter(([k])=>st.tot[k]).map(([k,l,ab])=>`${Math.round(st.tot[k]/st.games*10)/10} ${ab}`).join(', ')||'nothing yet'}</p>`:'<p class="small muted" style="margin:0">No game stats recorded yet.</p>'}</div>`:''}
+  ${at?`<div class="card"><h3 style="margin-top:0">Attendance</h3>${at.marked?`<div class="pptiles">${tile(at.rate+'%','Came')}${tile(at.c.present,'Here')}${tile(at.c.late,'Late')}${tile(at.c.absent,'Absent')}${at.c.excused?tile(at.c.excused,'Excused'):''}</div>
+    <p class="small muted" style="margin:10px 0 4px">Last ${at.recent.length} practices</p><div class="ppdots">${at.recent.map(x=>`<span class="ppday">${dot(x.s)}<small>${esc(dayTxt(x.d,{month:'numeric',day:'numeric'}))}</small></span>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0"><span class="ppdot present"></span> here <span class="ppdot late"></span> late <span class="ppdot absent"></span> absent ${at.c.excused?'<span class="ppdot excused"></span> excused ':''}<span class="ppdot none"></span> not marked</p>`:'<p class="small muted" style="margin:0">No attendance taken for this player yet.</p>'}</div>`:''}
+  ${!rid?'<p class="small muted">This player isn\u2019t on a roster yet, so only reps show here.</p>':''}`}
 
 function settingsViewChat(){return settingsView()}
 function chatReset(){try{if(S.chatCh)sb.removeChannel(S.chatCh)}catch(e){}S.chatCh=null;S.chatReady=false;S.cThreads=[];S.cMsgs={};S.cMembers=[];S.cMem={};S.cCoaches={};ui.chatTh=null;ui.chatTeam=null}
@@ -5706,6 +5771,35 @@ function gsParseText(text,ourKey){const toks=String(text||'').replace(/\r/g,'').
       li=after.findIndex((t,j)=>GS_PLACE.test(t)&&!/lobos/i.test(t)&&j>0);}
     if(li<0)li=after.length;o.home=home.join(' ');o.away=after.slice(0,li).join(' ');o.location=after.slice(li).join(' ');
     return gsRow(o,ourKey)}).filter(r=>r.day)}
+// League schedule tables (TYSL and similar): a date heading ("Saturday, January 09, 2027"), then one table
+// (# | Time | Home Team | Results | Away Team | Location) with several games, where names and fields wrap
+// onto a second line. Each table row becomes its own game, and only games with a Lobos team are kept.
+function tyParseWords(words,ourKey){const key=(ourKey||'lobos').toLowerCase();
+  const W=words.filter(w=>w.text&&w.text.trim()).map(w=>({t:w.text.trim(),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1,cx:(w.bbox.x0+w.bbox.x1)/2,cy:(w.bbox.y0+w.bbox.y1)/2}));
+  const out=[];out.total=0;if(!W.length)return out;
+  const lh=(()=>{const h=W.map(w=>w.y1-w.y0).sort((a,b)=>a-b);return h[Math.floor(h.length/2)]||12})();
+  const lines=[];W.slice().sort((a,b)=>a.cy-b.cy).forEach(w=>{const L=lines[lines.length-1];if(L&&Math.abs(w.cy-L.cy)<lh*.6){L.ws.push(w);L.y0=Math.min(L.y0,w.y0);L.y1=Math.max(L.y1,w.y1)}else lines.push({cy:w.cy,y0:w.y0,y1:w.y1,ws:[w]})});
+  lines.forEach(L=>{L.ws.sort((a,b)=>a.x0-b.x0);L.txt=L.ws.map(w=>w.t).join(' ')});
+  const heads=[];lines.forEach((L,i)=>{const f=re=>{const w=L.ws.find(x=>re.test(x.t));return w?w.x0:null};
+    const c={num:f(/^#$/),time:f(/^Time$/i),home:f(/^Home$/i),result:f(/^Results?$/i),away:f(/^Away$/i),loc:f(/^Location$/i)};
+    if(c.time!=null&&c.home!=null&&c.away!=null&&c.loc!=null&&!L.ws.some(w=>/^(Division|Match)$/i.test(w.t)))heads.push({i,c})});
+  if(!heads.length)return out;
+  heads.forEach((h,hi)=>{
+    let day=null;for(let j=h.i-1;j>=0&&j>=h.i-6;j--){const d=gsDay(lines[j].txt);if(d){day=d;break}}
+    const C={};Object.entries(h.c).forEach(([k,v])=>{if(v!=null)C[k]=v});if(C.result==null)C.result=C.away-(C.away-C.home)*.2;
+    const order=Object.entries(C).sort((a,b)=>a[1]-b[1]);const colOf=w=>{let k=order[0][0];for(const [n,x] of order){if(w.x0>=x-lh*.8)k=n}return k};
+    const end=hi+1<heads.length?heads[hi+1].i:lines.length;const games=[];let prev=lines[h.i];
+    for(let j=h.i+1;j<end;j++){const L=lines[j];
+      if(gsDay(L.txt)||/^bracket\b/i.test(L.txt))break;               // next date heading or bracket title: this table is over
+      if(L.y0-prev.y1>lh*2.2&&games.length)break;                       // a big gap below the last row
+      const starts=L.ws.some(w=>{const k=colOf(w);return (k==='time'&&/\d{1,2}:\d{2}/.test(w.t))||(k==='num'&&/^\d{1,4}$/.test(w.t))});
+      if(starts)games.push({cols:{}});const g=games[games.length-1];if(!g){prev=L;continue}
+      L.ws.forEach(w=>{const k=colOf(w);(g.cols[k]=g.cols[k]||[]).push(w.t)});prev=L}
+    games.forEach(g=>{const j=k=>(g.cols[k]||[]).filter(t=>(k==='loc'&&t==='-')||!/^[^A-Za-z0-9#]{1,3}$/.test(t)).join(' ');
+      const timeTxt=j('time')+' '+j('num');const kick=gsKick(timeTxt.replace(/(\d)(AM|PM)/i,'$1 $2'));const home=j('home'),away=j('away');if(!home&&!away)return;
+      out.total++;if(!(home+' '+away).toLowerCase().includes(key))return;
+      out.push(gsRow({day,kickoff:kick,home,away,result:j('result'),location:j('loc').replace(/\b(CST|CDT)\b/g,'').trim()},ourKey))})});
+  return out}
 // Screenshot words (with positions): each GotSport game sits under its own header row
 // (Match #, Time, Home Team, Results, Away Team, Location, Division), so words are put into
 // columns by where they sit across the page.
@@ -5872,12 +5966,15 @@ function impSync(){const d=ui.imp;if(!d)return;const g=id=>document.getElementBy
     if(k==='on')r.on=el.checked;else if(k==='home')r.home=el.value===''?null:el.value==='1';else r[k]=el.value.trim()});
   document.querySelectorAll('[data-impaddr]').forEach(el=>{d.addr[el.dataset.impaddr]=el.value.trim()})}
 async function impShots(files){const d=ui.imp;d.error='';d.busy='Loading the text reader…';d.pct=0;render();
-  try{await loadTesseract();const found=[];
+  try{await loadTesseract();const found=[];let seen=0;
     for(let i=0;i<files.length;i++){d.busy=`Reading screenshot ${i+1} of ${files.length}…`;d.pct=0;render();
       const img=await shrinkImage(files[i],2600);
       const r=await window.Tesseract.recognize(img,'eng',{logger:m=>{if(m.status==='recognizing text'){d.pct=Math.round(m.progress*100);const b=document.getElementById('impbar');if(b)b.style.width=d.pct+'%'}}});
-      let rows=tbParse(r.data&&r.data.text||'');if(!rows.length)rows=gsParseWords(impWords(r.data||{}),impKey(d.team));if(!rows.length)rows=gsParseText(r.data&&r.data.text||'',impKey(d.team));found.push(...rows)}
-    d.busy='';if(!found.length){d.error='Couldn’t find any games in those screenshots. Make sure the dates, teams and fields are showing, or paste the text instead.';return render()}
+      let rows=tbParse(r.data&&r.data.text||'');
+      if(!rows.length){const ty=tyParseWords(impWords(r.data||{}),impKey(d.team));if(ty.total){seen+=ty.total;found.push(...ty);continue}}
+      if(!rows.length)rows=gsParseWords(impWords(r.data||{}),impKey(d.team));if(!rows.length)rows=gsParseText(r.data&&r.data.text||'',impKey(d.team));found.push(...rows)}
+    d.busy='';if(!found.length&&seen){d.error=`Found ${seen} game${seen===1?'':'s'} but none with a Lobos team. If your team is listed under another name, paste the text instead.`;return render()}
+    if(!found.length){d.error='Couldn’t find any games in those screenshots. Make sure the dates, teams and fields are showing, or paste the text instead.';return render()}
     d.rows=d.rows||[];impSetRows(found);d.step='review';render();window.scrollTo(0,0)}
   catch(e){d.busy='';d.error=e.message||'Something went wrong reading the screenshots.';render()}}
 async function impSave(){impSync();const d=ui.imp,rows=d.rows.filter(r=>r.on&&impTeamOf(d,r));
@@ -6905,6 +7002,8 @@ async function act(a,ds){
     case 'today-prac':ui.more=false;ui.view='practices';ui.pedit=null;ui.practice=ds.v;ui.doneOpen=false;render();window.scrollTo(0,0);break;
     case 'nav':ui.more=false;ui.view=ds.v;ui.plan=null;ui.edit=null;ui.scan=null;ui.prefill=null;ui.dg=null;ui.practice=null;ui.pedit=null;ui.draft=null;render();window.scrollTo(0,0);break;
     case 'board-scope':ui.boardScope=ds.v;render();break;
+    case 'pp-open':ui.pp={rid:ds.r||null,pid:ds.p||null,team:ds.t,y:window.scrollY};render();window.scrollTo(0,0);break;
+    case 'pp-close':{const y=ui.pp&&ui.pp.y;ui.pp=null;render();window.scrollTo(0,y||0);break}
     case 'theme':ui.theme=ds.v;render();break;
     case 'band':ui.band=ds.v;render();break;
     case 'src':ui.src=ds.v;render();break;
@@ -7028,6 +7127,7 @@ function navLayers(){const L=[];if(!S.session)return L;const v=ui.view;
   if(ui.more)L.push('more');
   else if(v==='practices'){if(ui.practice)L.push('practice');if(ui.practice&&ui.pm)L.push('pm');if(ui.pedit)L.push('pedit');if(ui.pedit&&ui.peek)L.push('peek')}
   else if(v==='games'){if(ui.keep)L.push('keep')}
+  else if(v==='board'){if(ui.pp)L.push('pp')}
   else if(v==='gameday'){if(ui.tb)L.push('tb');if(ui.luView)L.push('luView');if(ui.lu)L.push('lu');if(ui.st)L.push('st');if(ui.imp)L.push('imp')}
   return L}
 let navDepth=0,navSkip=0;
@@ -7052,6 +7152,7 @@ async function navBack(){
     case 'pedit':if(confirm(NAV_LEAVE))await act('practice-cancel',{});return;
     case 'practice':return act('practice-back',{});
     case 'pm':return act('pm-exit',{});
+    case 'pp':return act('pp-close',{});
     case 'keep':if(ui.keep&&ui.keep.dirty&&!confirm('Leave? Your stats stay saved on this phone.'))return;return act('kp-cancel',{});
     case 'lu':if(confirm(NAV_LEAVE))await act('lu-cancel',{});return;
     case 'st':return act('st-cancel',{});
